@@ -307,10 +307,28 @@
         <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="openModal('modal-sim')" class="w-10 h-10 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-base cursor-pointer" title="1,000회 시뮬레이션">📊</button>
           <button onclick="openModal('modal-sleep')" class="w-10 h-10 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-300 text-base cursor-pointer" title="취침 전 슬립 복습">🌙</button>
-          <button onclick="openModal('modal-alarm')" class="w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-base cursor-pointer" title="스마트 알람 & .ics">🔔</button>
+          <button onclick="openModal('modal-alarm')" class="w-10 h-10 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 text-base cursor-pointer" title="마감일 · 집중 독촉 알람 & .ics">🔔</button>
           <button onclick="openModal('modal-settings')" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-base cursor-pointer" title="설정 · API 키 · 백업">⚙️</button>
         </div>
       </header>
+
+      <!-- Due Date (1/31) Countdown & Intense Nag Alert Banner -->
+      <section id="due-date-banner" class="rounded-3xl p-3.5 sm:p-4 border transition-all bg-rose-950/35 border-rose-500/50 space-y-2.5 shadow-lg">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="due-dday-pill" class="px-2.5 py-0.5 rounded-lg bg-rose-500 text-white text-xs font-black shrink-0">D-33</span>
+            <span id="due-date-label" class="text-xs font-extrabold text-rose-200 truncate">🎯 마감 1/31 · 집중 독촉 알람 ON</span>
+          </div>
+          <span id="due-pace-badge" class="px-2 py-0.5 rounded-md bg-[#0b0e1a] border border-slate-700 text-[10px] font-extrabold text-amber-300 shrink-0">남은 30일 · 하루 0.9일 필요</span>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <p id="due-status-msg" class="text-xs text-slate-200 font-semibold leading-snug">🚨 오늘 아직 수료하지 않았습니다! 마감일(1/31)까지 미루지 말고 지금 바로 시작하세요.</p>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openModal('modal-alarm')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 text-[11px] font-extrabold cursor-pointer">🔔 독촉 알람 설정</button>
+            <button onclick="triggerNagAlarm(true)" class="px-3 py-1.5 rounded-xl bg-rose-600/80 hover:bg-rose-500 text-white text-[11px] font-extrabold cursor-pointer">🚨 알람 확인</button>
+          </div>
+        </div>
+      </section>
 
       <!-- Main Overview & One-Tap Mission Card -->
       <section class="bg-[#131829] border border-slate-800/90 rounded-3xl p-4 sm:p-5 space-y-4 shadow-xl">
@@ -793,42 +811,60 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 2: 🔔 스마트 알람 & 30일 캘린더(.ics)                              -->
+  <!-- MODAL 2: 🔔 마감일(1/31) · 집중 독촉 알람 & 캘린더(.ics)                  -->
   <!-- ======================================================================= -->
   <div id="modal-alarm" class="safe-modal-pad hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131829] border border-amber-500/40 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#131829] border border-amber-500/40 rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">WORK-SAFE SMART ALARMS</span>
-          <h3 class="text-base font-extrabold text-white">🔔 상황별 스마트 알람 &amp; .ics</h3>
+          <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">DUE DATE &amp; INTENSE NAG ALARMS</span>
+          <h3 class="text-base font-extrabold text-white">🔔 1/31 마감 · 집중 독촉 알람 &amp; .ics</h3>
         </div>
         <button onclick="closeModal('modal-alarm')" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer">✕</button>
       </div>
 
-      <div class="space-y-2.5 text-xs">
-        <label class="flex items-center justify-between p-3 rounded-xl bg-[#0b0e1a] border border-slate-800">
+      <div class="p-3 rounded-2xl bg-rose-950/30 border border-rose-500/35 space-y-2.5 text-xs">
+        <label class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-rose-200">🎯 목표 마감일 (Due Date)</span>
+          <input id="al-due-date" type="date" class="bg-slate-900 border border-rose-500/40 rounded-lg px-2 py-1 text-white font-mono text-xs" />
+        </label>
+        <label class="flex items-center justify-between gap-2">
+          <span class="font-extrabold text-amber-200">🚨 미진행 시 앱 내 독촉 주기</span>
+          <select id="al-nag-interval" class="bg-slate-900 border border-amber-500/40 rounded-lg px-2 py-1 text-white font-bold text-xs outline-none">
+            <option value="5">5분마다 (초강력 독촉)</option>
+            <option value="15" selected>15분마다 (집중 독촉 · 권장)</option>
+            <option value="30">30분마다</option>
+            <option value="60">60분마다</option>
+            <option value="0">앱 내 반복 독촉 끄기</option>
+          </select>
+        </label>
+        <p class="text-[10px] text-slate-300 leading-relaxed">오늘 수료를 안 하면 <strong>하루 8개 시간대 + 선택한 주기마다</strong> 독촉 알람이 울리며, 오늘 수료 완료 시 자동 중단됩니다. 아이폰 앱이 꺼져 있을 때도 울리게 하려면 아래 <strong>1/31 캘린더(.ics)</strong>를 꼭 추가하세요!</p>
+      </div>
+
+      <div class="space-y-2 text-xs">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e1a] border border-slate-800">
           <span class="font-bold text-slate-200">🌅 출근 30분 리스닝</span>
           <input id="al-morning-time" type="time" value="07:30" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono" />
         </label>
-        <label class="flex items-center justify-between p-3 rounded-xl bg-[#0b0e1a] border border-slate-800">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e1a] border border-slate-800">
           <span class="font-bold text-slate-200">🚇 퇴근길 Anki SM-2</span>
           <input id="al-commute-ev-time" type="time" value="18:10" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono" />
         </label>
-        <label class="flex items-center justify-between p-3 rounded-xl bg-[#0b0e1a] border border-slate-800">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e1a] border border-slate-800">
           <span class="font-bold text-slate-200">🗣️ 저녁 집중 쉐도잉</span>
           <input id="al-shadow-time" type="time" value="20:00" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono" />
         </label>
-        <label class="flex items-center justify-between p-3 rounded-xl bg-[#0b0e1a] border border-slate-800">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-[#0b0e1a] border border-slate-800">
           <span class="font-bold text-slate-200">🌙 자기 전 AI·슬립 복습</span>
           <input id="al-sleep-time" type="time" value="23:00" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-white font-mono" />
         </label>
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="saveAlarmConfig()" class="touch-std rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">💾 시간 저장</button>
-        <button onclick="testBrowserNotification()" class="touch-std rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold text-xs cursor-pointer">🔔 알람 테스트</button>
+        <button onclick="saveAlarmConfig()" class="touch-std rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">💾 알람·마감일 저장</button>
+        <button onclick="testBrowserNotification()" class="touch-std rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold text-xs cursor-pointer">🔔 브라우저 알람 허용</button>
       </div>
-      <button onclick="downloadICS()" class="touch-cta w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs cursor-pointer">📅 아이폰/구글 30일 반복 캘린더(.ics) 다운로드</button>
+      <button onclick="downloadICS()" class="touch-cta w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs cursor-pointer">📅 1/31 마감 · 하루 6회×2중 아이폰 독촉 캘린더(.ics)</button>
     </div>
   </div>
 
@@ -1244,6 +1280,18 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
+    function getDefaultDueDateStr() {
+      const now = new Date();
+      const targetYear = (now.getMonth() + 1) > 1 ? now.getFullYear() + 1 : now.getFullYear();
+      return `${targetYear}-01-31`;
+    }
+
+    function formatShortMonthDay(dateStr) {
+      const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return '';
+      return `${Number(m[2])}/${Number(m[3])}`;
+    }
+
     function addDaysStr(days) {
       const d = new Date();
       d.setDate(d.getDate() + days);
@@ -1271,6 +1319,8 @@
       customEpisodes: {},
       testHistory: [],
       alarmConfig: {
+        dueDate: getDefaultDueDateStr(),
+        nagIntervalMin: 15,
         morningTime: '07:30',
         commuteEvTime: '18:10',
         shadowTime: '20:00',
@@ -2546,6 +2596,8 @@
         }
       } else if (id === 'modal-alarm') {
         const c = appState.alarmConfig || {};
+        if (document.getElementById('al-due-date')) document.getElementById('al-due-date').value = c.dueDate || getDefaultDueDateStr();
+        if (document.getElementById('al-nag-interval')) document.getElementById('al-nag-interval').value = String(c.nagIntervalMin ?? 15);
         if (document.getElementById('al-morning-time')) document.getElementById('al-morning-time').value = c.morningTime || '07:30';
         if (document.getElementById('al-commute-ev-time')) document.getElementById('al-commute-ev-time').value = c.commuteEvTime || '18:10';
         if (document.getElementById('al-shadow-time')) document.getElementById('al-shadow-time').value = c.shadowTime || '20:00';
@@ -4713,15 +4765,21 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       appState.estimatedLevel = result.cefr || appState.estimatedLevel;
       appState.testHistory.push({ day: appState.currentDay, score: result.overall, date: getTodayStr() });
 
+      const todayStr = getTodayStr();
       const existingIdx = appState.daysCompleted.findIndex((item) => (typeof item === 'object' ? item.day : item) === appState.currentDay);
-      const record = { day: appState.currentDay, integrity: prog.integrityScore ?? 100 };
+      const record = {
+        day: appState.currentDay,
+        integrity: prog.integrityScore ?? 100,
+        completedAt: todayStr
+      };
       if (existingIdx >= 0) appState.daysCompleted[existingIdx] = record;
       else appState.daysCompleted.push(record);
 
       saveState();
       updateProgressBadges();
       renderGrowthChart();
-      showToast(`🎉 Day ${appState.currentDay} 수료 완료! (무결성 ${record.integrity}% · 출석부 자동 기록)`, 'success');
+      renderDueDateBanner();
+      showToast(`🎉 Day ${appState.currentDay} 수료 완료! (${formatShortMonthDay(todayStr)} 출석부 기록 · 오늘 독촉 알람 자동 해제)`, 'success');
     }
 
     function renderGrowthChart() {
@@ -4859,63 +4917,305 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       if (b) b.textContent = '정지됨';
     }
 
+    let nagIntervalTimer = null;
+    let nagClockCheckTimer = null;
+    let nagEscalationCount = 0;
+    const nagFiredSlotsToday = new Set();
+    let lastNagFiredAt = 0;
+
+    function getDueDateStats() {
+      const dueDateStr = (appState.alarmConfig && appState.alarmConfig.dueDate) || getDefaultDueDateStr();
+      const todayStr = getTodayStr();
+      const [ty, tm, td] = todayStr.split('-').map(Number);
+      const [dy, dm, dd] = dueDateStr.split('-').map(Number);
+      const todayMid = new Date(ty, (tm || 1) - 1, td || 1);
+      const dueMid = new Date(dy || ty, (dm || 1) - 1, dd || 31);
+      const daysLeft = Math.round((dueMid.getTime() - todayMid.getTime()) / (24 * 60 * 60 * 1000));
+
+      const completedDays = new Set();
+      let completedToday = false;
+      (appState.daysCompleted || []).forEach((item) => {
+        if (typeof item === 'object' && item) {
+          completedDays.add(item.day);
+          if (item.completedAt === todayStr) completedToday = true;
+        } else if (item !== null && item !== undefined) {
+          completedDays.add(item);
+        }
+      });
+      const curProg = getDayProg();
+      if (curProg.step4Done && !completedToday && completedDays.has(appState.currentDay)) {
+        completedToday = true;
+      }
+
+      const completedCount = completedDays.size;
+      const remainingDays = Math.max(0, 30 - completedCount);
+      const effectiveDays = Math.max(1, daysLeft);
+      const neededPerDay = remainingDays > 0 ? (remainingDays / effectiveDays).toFixed(1) : '0.0';
+      const dDayLabel = daysLeft > 0 ? `D-${daysLeft}` : (daysLeft === 0 ? 'D-DAY' : `D+${Math.abs(daysLeft)}`);
+
+      return {
+        dueDateStr,
+        dueShort: formatShortMonthDay(dueDateStr) || '1/31',
+        daysLeft,
+        dDayLabel,
+        completedCount,
+        remainingDays,
+        completedToday,
+        neededPerDay
+      };
+    }
+
+    function renderDueDateBanner() {
+      const banner = document.getElementById('due-date-banner');
+      const ddayPill = document.getElementById('due-dday-pill');
+      const labelEl = document.getElementById('due-date-label');
+      const paceEl = document.getElementById('due-pace-badge');
+      const msgEl = document.getElementById('due-status-msg');
+      if (!banner) return;
+
+      const st = getDueDateStats();
+      const nagMin = Number(appState.alarmConfig?.nagIntervalMin ?? 15);
+      const nagTxt = nagMin > 0 ? `${nagMin}분 독촉 ON` : '독촉 OFF';
+
+      if (ddayPill) ddayPill.textContent = st.dDayLabel;
+      if (paceEl) {
+        paceEl.textContent = st.remainingDays === 0
+          ? '🏆 30일 전 과정 완주!'
+          : `남은 ${st.remainingDays}일 · 하루 ${st.neededPerDay}일 필요`;
+      }
+
+      if (st.remainingDays === 0 || st.completedToday) {
+        banner.className = 'rounded-3xl p-3.5 sm:p-4 border transition-all bg-emerald-950/35 border-emerald-500/50 space-y-2.5 shadow-lg';
+        if (ddayPill) ddayPill.className = 'px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black shrink-0';
+        if (labelEl) {
+          labelEl.className = 'text-xs font-extrabold text-emerald-300 truncate';
+          labelEl.textContent = `✅ 마감 ${st.dueShort} · 오늘(${formatShortMonthDay(getTodayStr())}) 수료 완료!`;
+        }
+        if (msgEl) {
+          msgEl.textContent = st.remainingDays === 0
+            ? `🎉 30일 전 과정을 마감(${st.dueShort}) 전에 완주했습니다! 오늘 독촉 알람이 꺼졌습니다.`
+            : `👏 오늘 분량을 끝냈습니다! 내일 전까지 독촉 알람이 쉬어갑니다. (완료 ${st.completedCount}/30일)`;
+        }
+      } else {
+        const urgent = st.daysLeft <= st.remainingDays;
+        banner.className = `rounded-3xl p-3.5 sm:p-4 border transition-all space-y-2.5 shadow-lg ${urgent ? 'bg-rose-950/45 border-rose-500/65' : 'bg-amber-950/30 border-amber-500/50'}`;
+        if (ddayPill) ddayPill.className = `px-2.5 py-0.5 rounded-lg text-xs font-black shrink-0 ${urgent ? 'bg-rose-500 text-white' : 'bg-amber-500 text-slate-950'}`;
+        if (labelEl) {
+          labelEl.className = `text-xs font-extrabold truncate ${urgent ? 'text-rose-200' : 'text-amber-200'}`;
+          labelEl.textContent = `🎯 마감 ${st.dueShort} · ${nagTxt}`;
+        }
+        if (msgEl) {
+          msgEl.textContent = urgent
+            ? `🚨 [비상] 마감(${st.dueShort})까지 ${st.daysLeft}일 남았는데 ${st.remainingDays}일 분량이 남았습니다! 지금 바로 수료하세요!`
+            : `🔔 오늘 아직 수료 전입니다! 마감(${st.dueShort})까지 ${st.dDayLabel} · 지금 Step 1부터 바로 시작하세요!`;
+        }
+      }
+    }
+
+    function playNagChime() {
+      if (isPlaying || s2Listening || sleepRunning) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state !== 'running') return;
+        const now = sharedAudioCtx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+          const osc = sharedAudioCtx.createOscillator();
+          const gain = sharedAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.14);
+          gain.gain.setValueAtTime(0.001, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.18);
+          osc.connect(gain);
+          gain.connect(sharedAudioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.2);
+        });
+      } catch (e) {}
+    }
+
+    function triggerNagAlarm(isManual = false, slotLabel = '') {
+      const st = getDueDateStats();
+      if (!isManual && (st.completedToday || st.remainingDays === 0)) return;
+      if (!isManual && (isPlaying || s2Listening || sleepRunning)) return;
+
+      const now = Date.now();
+      if (!isManual && now - lastNagFiredAt < 60 * 1000) return;
+      lastNagFiredAt = now;
+      nagEscalationCount++;
+
+      const tier = Math.min(3, nagEscalationCount);
+      const prefixes = [
+        '🔔 [1차 독촉]',
+        '🔥 [2차 경고]',
+        '🚨 [긴급 독촉]'
+      ];
+      const prefix = slotLabel ? `🚨 [${slotLabel}]` : prefixes[tier - 1];
+      const body = st.completedToday
+        ? `✅ 오늘 수료 완료! 마감(${st.dueShort}, ${st.dDayLabel})까지 ${st.remainingDays}일 남았습니다.`
+        : `${prefix} 마감 ${st.dueShort}(${st.dDayLabel})! 오늘 아직 수료 안 했습니다 (남은 ${st.remainingDays}/30일 · 하루 ${st.neededPerDay}일 필요)`;
+
+      showToast(body, st.completedToday ? 'success' : 'error');
+      playNagChime();
+      renderDueDateBanner();
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(`🎯 반도체 영어 30D · 마감 ${st.dueShort} (${st.dDayLabel})`, { body });
+        } catch (e) {}
+      }
+    }
+
+    function restartNagAlarmTimers() {
+      clearInterval(nagIntervalTimer);
+      clearInterval(nagClockCheckTimer);
+      nagIntervalTimer = null;
+      nagClockCheckTimer = null;
+
+      const nagMin = Number(appState.alarmConfig?.nagIntervalMin ?? 15);
+      if (nagMin > 0) {
+        nagIntervalTimer = setInterval(() => {
+          triggerNagAlarm(false);
+        }, nagMin * 60 * 1000);
+      }
+
+      // Check 8 daily checkpoint slots every 30 seconds
+      nagClockCheckTimer = setInterval(() => {
+        const st = getDueDateStats();
+        if (st.completedToday || st.remainingDays === 0) return;
+        const now = new Date();
+        const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+        const todayKey = getTodayStr();
+        const cfg = appState.alarmConfig || {};
+        const slots = [
+          { t: cfg.morningTime || '07:30', label: '출근 리스닝 독촉' },
+          { t: '09:30', label: '오전 체크인' },
+          { t: '12:30', label: '점심시간 10분 리스닝' },
+          { t: '15:30', label: '오후 미진행 경고' },
+          { t: cfg.commuteEvTime || '18:10', label: '퇴근길 Anki 독촉' },
+          { t: cfg.shadowTime || '20:00', label: '저녁 쉐도잉 독촉' },
+          { t: '21:30', label: '마감 전 최종 독촉' },
+          { t: cfg.sleepTime || '23:00', label: '취침 전 마지막 경고' }
+        ];
+        slots.forEach((slot) => {
+          const fireKey = `${todayKey}_${slot.t}`;
+          if (hhmm === slot.t && !nagFiredSlotsToday.has(fireKey)) {
+            nagFiredSlotsToday.add(fireKey);
+            triggerNagAlarm(false, slot.label);
+          }
+        });
+      }, 30 * 1000);
+    }
+
+    function initNagAlarmEngine() {
+      restartNagAlarmTimers();
+      // Immediate gentle nag shortly after opening if today is still incomplete
+      setTimeout(() => {
+        const st = getDueDateStats();
+        if (!st.completedToday && st.remainingDays > 0 && Number(appState.alarmConfig?.nagIntervalMin ?? 15) > 0) {
+          triggerNagAlarm(false);
+        }
+      }, 2200);
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          renderDueDateBanner();
+          const st = getDueDateStats();
+          if (!st.completedToday && st.remainingDays > 0 && Number(appState.alarmConfig?.nagIntervalMin ?? 15) > 0) {
+            if (Date.now() - lastNagFiredAt >= 5 * 60 * 1000) {
+              triggerNagAlarm(false);
+            }
+          }
+        }
+      });
+    }
+
     function saveAlarmConfig() {
+      const dueVal = document.getElementById('al-due-date')?.value || getDefaultDueDateStr();
+      const nagVal = Number(document.getElementById('al-nag-interval')?.value ?? 15);
       appState.alarmConfig = {
+        dueDate: dueVal,
+        nagIntervalMin: Number.isFinite(nagVal) ? nagVal : 15,
         morningTime: document.getElementById('al-morning-time')?.value || '07:30',
         commuteEvTime: document.getElementById('al-commute-ev-time')?.value || '18:10',
         shadowTime: document.getElementById('al-shadow-time')?.value || '20:00',
         sleepTime: document.getElementById('al-sleep-time')?.value || '23:00'
       };
       saveState();
-      showToast('🔔 스마트 알람 시간이 저장되었습니다.', 'success');
+      restartNagAlarmTimers();
+      renderDueDateBanner();
+      showToast(`🔔 마감일(${formatShortMonthDay(dueVal)}) · 독촉 알람 설정이 저장되었습니다!`, 'success');
     }
 
     function testBrowserNotification() {
       if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('30일 반도체 영어 트레이너', { body: '🎧 지금 Step 1 출근 리스닝을 시작할 시간입니다!' });
+        triggerNagAlarm(true, '알람 테스트');
       } else if ('Notification' in window) {
         Notification.requestPermission().then((p) => {
-          if (p === 'granted') new Notification('30일 반도체 영어 트레이너', { body: '알람 권한이 활성화되었습니다!' });
-          else showToast('🔔 브라우저 알림 대신 앱 내 토스트로 안내됩니다.', 'info');
+          if (p === 'granted') {
+            triggerNagAlarm(true, '알람 권한 활성화');
+          } else {
+            showToast('🔔 브라우저 알림이 차단되어 있어 앱 내 팝업 + 사운드로 독촉합니다. 아이폰 잠금화면 알람은 아래 .ics를 추가하세요!', 'info');
+          }
         });
       } else {
-        showToast('🔔 알림 테스트: 오늘의 몰입 루틴을 시작해 보세요!', 'success');
+        triggerNagAlarm(true, '앱 내 독촉 테스트');
       }
     }
 
     function downloadICS() {
       const cfg = appState.alarmConfig || {};
+      const dueDateStr = cfg.dueDate || getDefaultDueDateStr();
+      const dueShort = formatShortMonthDay(dueDateStr) || '1/31';
+      const untilIcs = `${dueDateStr.replace(/-/g, '')}T235959Z`;
       const toIcsTime = (hhmm) => (hhmm || '07:30').replace(':', '') + '00';
       const today = getTodayStr().replace(/-/g, '');
-      const ics = [
+      const events = [
+        { time: cfg.morningTime || '07:30', summary: `🌅 [${dueShort} 마감] 출근 30분 원어민 리스닝 (미완료 시 바로 시작!)` },
+        { time: '12:30', summary: `🔥 [${dueShort} 마감 독촉] 점심시간 10분 영어 리스닝 체크` },
+        { time: cfg.commuteEvTime || '18:10', summary: `🚇 [${dueShort} 마감] 퇴근길 Anki SM-2 오답노트 복습` },
+        { time: cfg.shadowTime || '20:00', summary: `🗣️ [${dueShort} 마감] 저녁 3-Part 집중 쉐도잉` },
+        { time: '21:30', summary: `🚨 [${dueShort} 마감 경고] 오늘 영어 수료 안 했으면 지금 바로!` },
+        { time: cfg.sleepTime || '23:00', summary: `🌙 [${dueShort} 마감 최종] 자기 전 AI 테스트 완료하고 출석 체크!` }
+      ];
+      const lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//SemiEngTrainer//KR',
-        'BEGIN:VEVENT',
-        `DTSTART:${today}T${toIcsTime(cfg.morningTime)}`,
-        'RRULE:FREQ=DAILY;COUNT=30',
-        'SUMMARY:🎧 [Step 1] 출근 30분 원어민 리스닝',
-        'END:VEVENT',
-        'BEGIN:VEVENT',
-        `DTSTART:${today}T${toIcsTime(cfg.shadowTime)}`,
-        'RRULE:FREQ=DAILY;COUNT=30',
-        'SUMMARY:🗣️ [Step 2] 저녁 3-Part 집중 쉐도잉',
-        'END:VEVENT',
-        'BEGIN:VEVENT',
-        `DTSTART:${today}T${toIcsTime(cfg.sleepTime)}`,
-        'RRULE:FREQ=DAILY;COUNT=30',
-        'SUMMARY:🌙 [Step 4] 자기 전 AI 테스트 & 슬립 복습',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
+        'PRODID:-//SemiEngTrainer//KR'
+      ];
+      events.forEach((ev, idx) => {
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:semi-eng-due-${dueDateStr}-${idx}@pgr8068-cloud.github.io`,
+          `DTSTART:${today}T${toIcsTime(ev.time)}`,
+          `RRULE:FREQ=DAILY;UNTIL=${untilIcs}`,
+          `SUMMARY:${ev.summary}`,
+          `DESCRIPTION:목표 마감일 ${dueDateStr}까지 30일 완주! 앱 바로가기: https://pgr8068-cloud.github.io/`,
+          'BEGIN:VALARM',
+          'TRIGGER:PT0M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:${ev.summary}`,
+          'END:VALARM',
+          'BEGIN:VALARM',
+          'TRIGGER:-PT15M',
+          'ACTION:DISPLAY',
+          `DESCRIPTION:15분 뒤 시작: ${ev.summary}`,
+          'END:VALARM',
+          'END:VEVENT'
+        );
+      });
+      lines.push('END:VCALENDAR');
+      const ics = lines.join('\r\n');
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'semi_english_30day_routine.ics';
+      a.download = `semi_english_due_${dueDateStr}_intense_alarms.ics`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('📅 30일 캘린더(.ics) 파일 다운로드 완료!', 'success');
+      showToast(`📅 ${dueShort} 마감까지 하루 6회×2중 독촉 캘린더(.ics) 다운로드 완료! 아이폰에서 열어 '모두 추가'를 누르세요.`, 'success');
     }
 
     function setTtsTestStatus(msg, tone = 'info') {
@@ -5214,22 +5514,37 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       const grid = document.getElementById('home-attendance-grid');
       const completedMap = new Map();
       appState.daysCompleted.forEach((item) => {
-        if (typeof item === 'object' && item) completedMap.set(item.day, item.integrity ?? 100);
-        else if (item !== null && item !== undefined) completedMap.set(item, 100);
+        if (typeof item === 'object' && item) {
+          completedMap.set(item.day, {
+            integrity: item.integrity ?? 100,
+            completedAt: item.completedAt || ''
+          });
+        } else if (item !== null && item !== undefined) {
+          completedMap.set(item, { integrity: 100, completedAt: '' });
+        }
       });
       const attCount = document.getElementById('home-attendance-count');
       if (attCount) attCount.textContent = `${completedMap.size} / 30일`;
       if (grid) {
         grid.innerHTML = Array.from({ length: 30 }, (_, i) => {
           const d = i + 1;
-          const has = completedMap.has(d);
-          const sc = completedMap.get(d);
+          const info = completedMap.get(d);
+          const has = Boolean(info);
+          const sc = info?.integrity ?? 100;
+          const shortDate = info?.completedAt ? formatShortMonthDay(info.completedAt) : '';
           const cls = has
             ? (sc >= 100 ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-amber-500/20 border-amber-500/50 text-amber-300')
             : (d === appState.currentDay ? 'bg-indigo-500/20 border-indigo-400/60 text-white' : 'bg-[#0b0e1a] border-slate-800 text-slate-500');
-          return `<div class="py-1.5 rounded-lg border text-center text-[10px] font-extrabold ${cls}">${has ? `✓ ${d}` : `D${d}`}</div>`;
+          const tooltip = has
+            ? `Day ${d} · ${info.completedAt || '수료 완료'} (무결성 ${sc}%)`
+            : `Day ${d} 미수료`;
+          const inner = has
+            ? `<div class="text-[8px] opacity-80 leading-none">D${d}</div><div class="text-[10px] font-black leading-tight mt-0.5">${escapeHtml(shortDate || `✓ ${d}`)}</div>`
+            : `<div class="text-[10px] font-extrabold py-0.5">D${d}</div>`;
+          return `<button type="button" onclick="showToast(${escapeJsAttr(tooltip)}, '${has ? 'success' : 'info'}')" title="${escapeHtml(tooltip)}" class="py-1 px-0.5 rounded-lg border text-center cursor-pointer transition hover:brightness-110 ${cls}">${inner}</button>`;
         }).join('');
       }
+      renderDueDateBanner();
     }
 
     function initSwipeGestures() {
@@ -5372,6 +5687,7 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         renderHomeScreen();
         initSwipeGestures();
         initPwaSupport();
+        initNagAlarmEngine();
         hydrateDiskAudioCache();
         if ('speechSynthesis' in window) {
           refreshSpeechVoices();
