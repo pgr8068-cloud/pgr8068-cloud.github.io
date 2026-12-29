@@ -428,6 +428,31 @@
         </div>
       </section>
 
+      <!-- AI Personal Tutor Daily Coach Briefing (v10 Agent 5) -->
+      <section id="coach-briefing-card" class="ind-card rounded-[24px] p-4 sm:p-5 space-y-3 border border-indigo-400/20">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/35 flex items-center justify-center text-base shrink-0">👨‍🏫</span>
+            <div class="min-w-0">
+              <div class="text-[10px] font-bold text-indigo-300 tracking-[0.12em] uppercase truncate">AI PERSONAL TUTOR · DAILY BRIEFING</div>
+              <h2 class="text-[14px] font-bold text-[#F2F4F8] truncate">전담 과외 코치 데일리 브리핑</h2>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="coach-focus-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-[10px] font-bold">오늘 집중: 청크 유창성</span>
+            <span id="coach-error-pill" class="px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-[10px] font-semibold tabular-nums">화석오류 0</span>
+          </div>
+        </div>
+        <p id="coach-briefing-text" class="text-xs text-zinc-300 leading-relaxed">학습 DNA를 분석하고 있습니다. 오늘 첫 문장부터 원어민 리듬으로 가볍게 워밍업해 보세요.</p>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+          <div id="coach-meta-stats" class="text-[11px] text-zinc-400 tabular-nums">약점 청크 0 · 마스터 0 · 반응속도 측정 대기</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="openModal('modal-dna')" class="px-3 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 text-[11px] font-bold cursor-pointer transition">🧬 내 학습 DNA</button>
+            <button id="btn-coach-refresh" onclick="refreshDailyCoachBriefing(true)" class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-zinc-200 text-[11px] font-semibold cursor-pointer transition">🔄 새로고침</button>
+          </div>
+        </div>
+      </section>
+
       <!-- Main Overview & Sequential Hero Mission Card (Low Extraneous Cognitive Load) -->
       <section class="ind-card rounded-[26px] p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -575,7 +600,10 @@
           </div>
           <p id="cell-en" class="text-base sm:text-xl font-extrabold text-white leading-relaxed tracking-tight pr-8"></p>
           <p id="cell-ko" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
-          <p id="cell-tip" class="text-[11px] font-semibold text-amber-300/90"></p>
+          <div class="flex items-center justify-between gap-2">
+            <p id="cell-tip" class="text-[11px] font-semibold text-amber-300/90 min-w-0 truncate"></p>
+            <button onclick="openSocraticTutorForStep1()" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[11px] font-extrabold cursor-pointer shrink-0">🧠 튜터 해설</button>
+          </div>
         </div>
 
         <div class="flex items-center gap-2">
@@ -629,6 +657,7 @@
               </div>
               <div class="flex items-center gap-1.5 min-w-0">
                 <span id="s2-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-300 truncate">대기 중</span>
+                <button onclick="openSocraticTutorForStep2()" id="btn-s2-tutor" class="w-8 h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 text-xs cursor-pointer shrink-0" title="AI 소크라테스 튜터 해설">🧠</button>
                 <button onclick="s2PinCurrentToAnki()" id="btn-s2-pin" class="w-8 h-8 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs cursor-pointer shrink-0" title="오답노트에 담기">📌</button>
               </div>
             </div>
@@ -784,9 +813,50 @@
           </div>
         </div>
 
-        <!-- STEP 4: AI LEVEL TEST & DAY N+1 GENERATOR -->
+        <!-- STEP 4: LIVE US MEETING ROLEPLAY + CLASSIC AI TEST & DAY N+1 GENERATOR -->
         <div id="view-step4" class="hidden space-y-4 pb-6">
-          <div class="bg-[#131829] border border-slate-800 rounded-2xl p-4 space-y-3">
+          <!-- Step 4 Mode Switcher (v10 Agent 3) -->
+          <div class="bg-[#131829] border border-slate-800 rounded-2xl p-1.5 grid grid-cols-2 gap-1.5">
+            <button id="s4-tab-roleplay" onclick="switchStep4Mode('roleplay')" class="py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer transition">🎙️ 실시간 미국 회의 롤플레이 (추천)</button>
+            <button id="s4-tab-classic" onclick="switchStep4Mode('classic')" class="py-2.5 px-3 rounded-xl text-xs font-bold bg-[#0b0e1a] text-slate-300 hover:text-white cursor-pointer transition">📝 기존 3문항 테스트</button>
+          </div>
+
+          <!-- Agent 3: Live US Semiconductor Meeting Roleplay -->
+          <div id="step4-roleplay-wrap" class="bg-[#131829] border border-emerald-500/30 rounded-2xl p-4 space-y-3.5">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-0.5 min-w-0">
+                <span class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">AGENT 3 · LIVE US MEETING ROLEPLAY &amp; RECAST</span>
+                <h3 id="rp-scenario-title" class="text-base font-extrabold text-white">🇺🇸 산호세 FPE 동료와 실전 화상 회의</h3>
+                <p id="rp-scenario-sub" class="text-xs text-slate-400">미국 동료의 질문에 영어로 답하면 즉석 원어민 리캐스트(Recast)와 다음 반론이 이어집니다.</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span id="rp-turn-badge" class="px-2.5 py-1 rounded-lg bg-[#0b0e1a] border border-slate-700 text-emerald-300 text-[11px] font-extrabold tabular-nums">0 / 4 턴</span>
+                <button onclick="startRoleplaySession(true)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer">🔄 새 회의</button>
+              </div>
+            </div>
+
+            <!-- Target Mission Chips -->
+            <div class="p-3 rounded-xl bg-[#0b0e1a] border border-slate-800 space-y-1.5">
+              <div class="text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">🎯 오늘 써먹을 표현 (미션 칩 · 대화 중 사용하면 자동 달성)</div>
+              <div id="rp-mission-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Chat Thread -->
+            <div id="rp-chat-log" class="space-y-2.5 max-h-[340px] overflow-y-auto pr-1"></div>
+
+            <!-- Roleplay Input Dock -->
+            <div class="space-y-2 pt-1 border-t border-slate-800">
+              <div class="flex items-end gap-2">
+                <button id="btn-rp-mic" onclick="toggleRoleplayMic()" class="touch-std w-11 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-sm font-bold cursor-pointer shrink-0" title="영어로 말하기">🎤</button>
+                <textarea id="rp-input" rows="2" placeholder="미국 동료에게 영어로 답해보세요 (예: We're isolating the root cause with FPE right now...)" class="flex-1 bg-[#0b0e1a] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-500 resize-none"></textarea>
+                <button id="btn-rp-send" onclick="sendRoleplayTurn()" class="touch-std px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer shrink-0">전송</button>
+              </div>
+              <button id="btn-rp-finish" onclick="finishRoleplayAndGrade()" disabled class="touch-cta w-full rounded-2xl bg-slate-800 text-slate-400 font-extrabold text-xs sm:text-sm cursor-not-allowed transition">📊 3턴 이상 대화 후 롤플레이 종료 &amp; 정밀 리포트 받기</button>
+            </div>
+          </div>
+
+          <!-- Classic 3-Question Pressure Test -->
+          <div id="step4-classic-wrap" class="hidden bg-[#131829] border border-slate-800 rounded-2xl p-4 space-y-3">
             <div>
               <span class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">STEP 4 · REAL-TIME PRESSURE TEST</span>
               <h3 class="text-base font-extrabold text-white mt-0.5">⚡ 자기 전 15초 즉답 AI 레벨 테스트</h3>
@@ -806,7 +876,7 @@
             <div class="relative h-44 w-full">
               <canvas id="growthChart"></canvas>
             </div>
-            <button id="btn-gen-next" onclick="generateNextDayLesson()" class="touch-cta w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm cursor-pointer">✨ AI 다음 날(Day N+1) 12문장 커리큘럼 자동 생성</button>
+            <button id="btn-gen-next" onclick="generateNextDayLesson()" class="touch-cta w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm cursor-pointer">✨ AI 다음 날(Day N+1) 약점 맞춤 12문장 커리큘럼 생성</button>
           </div>
         </div>
 
@@ -1154,6 +1224,88 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- MODAL 7: 🧠 소크라테스 뉘앙스 과외 튜터 모달 (v10 Agent 2)                -->
+  <!-- ======================================================================= -->
+  <div id="modal-tutor" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#131829] border border-indigo-400/45 rounded-3xl max-w-lg w-full p-5 space-y-3.5 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <span class="text-[10px] font-extrabold text-indigo-300 uppercase tracking-wider">AGENT 2 · SOCRATIC NUANCE TUTOR</span>
+          <h3 class="text-base font-extrabold text-white mt-0.5">🧠 전담 튜터 뉘앙스 &amp; 청크 해부</h3>
+        </div>
+        <button onclick="closeModal('modal-tutor')" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-[#0b0e1a] border border-slate-800 space-y-1.5">
+        <div class="flex items-start justify-between gap-2">
+          <p id="tutor-sentence-en" class="text-sm font-extrabold text-white leading-relaxed"></p>
+          <button onclick="playTutorTargetSentence()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-bold cursor-pointer shrink-0">🔊 듣기</button>
+        </div>
+        <p id="tutor-sentence-ko" class="text-xs text-slate-400"></p>
+      </div>
+
+      <div id="tutor-content-body" class="space-y-3"></div>
+
+      <!-- Interactive Micro-Check Application Box -->
+      <div id="tutor-micro-box" class="hidden p-3.5 rounded-2xl bg-indigo-950/35 border border-indigo-500/40 space-y-2.5">
+        <div class="text-[11px] font-extrabold text-indigo-200">✍️ 1문장 실전 응용 테스트 (Micro-Check)</div>
+        <p id="tutor-micro-prompt" class="text-xs text-white font-semibold leading-relaxed"></p>
+        <p id="tutor-micro-hint" class="text-[11px] text-amber-300"></p>
+        <textarea id="tutor-micro-input" rows="2" placeholder="핵심 표현을 살려 1문장으로 영작해 보세요..." class="w-full bg-[#0b0e1a] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-indigo-400"></textarea>
+        <button id="btn-tutor-micro-submit" onclick="submitTutorMicroCheck()" class="touch-std w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs cursor-pointer">⚡ 즉석 AI 피드백 받기</button>
+        <div id="tutor-micro-feedback" class="hidden p-3 rounded-xl bg-[#0b0e1a] border border-emerald-500/35 text-xs space-y-1"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 8: 🧬 내 학습 DNA 대시보드 모달 (v10 Agent 1 & 5)                   -->
+  <!-- ======================================================================= -->
+  <div id="modal-dna" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-[#131829] border border-emerald-400/40 rounded-3xl max-w-lg w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold text-emerald-400 uppercase tracking-wider">AGENT 1 · LONG-TERM LEARNER DNA</span>
+          <h3 class="text-base font-extrabold text-white mt-0.5">🧬 나의 영어 학습 DNA 프로파일</h3>
+        </div>
+        <button onclick="closeModal('modal-dna')" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2">
+        <div class="p-3 rounded-2xl bg-[#0b0e1a] border border-slate-800 text-center">
+          <div class="text-[10px] font-bold text-slate-400">추정 CEFR</div>
+          <div id="dna-cefr-val" class="text-base font-black text-emerald-300 mt-0.5">A2+ / B1-</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#0b0e1a] border border-slate-800 text-center">
+          <div class="text-[10px] font-bold text-slate-400">평균 반응속도</div>
+          <div id="dna-latency-val" class="text-base font-black text-sky-300 mt-0.5 tabular-nums">-</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-[#0b0e1a] border border-slate-800 text-center">
+          <div class="text-[10px] font-bold text-slate-400">마스터 청크</div>
+          <div id="dna-mastered-val" class="text-base font-black text-indigo-300 mt-0.5 tabular-nums">0개</div>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-rose-950/25 border border-rose-500/35 space-y-2">
+        <div class="text-xs font-extrabold text-rose-300">🔁 반복 화석 오류 TOP (Fossilized Errors)</div>
+        <div id="dna-errors-list" class="space-y-1.5 text-xs text-slate-300"></div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-amber-950/25 border border-amber-500/35 space-y-2">
+        <div class="text-xs font-extrabold text-amber-300">⚡ 집중 교정 약점 청크 (Weak Chunks)</div>
+        <div id="dna-weak-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/35 space-y-2">
+        <div class="text-xs font-extrabold text-emerald-300">✅ 체화 완료 청크 (Mastered Chunks)</div>
+        <div id="dna-mastered-list" class="flex flex-wrap gap-1.5 text-xs"></div>
+      </div>
+
+      <p class="text-[11px] text-slate-400 leading-relaxed">Step 2 쉐도잉, Step 3 Anki, Step 4 실시간 롤플레이 결과가 자동 누적되며, <strong>Day N+1 커리큘럼 생성</strong> 및 <strong>데일리 코치 브리핑</strong>에 자동 반영됩니다.</p>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- APPLICATION SCRIPT (ALL SECTIONS COMPLETE & VERIFIED)                   -->
   <!-- ======================================================================= -->
   <script>
@@ -1446,6 +1598,19 @@
       { id: 'n6', cat: '스몰토크', en: "Thanks for jumping on this call at such short notice.", ko: '갑작스러운 요청에도 콜에 바로 들어와 주셔서 감사합니다.', tip: 'at short notice', reps: 0, interval: 0, ef: 2.5, dueDate: getTodayStr() }
     ];
 
+    function getDefaultLearnerProfile() {
+      return {
+        cefrLevel: 'A2+ / B1-',
+        fossilizedErrors: [],
+        weakChunks: [],
+        masteredChunks: [],
+        avgLatencySec: 0,
+        latencySamples: 0,
+        dailyBriefingCache: null,
+        tutorCache: {}
+      };
+    }
+
     let appState = {
       currentDay: 1,
       selectedVoice: 'Fenrir',
@@ -1457,6 +1622,7 @@
       notes: JSON.parse(JSON.stringify(DEFAULT_STARTER_NOTES)),
       customEpisodes: {},
       testHistory: [],
+      learnerProfile: getDefaultLearnerProfile(),
       alarmConfig: {
         dueDate: getDefaultDueDateStr(),
         nagIntervalMin: 15,
@@ -1484,6 +1650,50 @@
               dueDate: typeof n.dueDate === 'string' && n.dueDate ? n.dueDate : getTodayStr()
             }))
         : [];
+      const rawLp = parsed.learnerProfile && typeof parsed.learnerProfile === 'object' && !Array.isArray(parsed.learnerProfile)
+        ? parsed.learnerProfile
+        : {};
+      const baseLp = getDefaultLearnerProfile();
+      const normalizedLp = {
+        cefrLevel: typeof rawLp.cefrLevel === 'string' && rawLp.cefrLevel ? rawLp.cefrLevel : (parsed.estimatedLevel || baseLp.cefrLevel),
+        fossilizedErrors: Array.isArray(rawLp.fossilizedErrors)
+          ? rawLp.fossilizedErrors
+              .filter((e) => e && typeof e === 'object' && typeof e.pattern === 'string' && e.pattern.trim())
+              .map((e) => ({
+                pattern: e.pattern.trim(),
+                count: Number.isFinite(Number(e.count)) ? Math.max(1, Number(e.count)) : 1,
+                lastSeen: typeof e.lastSeen === 'string' && e.lastSeen ? e.lastSeen : getTodayStr(),
+                example: typeof e.example === 'string' ? e.example : ''
+              }))
+              .slice(0, 30)
+          : [],
+        weakChunks: Array.isArray(rawLp.weakChunks)
+          ? rawLp.weakChunks
+              .filter((w) => w && typeof w === 'object' && typeof w.text === 'string' && w.text.trim())
+              .map((w) => ({
+                text: w.text.trim(),
+                count: Number.isFinite(Number(w.count)) ? Math.max(1, Number(w.count)) : 1,
+                lastSeen: typeof w.lastSeen === 'string' && w.lastSeen ? w.lastSeen : getTodayStr(),
+                source: typeof w.source === 'string' ? w.source : 'general'
+              }))
+              .slice(0, 40)
+          : [],
+        masteredChunks: Array.isArray(rawLp.masteredChunks)
+          ? [...new Set(rawLp.masteredChunks.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim()))].slice(0, 80)
+          : [],
+        avgLatencySec: Number.isFinite(Number(rawLp.avgLatencySec)) && Number(rawLp.avgLatencySec) >= 0 ? Number(rawLp.avgLatencySec) : 0,
+        latencySamples: Number.isFinite(Number(rawLp.latencySamples)) && Number(rawLp.latencySamples) >= 0 ? Number(rawLp.latencySamples) : 0,
+        dailyBriefingCache: rawLp.dailyBriefingCache && typeof rawLp.dailyBriefingCache === 'object' && typeof rawLp.dailyBriefingCache.date === 'string'
+          ? {
+              date: rawLp.dailyBriefingCache.date,
+              message: String(rawLp.dailyBriefingCache.message || ''),
+              focusTarget: String(rawLp.dailyBriefingCache.focusTarget || '')
+            }
+          : null,
+        tutorCache: rawLp.tutorCache && typeof rawLp.tutorCache === 'object' && !Array.isArray(rawLp.tutorCache)
+          ? rawLp.tutorCache
+          : {}
+      };
       appState = {
         ...appState,
         ...parsed,
@@ -1495,7 +1705,8 @@
         customEpisodes: parsed.customEpisodes && typeof parsed.customEpisodes === 'object' && !Array.isArray(parsed.customEpisodes) ? parsed.customEpisodes : {},
         notes: validNotes.length ? validNotes : JSON.parse(JSON.stringify(DEFAULT_STARTER_NOTES)),
         daysCompleted: Array.isArray(parsed.daysCompleted) ? parsed.daysCompleted : [],
-        testHistory: Array.isArray(parsed.testHistory) ? parsed.testHistory : []
+        testHistory: Array.isArray(parsed.testHistory) ? parsed.testHistory : [],
+        learnerProfile: normalizedLp
       };
     }
 
@@ -2742,6 +2953,8 @@
         if (document.getElementById('al-shadow-time')) document.getElementById('al-shadow-time').value = c.shadowTime || '20:00';
         if (document.getElementById('al-sleep-time')) document.getElementById('al-sleep-time').value = c.sleepTime || '23:00';
         updatePushPermissionStatusUI();
+      } else if (id === 'modal-dna') {
+        renderLearnerDnaModal();
       }
     }
 
@@ -2770,6 +2983,8 @@
         try { aiMicRecog.onresult = null; aiMicRecog.stop(); } catch (e) {}
         aiMicRecog = null;
       }
+      stopRoleplayMic();
+      stopTransferMic();
     }
 
     function confirmResetCurrentDay() {
@@ -2910,6 +3125,7 @@
         renderAnkiView();
       } else if (step === 'step4') {
         renderAIQuestions();
+        switchStep4Mode(step4Mode || 'roleplay');
         renderGrowthChart();
       }
 
@@ -3088,7 +3304,10 @@
                 ${isDone ? '<span class="text-[10px] font-extrabold text-emerald-400">✓ 청취됨</span>' : ''}
                 ${hasStatic ? '<span class="text-[10px] font-bold text-emerald-300" title="내장 원어민 MP3 (API 호출 0회)">⚡내장</span>' : isCached ? '<span class="text-[10px] font-bold text-sky-400" title="즉시 재생 준비됨">⚡준비됨</span>' : ''}
               </div>
-              <button onclick="event.stopPropagation(); pinSentenceToAnki(${s.globalIdx});" class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${pinned ? 'bg-amber-500/25 text-amber-300' : 'bg-slate-800 text-slate-400 hover:text-amber-300'} cursor-pointer">${pinned ? '📌 저장됨' : '📌 담기'}</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="event.stopPropagation(); openSocraticTutor(${escapeJsAttr(s.en)}, ${escapeJsAttr(s.ko)});" class="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-indigo-500/20 text-indigo-200 hover:bg-indigo-500/35 cursor-pointer">🧠 튜터</button>
+                <button onclick="event.stopPropagation(); pinSentenceToAnki(${s.globalIdx});" class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${pinned ? 'bg-amber-500/25 text-amber-300' : 'bg-slate-800 text-slate-400 hover:text-amber-300'} cursor-pointer">${pinned ? '📌 저장됨' : '📌 담기'}</button>
+              </div>
             </div>
             <p class="text-xs sm:text-sm font-bold text-white leading-relaxed">${escapeHtml(s.en)}</p>
             <p class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(s.ko)}</p>
@@ -4061,6 +4280,21 @@
 
       const prog = getDayProg();
       prog.s2Scores[s2ActiveIdx] = Math.max(prog.s2Scores[s2ActiveIdx] || 0, result.score);
+      // Agent 1 Learner DNA tracking from Step 2 Shadowing
+      recordSpeakingLatency(elapsedSec);
+      const activeSentenceObj = flat[s2ActiveIdx];
+      const chunkLabel = extractKeyChunkFromText(activeSentenceObj?.tip || target);
+      if (result.score >= 85 && chunkLabel) {
+        recordMasteredChunk(chunkLabel);
+      } else if (result.score < 72) {
+        if (chunkLabel) recordWeakChunk(chunkLabel, 'step2');
+        if (Array.isArray(result.missing) && result.missing.length) {
+          recordWeakChunk(result.missing.slice(0, 3).join(' '), 'step2_missing');
+        }
+        if (result.score < 65 && diag?.weakest?.label) {
+          recordFossilizedError(`쉐도잉 ${diag.weakest.label} 취약`, spoken);
+        }
+      }
       if (result.score >= 65) {
         if (!prog.s2Repeated.includes(s2ActiveIdx)) prog.s2Repeated.push(s2ActiveIdx);
         s2RecallCheckedMap[`${appState.currentDay}_${s2ActiveIdx}`] = true;
@@ -4610,11 +4844,14 @@
             <div class="p-3.5 rounded-2xl bg-indigo-950/35 border border-indigo-500/40 space-y-1.5">
               <p class="text-sm sm:text-base font-extrabold text-emerald-300 leading-relaxed">${escapeHtml(card.en)}</p>
               ${card.tip ? `<p class="text-[11px] text-amber-300">💡 ${escapeHtml(card.tip)}</p>` : ''}
-              <div class="flex justify-center gap-2 pt-1">
+              <div class="flex flex-wrap justify-center gap-2 pt-1">
                 <button onclick="playCustomTextNative(${escapeJsAttr(card.en)}, 0.85)" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold text-white cursor-pointer">🔊 다시 듣기</button>
+                <button onclick="openSocraticTutor(${escapeJsAttr(card.en)}, ${escapeJsAttr(card.ko)})" class="px-3 py-1 rounded-lg bg-indigo-500/25 hover:bg-indigo-500/35 border border-indigo-400/40 text-xs font-bold text-indigo-200 cursor-pointer">🧠 튜터 해설</button>
+                <button onclick="startAnkiTransferDrill()" class="px-3 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-xs font-extrabold text-emerald-200 cursor-pointer">🔀 변형 응용 테스트</button>
                 <a href="https://youglish.com/pronounce/${encodeURIComponent(card.en.split(' ').slice(0, 4).join(' '))}/english/us" target="_blank" rel="noopener noreferrer" class="px-3 py-1 rounded-lg bg-slate-800 text-xs font-bold text-sky-300">YouGlish ↗</a>
               </div>
             </div>
+            ${renderAnkiTransferBoxHtml(card)}
             <div class="grid grid-cols-4 gap-1.5 pt-1">
               <button onclick="applySm2Rating(1)" class="touch-std rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-500/40 text-rose-200 text-xs font-extrabold cursor-pointer">다시<br><span class="text-[10px] font-normal">오늘</span></button>
               <button onclick="applySm2Rating(3)" class="touch-std rounded-xl bg-amber-950/50 hover:bg-amber-900 border border-amber-500/40 text-amber-200 text-xs font-extrabold cursor-pointer">어려움<br><span class="text-[10px] font-normal">1일</span></button>
@@ -4638,14 +4875,21 @@
         card.dueDate = getTodayStr();
         appState.notes = appState.notes.filter((n) => n.id !== card.id);
         appState.notes.push(card);
+        recordWeakChunk(extractKeyChunkFromText(card.tip || card.en), 'anki_again');
       } else {
         card.ef = Math.max(1.3, (card.ef || 2.5) + (0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02)));
         card.reps = (card.reps || 0) + 1;
-        if (quality === 3) card.interval = 1;
-        else if (card.reps === 1) card.interval = quality === 5 ? 6 : 3;
+        if (quality === 3) {
+          card.interval = 1;
+          recordWeakChunk(extractKeyChunkFromText(card.tip || card.en), 'anki_hard');
+        } else if (card.reps === 1) card.interval = quality === 5 ? 6 : 3;
         else card.interval = Math.max(2, Math.round((card.interval || 1) * card.ef * (quality === 5 ? 1.3 : 1)));
         card.dueDate = addDaysStr(card.interval);
+        if (card.reps >= 3 && quality >= 4) {
+          recordMasteredChunk(extractKeyChunkFromText(card.tip || card.en));
+        }
       }
+      resetAnkiTransferState();
 
       const prog = getDayProg();
       prog.s3ReviewedCount = (prog.s3ReviewedCount || 0) + 1;
@@ -4831,7 +5075,8 @@
       let result;
       try {
         const prompt = `You are a US semiconductor engineering English coach. Grade these 3 answers strictly (0-100 each) and return JSON:
-{"overall": number, "cefr": "A2+|B1-|B1|B1+|B2", "grammar": number, "naturalness": number, "vocab": number, "fluency": number, "summary_ko": "string", "corrections": [{"original": "string", "better": "string", "ko": "string"}]}
+{"overall": number, "cefr": "A2+|B1-|B1|B1+|B2", "grammar": number, "naturalness": number, "vocab": number, "fluency": number, "summary_ko": "string", "fossilized_errors": [{"pattern": "Korean short label e.g. 시제 불일치/관사 누락/전치사 오류", "example": "short snippet"}], "corrections": [{"original": "string", "better": "string", "ko": "string"}]}
+Learner DNA Context: ${getLearnerProfileSummaryForPrompt()}
 Questions & Answers: ${JSON.stringify(answers)}`;
         const rawRes = await callGeminiJson(prompt);
         const overall = Number.isFinite(Number(rawRes?.overall)) ? Math.max(0, Math.min(100, Math.round(Number(rawRes.overall)))) : 75;
@@ -4843,6 +5088,7 @@ Questions & Answers: ${JSON.stringify(answers)}`;
           vocab: Number.isFinite(Number(rawRes?.vocab)) ? Math.round(Number(rawRes.vocab)) : overall,
           fluency: Number.isFinite(Number(rawRes?.fluency)) ? Math.round(Number(rawRes.fluency)) : overall,
           summary_ko: typeof rawRes?.summary_ko === 'string' ? rawRes.summary_ko : 'AI 채점이 완료되었습니다.',
+          fossilized_errors: Array.isArray(rawRes?.fossilized_errors) ? rawRes.fossilized_errors : [],
           corrections: Array.isArray(rawRes?.corrections) ? rawRes.corrections : []
         };
       } catch (e) {
@@ -4864,62 +5110,10 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         if (btn) { btn.disabled = false; btn.textContent = '🧠 3문항 제출 & Gemini AI 정밀 채점'; }
       }
 
-      const panel = document.getElementById('ai-result-panel');
-      if (panel) {
-        panel.classList.remove('hidden');
-        panel.innerHTML = `
-          <div class="flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-extrabold text-emerald-400">AI GRADING RESULT</span>
-              <h4 class="text-lg font-black text-white">${result.overall}점 · <span class="text-emerald-300">${escapeHtml(result.cefr || 'B1')}</span></h4>
-            </div>
-            <span class="text-xs font-bold text-slate-300">문법 ${result.grammar} · 자연스러움 ${result.naturalness} · 어휘 ${result.vocab}</span>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(result.summary_ko || '')}</p>
-          <div class="space-y-2">
-            ${(result.corrections || []).map((c) => `
-              <div class="p-3 rounded-xl bg-[#0b0e1a] border border-slate-800 text-xs space-y-1">
-                <div class="text-emerald-300 font-bold">✨ 추천 표현: ${escapeHtml(c.better)}</div>
-                <div class="text-slate-400 text-[11px]">${escapeHtml(c.ko)}</div>
-              </div>
-            `).join('')}
-          </div>
-        `;
+      if (!Array.isArray(result.fossilized_errors)) {
+        result.fossilized_errors = detectLocalFossilizedPatterns(answers.map((x) => x.a).join(' '));
       }
-
-      (result.corrections || []).forEach((c) => {
-        if (c.better && !isNoteExists(c.better)) {
-          appState.notes.unshift({
-            id: 'ai_' + Date.now() + Math.random(),
-            cat: `AI 첨삭 Day ${appState.currentDay}`,
-            en: c.better,
-            ko: c.ko || 'AI 추천 실무 표현',
-            tip: 'AI 레벨 테스트 교정',
-            reps: 0, interval: 0, ef: 2.5, dueDate: getTodayStr()
-          });
-        }
-      });
-
-      const prog = getDayProg();
-      prog.step4Done = true;
-      appState.estimatedLevel = result.cefr || appState.estimatedLevel;
-      appState.testHistory.push({ day: appState.currentDay, score: result.overall, date: getTodayStr() });
-
-      const todayStr = getTodayStr();
-      const existingIdx = appState.daysCompleted.findIndex((item) => (typeof item === 'object' ? item.day : item) === appState.currentDay);
-      const record = {
-        day: appState.currentDay,
-        integrity: prog.integrityScore ?? 100,
-        completedAt: todayStr
-      };
-      if (existingIdx >= 0) appState.daysCompleted[existingIdx] = record;
-      else appState.daysCompleted.push(record);
-
-      saveState();
-      updateProgressBadges();
-      renderGrowthChart();
-      renderDueDateBanner();
-      showToast(`🎉 Day ${appState.currentDay} 수료 완료! (${formatShortMonthDay(todayStr)} 출석부 기록 · 오늘 독촉 알람 자동 해제)`, 'success');
+      applyStep4GradingResult(result, 'classic');
     }
 
     function renderGrowthChart() {
@@ -4955,13 +5149,23 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       });
     }
 
+    function buildNextDayLessonPrompt(nextDay) {
+      const lp = getLearnerProfile();
+      const topErrors = [...lp.fossilizedErrors].sort((a, b) => b.count - a.count).slice(0, 3).map((e) => `${e.pattern}(${e.count}회)`);
+      const topWeak = [...lp.weakChunks].sort((a, b) => b.count - a.count).slice(0, 4).map((w) => w.text);
+      const weaknessDirective = (topErrors.length || topWeak.length)
+        ? `\nCRITICAL INTERLEAVING REQUIREMENT (Learner DNA Weakness Injection):\n- Learner CEFR: ${lp.cefrLevel}\n- Fossilized errors to actively fix through natural model sentences: ${topErrors.join(', ') || 'none yet'}\n- Weak chunks to naturally weave into Part A/B/C sentences (include at least 2-3): ${topWeak.join(', ') || 'none yet'}\n- Highlight how each injected weakness is corrected inside each sentence's "tip" field.`
+        : `\nLearner CEFR: ${lp.cefrLevel}. Build realistic US semiconductor engineering meeting scenarios.`;
+      return `Create Day ${nextDay} American semiconductor engineering English episode in JSON with exact structure:
+{"day":${nextDay},"title":"Korean title","parts":[{"id":"A","name":"Part A · ...","sentences":[{"en":"...","ko":"...","tip":"..."}]},{"id":"B","name":"Part B · ...","sentences":[4 items]},{"id":"C","name":"Part C · ...","sentences":[4 items]}],"expressions":[9 items of {"part":"A|B|C","en":"...","ko":"...","ex":"..."}],"questions":[3 items of {"q":"Korean prompt"}]}${weaknessDirective}`;
+    }
+
     async function generateNextDayLesson() {
       const nextDay = Math.max(...Object.keys(BASE_EPISODES).map(Number), ...Object.keys(appState.customEpisodes).map(Number), 2) + 1;
       const btn = document.getElementById('btn-gen-next');
-      if (btn) { btn.disabled = true; btn.textContent = `✨ Day ${nextDay} 12문장 생성 중...`; }
+      if (btn) { btn.disabled = true; btn.textContent = `✨ Day ${nextDay} 약점 맞춤 12문장 생성 중...`; }
       try {
-        const prompt = `Create Day ${nextDay} American semiconductor engineering English episode in JSON with exact structure:
-{"day":${nextDay},"title":"Korean title","parts":[{"id":"A","name":"Part A · ...","sentences":[{"en":"...","ko":"...","tip":"..."}]},{"id":"B","name":"Part B · ...","sentences":[4 items]},{"id":"C","name":"Part C · ...","sentences":[4 items]}],"expressions":[9 items of {"part":"A|B|C","en":"...","ko":"...","ex":"..."}],"questions":[3 items of {"q":"Korean prompt"}]}`;
+        const prompt = buildNextDayLessonPrompt(nextDay);
         const ep = await callGeminiJson(prompt);
         if (!ep || !Array.isArray(ep.parts) || !ep.parts.some((p) => Array.isArray(p?.sentences) && p.sentences.length > 0)) {
           throw new Error('INVALID_EPISODE_SCHEMA');
@@ -4971,11 +5175,11 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         saveState();
         populateDaySelector();
         changeDay(nextDay);
-        showToast(`✨ Day ${nextDay} 맞춤 커리큘럼이 생성되었습니다!`, 'success');
+        showToast(`✨ Day ${nextDay} 약점 교정 맞춤 커리큘럼이 생성되었습니다!`, 'success');
       } catch (e) {
         showToast('⚠️ Day N+1 자동 생성은 설정(⚙️)에 Gemini API 키를 입력해 주세요.', 'error');
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 다음 날(Day N+1) 12문장 커리큘럼 자동 생성'; }
+        if (btn) { btn.disabled = false; btn.textContent = '✨ AI 다음 날(Day N+1) 약점 맞춤 12문장 커리큘럼 생성'; }
       }
     }
 
@@ -5852,6 +6056,7 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         }).join('');
       }
       renderDueDateBanner();
+      renderDailyCoachCard();
     }
 
     function initSwipeGestures() {
@@ -5985,6 +6190,1135 @@ Questions & Answers: ${JSON.stringify(answers)}`;
           }).catch(() => {});
         }
       } catch (e) {}
+    }
+
+    // =========================================================================
+    // 12. V10 AI PERSONAL TUTOR 5-AGENT SYSTEM
+    //     Agent 1: Long-Term Learner DNA (appState.learnerProfile)
+    //     Agent 2: Socratic Nuance & Chunk Tutor (#modal-tutor)
+    //     Agent 3: Step 4 Live US Semiconductor Meeting Roleplay & Recast
+    //     Agent 4: Step 3 Anki Transfer Drill (변형 응용 테스트)
+    //     Agent 5: Metacognitive Daily Coach Briefing & Weakness Injection
+    // =========================================================================
+
+    // --- AGENT 1: LEARNER DNA PROFILE MANAGER ---
+    function getLearnerProfile() {
+      if (!appState.learnerProfile || typeof appState.learnerProfile !== 'object') {
+        appState.learnerProfile = getDefaultLearnerProfile();
+      }
+      const lp = appState.learnerProfile;
+      if (!Array.isArray(lp.fossilizedErrors)) lp.fossilizedErrors = [];
+      if (!Array.isArray(lp.weakChunks)) lp.weakChunks = [];
+      if (!Array.isArray(lp.masteredChunks)) lp.masteredChunks = [];
+      if (!lp.tutorCache || typeof lp.tutorCache !== 'object') lp.tutorCache = {};
+      return lp;
+    }
+
+    function extractKeyChunkFromText(text) {
+      const raw = String(text || '').trim();
+      if (!raw) return '';
+      const head = raw.split(/→|\(|\/|·/)[0].trim();
+      const enMatch = head.match(/[A-Za-z][A-Za-z0-9'\-\s]{2,42}/);
+      if (enMatch) {
+        return enMatch[0].trim().split(/\s+/).slice(0, 5).join(' ');
+      }
+      const words = raw.replace(/[^A-Za-z0-9'\-\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+      return words.slice(0, 4).join(' ');
+    }
+
+    function recordFossilizedError(pattern, example = '') {
+      const p = String(pattern || '').trim();
+      if (!p) return;
+      const lp = getLearnerProfile();
+      const today = getTodayStr();
+      const existing = lp.fossilizedErrors.find((e) => e.pattern.toLowerCase() === p.toLowerCase());
+      if (existing) {
+        existing.count = (Number(existing.count) || 1) + 1;
+        existing.lastSeen = today;
+        if (example) existing.example = String(example).slice(0, 120);
+      } else {
+        lp.fossilizedErrors.push({ pattern: p, count: 1, lastSeen: today, example: String(example || '').slice(0, 120) });
+      }
+      lp.fossilizedErrors.sort((a, b) => (b.count || 0) - (a.count || 0));
+      if (lp.fossilizedErrors.length > 30) lp.fossilizedErrors = lp.fossilizedErrors.slice(0, 30);
+      saveState();
+    }
+
+    function recordWeakChunk(text, source = 'general') {
+      const clean = String(text || '').trim();
+      if (!clean || clean.length < 2) return;
+      const lp = getLearnerProfile();
+      const today = getTodayStr();
+      const existing = lp.weakChunks.find((w) => w.text.toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        existing.count = (Number(existing.count) || 1) + 1;
+        existing.lastSeen = today;
+        existing.source = source;
+      } else {
+        lp.weakChunks.push({ text: clean, count: 1, lastSeen: today, source });
+      }
+      lp.weakChunks.sort((a, b) => (b.count || 0) - (a.count || 0));
+      if (lp.weakChunks.length > 40) lp.weakChunks = lp.weakChunks.slice(0, 40);
+      saveState();
+    }
+
+    function recordMasteredChunk(text) {
+      const clean = String(text || '').trim();
+      if (!clean || clean.length < 2) return;
+      const lp = getLearnerProfile();
+      if (!lp.masteredChunks.some((m) => m.toLowerCase() === clean.toLowerCase())) {
+        lp.masteredChunks.unshift(clean);
+        if (lp.masteredChunks.length > 80) lp.masteredChunks = lp.masteredChunks.slice(0, 80);
+      }
+      lp.weakChunks = lp.weakChunks.filter((w) => w.text.toLowerCase() !== clean.toLowerCase());
+      saveState();
+    }
+
+    function recordSpeakingLatency(sec) {
+      const val = Number(sec);
+      if (!Number.isFinite(val) || val <= 0 || val > 60) return;
+      const lp = getLearnerProfile();
+      const prevN = Number(lp.latencySamples) || 0;
+      const prevAvg = Number(lp.avgLatencySec) || 0;
+      const nextN = prevN + 1;
+      lp.avgLatencySec = Number(((prevAvg * prevN + val) / nextN).toFixed(2));
+      lp.latencySamples = nextN;
+      saveState();
+    }
+
+    function detectLocalFossilizedPatterns(text) {
+      const s = String(text || '');
+      const found = [];
+      if (/\b(discuss about|mention about|explain about)\b/i.test(s)) {
+        found.push({ pattern: '타동사 뒤 불필요한 about', example: s.slice(0, 80) });
+      }
+      if (/\b(is|are|was|were)\s+(delay|happen|occur|drift|fail)\b/i.test(s)) {
+        found.push({ pattern: 'be동사+동사원형(수동/진행 혼동)', example: s.slice(0, 80) });
+      }
+      if (/\b(in chamber|on chamber|check valve|find root cause|have problem|have issue)\b/i.test(s)) {
+        found.push({ pattern: '단수 가산명사 관사(a/the) 누락', example: s.slice(0, 80) });
+      }
+      if (/\b(will\s+be\s+check|can\s+able\s+to|more\s+faster|more\s+better)\b/i.test(s)) {
+        found.push({ pattern: '조동사/비교급 이중 사용', example: s.slice(0, 80) });
+      }
+      if (/\b(yesterday|last week|ago)\b/i.test(s) && !/\b(was|were|did|had|noticed|triggered|checked|found|ran|pulled|sent|updated)\b/i.test(s)) {
+        found.push({ pattern: '과거 시제 불일치', example: s.slice(0, 80) });
+      }
+      return found.slice(0, 3);
+    }
+
+    function getLearnerProfileSummaryForPrompt() {
+      const lp = getLearnerProfile();
+      const topErr = [...lp.fossilizedErrors].sort((a, b) => b.count - a.count).slice(0, 3).map((e) => `${e.pattern}(${e.count})`);
+      const topWeak = [...lp.weakChunks].sort((a, b) => b.count - a.count).slice(0, 4).map((w) => w.text);
+      return JSON.stringify({
+        cefr: lp.cefrLevel || appState.estimatedLevel || 'A2+ / B1-',
+        topFossilizedErrors: topErr,
+        weakChunks: topWeak,
+        masteredCount: lp.masteredChunks.length,
+        avgLatencySec: lp.avgLatencySec || 0
+      });
+    }
+
+    function renderLearnerDnaModal() {
+      const lp = getLearnerProfile();
+      const cefrEl = document.getElementById('dna-cefr-val');
+      const latEl = document.getElementById('dna-latency-val');
+      const mastValEl = document.getElementById('dna-mastered-val');
+      const errList = document.getElementById('dna-errors-list');
+      const weakList = document.getElementById('dna-weak-list');
+      const mastList = document.getElementById('dna-mastered-list');
+
+      if (cefrEl) cefrEl.textContent = lp.cefrLevel || appState.estimatedLevel || 'A2+ / B1-';
+      if (latEl) latEl.textContent = lp.latencySamples > 0 ? `${lp.avgLatencySec.toFixed(1)}초` : '측정 전';
+      if (mastValEl) mastValEl.textContent = `${lp.masteredChunks.length}개`;
+
+      if (errList) {
+        if (!lp.fossilizedErrors.length) {
+          errList.innerHTML = '<div class="text-slate-400 text-[11px]">아직 누적된 화석 오류가 없습니다. Step 2 쉐도잉이나 Step 4 롤플레이를 진행하면 자동 진단됩니다.</div>';
+        } else {
+          errList.innerHTML = lp.fossilizedErrors.slice(0, 6).map((e) => `
+            <div class="p-2.5 rounded-xl bg-[#0b0e1a] border border-rose-500/25 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-rose-200">${escapeHtml(e.pattern)}</div>
+                ${e.example ? `<div class="text-[11px] text-slate-400 truncate mt-0.5">"${escapeHtml(e.example)}"</div>` : ''}
+              </div>
+              <span class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-extrabold shrink-0">${e.count}회</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      if (weakList) {
+        if (!lp.weakChunks.length) {
+          weakList.innerHTML = '<span class="text-slate-400 text-[11px]">아직 감지된 약점 청크가 없습니다.</span>';
+        } else {
+          weakList.innerHTML = lp.weakChunks.slice(0, 10).map((w) => `
+            <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-200 text-[11px] font-bold">${escapeHtml(w.text)} <span class="opacity-70">×${w.count}</span></span>
+          `).join('');
+        }
+      }
+
+      if (mastList) {
+        if (!lp.masteredChunks.length) {
+          mastList.innerHTML = '<span class="text-slate-400 text-[11px]">Step 2 85점+ 또는 Step 3 3회 이상 완벽 인출 시 자동 등록됩니다.</span>';
+        } else {
+          mastList.innerHTML = lp.masteredChunks.slice(0, 12).map((m) => `
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-200 text-[11px] font-bold">✓ ${escapeHtml(m)}</span>
+          `).join('');
+        }
+      }
+    }
+
+    // --- AGENT 2: SOCRATIC NUANCE & CHUNK TUTOR ---
+    let tutorCurrentSentence = { en: '', ko: '', data: null };
+
+    function openSocraticTutorForStep1() {
+      const flat = getFlatSentences();
+      const s = flat[activeIdx] || flat[0];
+      if (!s) return;
+      openSocraticTutor(s.en, s.ko);
+    }
+
+    function openSocraticTutorForStep2() {
+      const flat = getFlatSentences();
+      const s = flat[s2ActiveIdx] || flat[0];
+      if (!s) return;
+      openSocraticTutor(s.en, s.ko);
+    }
+
+    function playTutorTargetSentence() {
+      if (tutorCurrentSentence.en) {
+        playCustomTextNative(tutorCurrentSentence.en, 0.85, 1.0);
+      }
+    }
+
+    function buildLocalSocraticFallback(sentenceEn, sentenceKo) {
+      const words = String(sentenceEn || '').trim().split(/\s+/).filter(Boolean);
+      const chunks = [];
+      const size = words.length > 10 ? 4 : 3;
+      for (let i = 0; i < words.length; i += size) {
+        const piece = words.slice(i, i + size).join(' ');
+        const role = i === 0 ? '도입·핵심 주어부 (말문 열기)' : (i + size >= words.length ? '마무리·조치/목적 (결론 제시)' : '중간 상황·구체 근거 연결');
+        chunks.push({ chunk: piece, role_ko: role });
+      }
+      const keyChunk = extractKeyChunkFromText(sentenceEn);
+      return {
+        nativeLogic: `미국 반도체 엔지니어들은 결론·행동을 먼저 던지고(${chunks[0]?.chunk || ''}) 뒤에서 세부 원인이나 조건을 청크 단위로 덧붙여 말합니다. 단어를 하나씩 번역하지 말고 3~4단어 호흡 덩어리로 묶어 말하는 것이 핵심입니다.`,
+        chunkBreakdown: chunks.slice(0, 4),
+        contrastPair: {
+          konglish: `I want to say about ${keyChunk.toLowerCase()} very carefully.`,
+          native: sentenceEn,
+          why_ko: '한국식 직역은 주어·목적어 주변이 장황해지기 쉽지만, 원어민은 동사+핵심 명사구(Collocation) 하나로 훨씬 간결하고 프로페셔널하게 전달합니다.'
+        },
+        microCheck: {
+          prompt_ko: `지금 배운 핵심 흐름("${keyChunk}")을 살려, 내일 고객사 리뷰나 FPE 협업 상황에 맞게 1문장으로 바꿔 말해보세요.`,
+          hint: `예시 뼈대: "${keyChunk}" + 대상/시간(by end of day / before tomorrow's sync)`
+        }
+      };
+    }
+
+    function renderSocraticTutorData(data, fromCache = false, isOffline = false) {
+      const body = document.getElementById('tutor-content-body');
+      const microBox = document.getElementById('tutor-micro-box');
+      const microPrompt = document.getElementById('tutor-micro-prompt');
+      const microHint = document.getElementById('tutor-micro-hint');
+      const microInput = document.getElementById('tutor-micro-input');
+      const microFb = document.getElementById('tutor-micro-feedback');
+
+      if (!body) return;
+      const chunks = Array.isArray(data?.chunkBreakdown) ? data.chunkBreakdown : [];
+      const pair = data?.contrastPair || {};
+      const badgeText = isOffline ? '오프라인 튜터 분석 (API 키 입력 시 Gemini 심층 분석)' : (fromCache ? '⚡ 캐시됨 · API 호출 0회' : '✨ Gemini 전담 튜터 분석 완료');
+
+      body.innerHTML = `
+        <div class="flex items-center justify-end">
+          <span class="px-2 py-0.5 rounded-md bg-white/[0.06] text-[10px] font-bold text-slate-300">${escapeHtml(badgeText)}</span>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#0b0e1a] border border-slate-800 space-y-1.5">
+          <div class="text-[11px] font-extrabold text-emerald-300">① 원어민 사고 논리 (Native Logic)</div>
+          <p class="text-xs text-slate-200 leading-relaxed">${escapeHtml(data?.nativeLogic || '')}</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#0b0e1a] border border-slate-800 space-y-2">
+          <div class="text-[11px] font-extrabold text-sky-300">② 의미 청크(Chunk) 해부</div>
+          <div class="space-y-1.5">
+            ${chunks.map((c) => `
+              <div class="p-2 rounded-xl bg-[#131829] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs">
+                <span class="font-extrabold text-white">${escapeHtml(c.chunk || '')}</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(c.role_ko || '')}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-[#0b0e1a] border border-amber-500/30 space-y-2">
+          <div class="text-[11px] font-extrabold text-amber-300">③ 한국식 직역 vs 원어민 대조 (Contrast Pair)</div>
+          <div class="text-xs space-y-1">
+            <div class="text-rose-300"><span class="font-extrabold">✗ 콩글리시:</span> ${escapeHtml(pair.konglish || '')}</div>
+            <div class="text-emerald-300"><span class="font-extrabold">✓ 원어민:</span> ${escapeHtml(pair.native || tutorCurrentSentence.en)}</div>
+            <p class="text-[11px] text-slate-300 pt-1 leading-relaxed">${escapeHtml(pair.why_ko || '')}</p>
+          </div>
+        </div>
+      `;
+
+      if (microBox && data?.microCheck) {
+        microBox.classList.remove('hidden');
+        if (microPrompt) microPrompt.textContent = data.microCheck.prompt_ko || '';
+        if (microHint) microHint.textContent = data.microCheck.hint ? `💡 힌트: ${data.microCheck.hint}` : '';
+        if (microInput) microInput.value = '';
+        if (microFb) {
+          microFb.classList.add('hidden');
+          microFb.innerHTML = '';
+        }
+      }
+    }
+
+    async function openSocraticTutor(sentenceEn, sentenceKo = '') {
+      const cleanEn = String(sentenceEn || '').trim();
+      if (!cleanEn) return;
+      tutorCurrentSentence = { en: cleanEn, ko: String(sentenceKo || ''), data: null };
+
+      const enEl = document.getElementById('tutor-sentence-en');
+      const koEl = document.getElementById('tutor-sentence-ko');
+      const body = document.getElementById('tutor-content-body');
+      const microBox = document.getElementById('tutor-micro-box');
+      if (enEl) enEl.textContent = cleanEn;
+      if (koEl) koEl.textContent = sentenceKo || '';
+      if (microBox) microBox.classList.add('hidden');
+      if (body) {
+        body.innerHTML = '<div class="p-5 rounded-2xl bg-[#0b0e1a] border border-slate-800 text-center text-xs text-indigo-300 font-bold">🧠 전담 튜터가 원어민 뉘앙스와 청크 구조를 분석하는 중...</div>';
+      }
+      openModal('modal-tutor');
+
+      const lp = getLearnerProfile();
+      if (lp.tutorCache[cleanEn]) {
+        tutorCurrentSentence.data = lp.tutorCache[cleanEn];
+        renderSocraticTutorData(lp.tutorCache[cleanEn], true, false);
+        return;
+      }
+
+      if (!getApiKey()) {
+        const fb = buildLocalSocraticFallback(cleanEn, sentenceKo);
+        tutorCurrentSentence.data = fb;
+        renderSocraticTutorData(fb, false, true);
+        return;
+      }
+
+      try {
+        const prompt = `You are a world-class 1:1 Socratic English tutor for a Korean semiconductor engineer working with US colleagues.
+Analyze this sentence and return ONLY valid JSON:
+{"nativeLogic": "2-3 sentence Korean explanation of why native speakers structure it this way", "chunkBreakdown": [{"chunk": "English chunk", "role_ko": "Korean functional role"}], "contrastPair": {"konglish": "typical awkward Korean-English translation", "native": "natural native version", "why_ko": "concise Korean nuance explanation"}, "microCheck": {"prompt_ko": "1 practical Korean semiconductor meeting prompt asking learner to reuse the key chunk in a slightly new situation", "hint": "short English starter or chunk hint"}}
+Sentence EN: ${JSON.stringify(cleanEn)}
+Sentence KO: ${JSON.stringify(sentenceKo)}
+Learner DNA: ${getLearnerProfileSummaryForPrompt()}`;
+        const res = await callGeminiJson(prompt);
+        if (!res || typeof res.nativeLogic !== 'string' || !res.nativeLogic.trim()) {
+          throw new Error('INVALID_TUTOR_SCHEMA');
+        }
+        tutorCurrentSentence.data = res;
+        const keys = Object.keys(lp.tutorCache);
+        if (keys.length >= 60) delete lp.tutorCache[keys[0]];
+        lp.tutorCache[cleanEn] = res;
+        saveState();
+        renderSocraticTutorData(res, false, false);
+      } catch (e) {
+        const fb = buildLocalSocraticFallback(cleanEn, sentenceKo);
+        tutorCurrentSentence.data = fb;
+        renderSocraticTutorData(fb, false, true);
+      }
+    }
+
+    async function submitTutorMicroCheck() {
+      const inp = document.getElementById('tutor-micro-input');
+      const fbEl = document.getElementById('tutor-micro-feedback');
+      const btn = document.getElementById('btn-tutor-micro-submit');
+      const userAns = (inp?.value || '').trim();
+      if (normalizeWords(userAns).length < 3) {
+        return showToast('✍️ 3단어 이상 영어로 문장을 작성해 주세요.', 'error');
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = '🧠 튜터가 첨삭 중...'; }
+      let feedback;
+      try {
+        if (!getApiKey()) throw new Error('NO_API_KEY');
+        const prompt = `You are a Socratic English tutor for a Korean semiconductor engineer.
+Target model sentence: ${JSON.stringify(tutorCurrentSentence.en)}
+Micro-check task: ${JSON.stringify(tutorCurrentSentence.data?.microCheck?.prompt_ko || '')}
+Learner's 1-sentence answer: ${JSON.stringify(userAns)}
+Return JSON: {"score": number(0-100), "praise_ko": "1 short Korean praise", "recast_en": "more natural US engineer version", "tip_ko": "1 concise Korean coaching tip", "error_pattern": "empty string or short Korean pattern label if a recurring grammar error occurred"}`;
+        const res = await callGeminiJson(prompt);
+        feedback = {
+          score: Number.isFinite(Number(res?.score)) ? Math.max(0, Math.min(100, Math.round(Number(res.score)))) : 82,
+          praise_ko: String(res?.praise_ko || '핵심 표현을 잘 응용하셨습니다!'),
+          recast_en: String(res?.recast_en || userAns),
+          tip_ko: String(res?.tip_ko || '이 문장을 소리 내어 2번 더 읽어 입에 붙이세요.'),
+          error_pattern: String(res?.error_pattern || '')
+        };
+      } catch (e) {
+        const targetWords = normalizeWords(tutorCurrentSentence.en);
+        const userWords = normalizeWords(userAns);
+        const overlap = userWords.filter((w) => w.length >= 4 && targetWords.includes(w)).length;
+        const score = Math.min(94, Math.max(66, 68 + overlap * 7 + Math.min(12, userWords.length)));
+        const localErrs = detectLocalFossilizedPatterns(userAns);
+        feedback = {
+          score,
+          praise_ko: overlap >= 2 ? '핵심 청크를 새 문맥에 아주 자연스럽게 녹여냈습니다!' : '의미 전달이 명확합니다! 원문의 핵심 동사/청크를 조금 더 살려보세요.',
+          recast_en: userAns.charAt(0).toUpperCase() + userAns.slice(1).replace(/[.!?]*$/, '.'),
+          tip_ko: localErrs[0] ? `주의 패턴 감지: ${localErrs[0].pattern} 부분을 한 번 더 점검해 보세요.` : '설정(⚙️)에 Gemini API 키를 넣으면 원어민 1:1 정밀 리캐스트를 받을 수 있습니다.',
+          error_pattern: localErrs[0]?.pattern || ''
+        };
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '⚡ 즉석 AI 피드백 받기'; }
+      }
+
+      const chunk = extractKeyChunkFromText(tutorCurrentSentence.en);
+      if (feedback.score >= 82 && chunk) recordMasteredChunk(chunk);
+      else if (feedback.score < 70 && chunk) recordWeakChunk(chunk, 'tutor_micro');
+      if (feedback.error_pattern) recordFossilizedError(feedback.error_pattern, userAns);
+
+      if (fbEl) {
+        fbEl.classList.remove('hidden');
+        fbEl.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-emerald-300">🎯 응용 점수 ${feedback.score}점</span>
+            <button onclick="playCustomTextNative(${escapeJsAttr(feedback.recast_en)}, 0.9)" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 text-[11px] font-bold cursor-pointer">🔊 리캐스트 듣기</button>
+          </div>
+          <p class="text-slate-200">${escapeHtml(feedback.praise_ko)}</p>
+          <div class="p-2 rounded-lg bg-[#131829] border border-emerald-500/30 text-emerald-200 font-bold">✨ ${escapeHtml(feedback.recast_en)}</div>
+          <p class="text-[11px] text-amber-200">💡 ${escapeHtml(feedback.tip_ko)}</p>
+        `;
+      }
+    }
+
+    // --- AGENT 3: STEP 4 LIVE US SEMICONDUCTOR MEETING ROLEPLAY & RECAST ---
+    let step4Mode = 'roleplay';
+    let rpState = {
+      day: null,
+      scenarioTitle: '',
+      partnerName: 'Sarah',
+      partnerRole: 'San Jose FPE Lead',
+      missions: [],
+      usedMissions: [],
+      turns: [],
+      userTurnCount: 0,
+      busy: false
+    };
+    let rpMicRecog = null;
+    let rpMicActive = false;
+
+    function switchStep4Mode(mode) {
+      step4Mode = mode === 'classic' ? 'classic' : 'roleplay';
+      const rpWrap = document.getElementById('step4-roleplay-wrap');
+      const clWrap = document.getElementById('step4-classic-wrap');
+      const tabRp = document.getElementById('s4-tab-roleplay');
+      const tabCl = document.getElementById('s4-tab-classic');
+
+      if (rpWrap) rpWrap.classList.toggle('hidden', step4Mode !== 'roleplay');
+      if (clWrap) clWrap.classList.toggle('hidden', step4Mode !== 'classic');
+      if (tabRp) {
+        tabRp.className = step4Mode === 'roleplay'
+          ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer transition'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-[#0b0e1a] text-slate-300 hover:text-white cursor-pointer transition';
+      }
+      if (tabCl) {
+        tabCl.className = step4Mode === 'classic'
+          ? 'py-2.5 px-3 rounded-xl text-xs font-extrabold bg-emerald-500 text-slate-950 cursor-pointer transition'
+          : 'py-2.5 px-3 rounded-xl text-xs font-bold bg-[#0b0e1a] text-slate-300 hover:text-white cursor-pointer transition';
+      }
+
+      if (step4Mode === 'roleplay' && (rpState.day !== appState.currentDay || !rpState.turns.length)) {
+        startRoleplaySession(false);
+      }
+    }
+
+    function pickRoleplayMissions() {
+      const lp = getLearnerProfile();
+      const ep = getEpisode();
+      const picked = [];
+      for (const w of lp.weakChunks.slice(0, 2)) {
+        if (w?.text && !picked.includes(w.text)) picked.push(w.text);
+      }
+      const exprs = Array.isArray(ep.expressions) ? ep.expressions : [];
+      for (const ex of exprs) {
+        if (picked.length >= 2) break;
+        if (ex?.en && !picked.some((p) => p.toLowerCase() === ex.en.toLowerCase())) {
+          picked.push(ex.en);
+        }
+      }
+      if (!picked.length) picked.push('isolate the root cause', 'keep you posted');
+      return picked.slice(0, 2);
+    }
+
+    function startRoleplaySession(forceReset = false) {
+      if (!forceReset && rpState.day === appState.currentDay && rpState.turns.length > 0) {
+        renderRoleplayUI();
+        return;
+      }
+      stopRoleplayMic();
+      const ep = getEpisode();
+      const isEven = (appState.currentDay % 2) === 0;
+      const partnerName = isEven ? 'Mike' : 'Sarah';
+      const partnerRole = isEven ? 'US Fab Customer Manager' : 'San Jose FPE Lead';
+      const missions = pickRoleplayMissions();
+      const openingEn = isEven
+        ? `Hey, thanks for hopping on. We're seeing questions from leadership about "${ep.title}" — can you give me a quick status update before the review?`
+        : `Hi there! Good to see you. Looking at today's issue (${ep.title}), what's your current read on the root cause and next steps?`;
+      const openingKo = isEven
+        ? `안녕하세요, 접속 감사합니다. 경영진에서 오늘 이슈("${ep.title}")에 대해 문의하고 있는데, 리뷰 전에 현재 상황 짧게 공유해 주실 수 있나요?`
+        : `안녕하세요! 오늘 이슈(${ep.title}) 관련해서 현재 파악하신 근본 원인과 다음 조치 계획이 어떻게 되시나요?`;
+
+      rpState = {
+        day: appState.currentDay,
+        scenarioTitle: `🇺🇸 ${partnerName} (${partnerRole}) · Day ${appState.currentDay} 실전 싱크`,
+        partnerName,
+        partnerRole,
+        missions,
+        usedMissions: [],
+        turns: [{ role: 'ai', text: openingEn, ko: openingKo }],
+        userTurnCount: 0,
+        busy: false
+      };
+      renderRoleplayUI();
+    }
+
+    function renderRoleplayUI() {
+      const titleEl = document.getElementById('rp-scenario-title');
+      const turnBadge = document.getElementById('rp-turn-badge');
+      const chipsEl = document.getElementById('rp-mission-chips');
+      const logEl = document.getElementById('rp-chat-log');
+      const finishBtn = document.getElementById('btn-rp-finish');
+
+      if (titleEl) titleEl.textContent = rpState.scenarioTitle || '🇺🇸 미국 동료 실전 화상 회의';
+      if (turnBadge) turnBadge.textContent = `${rpState.userTurnCount} / 4 턴`;
+
+      if (chipsEl) {
+        chipsEl.innerHTML = (rpState.missions || []).map((m) => {
+          const hit = rpState.usedMissions.includes(m);
+          return `<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${hit ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300' : 'bg-[#131829] border-amber-500/35 text-amber-200'}">${hit ? '✓ ' : '🎯 '}${escapeHtml(m)}</span>`;
+        }).join('');
+      }
+
+      if (logEl) {
+        logEl.innerHTML = rpState.turns.map((t) => {
+          if (t.role === 'ai') {
+            return `
+              <div class="flex justify-start">
+                <div class="max-w-[92%] p-3 rounded-2xl rounded-tl-sm bg-[#0b0e1a] border border-slate-700/90 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold text-sky-300">🇺🇸 ${escapeHtml(rpState.partnerName)} · ${escapeHtml(rpState.partnerRole)}</span>
+                    <button onclick="playCustomTextNative(${escapeJsAttr(t.text)}, 0.9)" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-emerald-300 cursor-pointer">🔊 듣기</button>
+                  </div>
+                  <p class="text-xs sm:text-sm font-bold text-white leading-relaxed">${escapeHtml(t.text)}</p>
+                  ${t.ko ? `<p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(t.ko)}</p>` : ''}
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex flex-col items-end space-y-1.5">
+              <div class="max-w-[90%] p-3 rounded-2xl rounded-tr-sm bg-indigo-600/30 border border-indigo-400/45 text-xs sm:text-sm font-semibold text-white leading-relaxed">${escapeHtml(t.text)}</div>
+              ${t.recast_en ? `
+                <div class="max-w-[94%] p-2.5 rounded-xl bg-emerald-950/35 border border-emerald-500/35 text-[11px] space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-extrabold text-emerald-300">✨ 원어민 리캐스트 (Recast)</span>
+                    <button onclick="playCustomTextNative(${escapeJsAttr(t.recast_en)}, 0.9)" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-emerald-300 font-bold cursor-pointer">🔊</button>
+                  </div>
+                  <div class="text-white font-bold">${escapeHtml(t.recast_en)}</div>
+                  ${t.tip_ko ? `<div class="text-amber-200">💡 ${escapeHtml(t.tip_ko)}</div>` : ''}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      if (finishBtn) {
+        const ready = rpState.userTurnCount >= 3;
+        finishBtn.disabled = !ready || rpState.busy;
+        finishBtn.className = ready
+          ? 'touch-cta w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm cursor-pointer shadow-lg shadow-emerald-500/20 transition'
+          : 'touch-cta w-full rounded-2xl bg-slate-800 text-slate-400 font-extrabold text-xs sm:text-sm cursor-not-allowed transition';
+        finishBtn.textContent = ready
+          ? `📊 롤플레이 종료 & 정밀 리포트 받기 (${rpState.userTurnCount}턴 완료)`
+          : `📊 3턴 이상 대화 후 롤플레이 종료 & 정밀 리포트 받기 (${rpState.userTurnCount}/3)`;
+      }
+    }
+
+    function stopRoleplayMic() {
+      rpMicActive = false;
+      if (rpMicRecog) {
+        try { rpMicRecog.onresult = null; rpMicRecog.stop(); } catch (e) {}
+        rpMicRecog = null;
+      }
+      const btn = document.getElementById('btn-rp-mic');
+      if (btn) {
+        btn.textContent = '🎤';
+        btn.className = 'touch-std w-11 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-sm font-bold cursor-pointer shrink-0';
+      }
+    }
+
+    function toggleRoleplayMic() {
+      if (rpMicActive) {
+        stopRoleplayMic();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('🎙️ 이 브라우저는 음성 인식을 지원하지 않아 직접 입력해 주세요.', 'info');
+        return;
+      }
+      try {
+        rpMicRecog = new SR();
+        rpMicRecog.lang = 'en-US';
+        rpMicRecog.interimResults = true;
+        rpMicRecog.continuous = true;
+        rpMicActive = true;
+        const btn = document.getElementById('btn-rp-mic');
+        if (btn) {
+          btn.textContent = '⏹';
+          btn.className = 'touch-std w-11 rounded-xl bg-rose-600 text-white text-sm font-bold cursor-pointer shrink-0 animate-pulse';
+        }
+        const inp = document.getElementById('rp-input');
+        rpMicRecog.onresult = (ev) => {
+          let txt = '';
+          for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+          if (inp) inp.value = txt.trim();
+        };
+        rpMicRecog.onerror = () => stopRoleplayMic();
+        rpMicRecog.onend = () => stopRoleplayMic();
+        rpMicRecog.start();
+      } catch (e) {
+        stopRoleplayMic();
+      }
+    }
+
+    function buildLocalRoleplayTurn(userText, turnNum) {
+      const clean = String(userText || '').trim();
+      const capitalized = clean.charAt(0).toUpperCase() + clean.slice(1).replace(/[.!?]*$/, '.');
+      const localErrs = detectLocalFossilizedPatterns(clean);
+      const followUps = [
+        {
+          en: "Got it, that makes sense. How quickly can FPE pull the trace logs, and do we need to flag any risk for tomorrow's customer review?",
+          ko: '알겠습니다, 납득이 되네요. FPE에서 트레이스 로그를 얼마나 빨리 뽑을 수 있고, 내일 고객사 리뷰에 리스크를 먼저 공유해야 할까요?'
+        },
+        {
+          en: "Sounds solid. What's our fallback plan if the hardware check takes longer than expected today?",
+          ko: '좋네요. 만약 오늘 하드웨어 점검이 예상보다 길어지면 플랜 B는 어떻게 가져갈까요?'
+        },
+        {
+          en: "Appreciate the clear breakdown. Can you quickly recap the action items and owners before we wrap up?",
+          ko: '명확하게 정리해 주셔서 감사합니다. 마무리하기 전에 실행 항목과 담당자만 짧게 요약해 주실래요?'
+        },
+        {
+          en: "Awesome—thanks for staying on top of this. Let's wrap up here and keep each other posted!",
+          ko: '완벽합니다. 꼼꼼히 챙겨주셔서 감사해요. 여기서 마무리하고 수시로 공유합시다!'
+        }
+      ];
+      const next = followUps[Math.min(followUps.length - 1, Math.max(0, turnNum - 1))];
+      return {
+        recast_en: /root cause|log|check|update|sync/i.test(clean) ? capitalized : `${capitalized} I'll keep the team posted as soon as we verify the data.`,
+        tip_ko: localErrs[0]
+          ? `감지된 습관: ${localErrs[0].pattern} — 다음 턴에서 의식적으로 고쳐 말해 보세요.`
+          : '핵심 액션(동사) + 마감 시점(by end of day)을 붙이면 미국 엔지니어 회의에서 신뢰도가 확 올라갑니다.',
+        reply_en: next.en,
+        reply_ko: next.ko,
+        detected_error: localErrs[0]?.pattern || ''
+      };
+    }
+
+    async function sendRoleplayTurn() {
+      if (rpState.busy) return;
+      stopRoleplayMic();
+      const inp = document.getElementById('rp-input');
+      const userText = (inp?.value || '').trim();
+      if (normalizeWords(userText).length < 3) {
+        return showToast('🗣️ 영어로 3단어 이상 답변해 주세요.', 'error');
+      }
+
+      if (inp) inp.value = '';
+      rpState.busy = true;
+      rpState.userTurnCount += 1;
+
+      const low = userText.toLowerCase();
+      (rpState.missions || []).forEach((m) => {
+        const keywords = normalizeWords(m).filter((w) => w.length >= 3);
+        const hits = keywords.filter((kw) => low.includes(kw)).length;
+        if (keywords.length && hits >= Math.max(1, Math.ceil(keywords.length * 0.6))) {
+          if (!rpState.usedMissions.includes(m)) {
+            rpState.usedMissions.push(m);
+            recordMasteredChunk(m);
+            showToast(`🎯 미션 표현 "${m}" 실전 사용 성공!`, 'success');
+          }
+        }
+      });
+
+      const userTurnObj = { role: 'user', text: userText, recast_en: '', tip_ko: '' };
+      rpState.turns.push(userTurnObj);
+      renderRoleplayUI();
+
+      const sendBtn = document.getElementById('btn-rp-send');
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.textContent = '...'; }
+
+      let aiResp;
+      try {
+        if (!getApiKey()) throw new Error('NO_API_KEY');
+        const historyText = rpState.turns.slice(-6).map((t) => `${t.role === 'ai' ? rpState.partnerName : 'Learner'}: ${t.text}`).join('\n');
+        const prompt = `You are ${rpState.partnerName} (${rpState.partnerRole}), a friendly yet crisp US semiconductor engineering colleague in a live Zoom sync with a Korean engineer.
+Topic: Day ${appState.currentDay} (${getEpisode().title})
+Target mission chunks learner should try to use: ${JSON.stringify(rpState.missions)}
+Learner DNA: ${getLearnerProfileSummaryForPrompt()}
+Conversation so far:
+${historyText}
+Respond with ONLY valid JSON:
+{"recast_en": "natural US engineer recast of the Learner's last turn", "tip_ko": "1 concise Korean coaching tip on phrasing/grammar", "reply_en": "your natural 1-2 sentence spoken response & follow-up question to keep the meeting moving", "reply_ko": "natural Korean translation of reply_en", "detected_error": "empty string or short Korean label if a recurring error appeared"}`;
+        const res = await callGeminiJson(prompt);
+        if (!res || typeof res.reply_en !== 'string' || !res.reply_en.trim()) throw new Error('INVALID_RP_SCHEMA');
+        aiResp = {
+          recast_en: String(res.recast_en || userText),
+          tip_ko: String(res.tip_ko || ''),
+          reply_en: res.reply_en.trim(),
+          reply_ko: String(res.reply_ko || ''),
+          detected_error: String(res.detected_error || '')
+        };
+      } catch (e) {
+        aiResp = buildLocalRoleplayTurn(userText, rpState.userTurnCount);
+      } finally {
+        rpState.busy = false;
+        if (sendBtn) { sendBtn.disabled = false; sendBtn.textContent = '전송'; }
+      }
+
+      userTurnObj.recast_en = aiResp.recast_en;
+      userTurnObj.tip_ko = aiResp.tip_ko;
+      if (aiResp.detected_error) {
+        recordFossilizedError(aiResp.detected_error, userText);
+      }
+      rpState.turns.push({ role: 'ai', text: aiResp.reply_en, ko: aiResp.reply_ko });
+      renderRoleplayUI();
+    }
+
+    async function finishRoleplayAndGrade() {
+      if (rpState.userTurnCount < 3) {
+        return showToast('📊 최소 3턴 이상 대화한 뒤 정밀 리포트를 받을 수 있습니다.', 'info');
+      }
+      const btn = document.getElementById('btn-rp-finish');
+      if (btn) { btn.disabled = true; btn.textContent = '🧠 대화 전체 정밀 분석 & 리포트 생성 중...'; }
+
+      const userTurns = rpState.turns.filter((t) => t.role === 'user');
+      let result;
+      try {
+        if (!getApiKey()) throw new Error('NO_API_KEY');
+        const transcript = rpState.turns.map((t) => `${t.role === 'ai' ? rpState.partnerName : 'Learner'}: ${t.text}`).join('\n');
+        const prompt = `You are a senior US semiconductor English coach. Grade this live roleplay transcript strictly (0-100) and return JSON:
+{"overall": number, "cefr": "A2+|B1-|B1|B1+|B2", "grammar": number, "naturalness": number, "vocab": number, "fluency": number, "summary_ko": "2-3 sentence Korean executive summary", "fossilized_errors": [{"pattern": "Korean short label", "example": "snippet"}], "corrections": [{"original": "learner line", "better": "native recast", "ko": "Korean meaning"}]}
+Learner DNA: ${getLearnerProfileSummaryForPrompt()}
+Transcript:
+${transcript}`;
+        const rawRes = await callGeminiJson(prompt);
+        const overall = Number.isFinite(Number(rawRes?.overall)) ? Math.max(0, Math.min(100, Math.round(Number(rawRes.overall)))) : 80;
+        result = {
+          overall,
+          cefr: typeof rawRes?.cefr === 'string' && rawRes.cefr ? rawRes.cefr : (overall >= 80 ? 'B2' : 'B1+'),
+          grammar: Number.isFinite(Number(rawRes?.grammar)) ? Math.round(rawRes.grammar) : overall,
+          naturalness: Number.isFinite(Number(rawRes?.naturalness)) ? Math.round(rawRes.naturalness) : overall,
+          vocab: Number.isFinite(Number(rawRes?.vocab)) ? Math.round(rawRes.vocab) : overall,
+          fluency: Number.isFinite(Number(rawRes?.fluency)) ? Math.round(rawRes.fluency) : overall,
+          summary_ko: typeof rawRes?.summary_ko === 'string' ? rawRes.summary_ko : '실전 회의 롤플레이를 훌륭하게 완주했습니다!',
+          fossilized_errors: Array.isArray(rawRes?.fossilized_errors) ? rawRes.fossilized_errors : [],
+          corrections: Array.isArray(rawRes?.corrections) ? rawRes.corrections : []
+        };
+      } catch (e) {
+        const avgWords = userTurns.reduce((acc, t) => acc + normalizeWords(t.text).length, 0) / Math.max(1, userTurns.length);
+        const missionBonus = rpState.usedMissions.length * 4;
+        const base = Math.min(95, Math.max(64, Math.round(58 + avgWords * 2.5 + missionBonus)));
+        result = {
+          overall: base,
+          cefr: base >= 82 ? 'B2' : base >= 74 ? 'B1+' : 'B1',
+          grammar: Math.max(55, base - 2),
+          naturalness: base,
+          vocab: Math.min(98, base + 2),
+          fluency: base,
+          summary_ko: `${rpState.userTurnCount}턴 미국 실무 회의 롤플레이를 완주했습니다! 미션 표현 ${rpState.usedMissions.length}/${rpState.missions.length}개를 실전에 적용했습니다.`,
+          fossilized_errors: detectLocalFossilizedPatterns(userTurns.map((t) => t.text).join(' ')),
+          corrections: userTurns
+            .filter((t) => t.recast_en)
+            .slice(0, 3)
+            .map((t) => ({ original: t.text, better: t.recast_en, ko: t.tip_ko || '롤플레이 원어민 리캐스트 표현' }))
+        };
+      } finally {
+        renderRoleplayUI();
+      }
+
+      applyStep4GradingResult(result, 'roleplay');
+    }
+
+    function applyStep4GradingResult(result, sourceMode = 'roleplay') {
+      const lp = getLearnerProfile();
+      if (result.cefr) lp.cefrLevel = result.cefr;
+      (result.fossilized_errors || []).forEach((err) => {
+        if (err && typeof err === 'object' && err.pattern) {
+          recordFossilizedError(err.pattern, err.example || '');
+        } else if (typeof err === 'string' && err.trim()) {
+          recordFossilizedError(err.trim(), '');
+        }
+      });
+
+      const panel = document.getElementById('ai-result-panel');
+      if (panel) {
+        panel.classList.remove('hidden');
+        panel.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-extrabold text-emerald-400">${sourceMode === 'roleplay' ? 'LIVE ROLEPLAY GRADING REPORT' : 'AI GRADING RESULT'}</span>
+              <h4 class="text-lg font-black text-white">${result.overall}점 · <span class="text-emerald-300">${escapeHtml(result.cefr || 'B1')}</span></h4>
+            </div>
+            <span class="text-xs font-bold text-slate-300">문법 ${result.grammar} · 자연스러움 ${result.naturalness} · 어휘 ${result.vocab}</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(result.summary_ko || '')}</p>
+          ${(result.fossilized_errors || []).length ? `
+            <div class="p-3 rounded-xl bg-rose-950/30 border border-rose-500/35 text-xs space-y-1">
+              <div class="font-extrabold text-rose-300">🧬 학습 DNA에 기록된 반복 습관</div>
+              ${(result.fossilized_errors || []).map((e) => `<div class="text-rose-200 text-[11px]">• ${escapeHtml(typeof e === 'string' ? e : e.pattern)}</div>`).join('')}
+            </div>
+          ` : ''}
+          <div class="space-y-2">
+            ${(result.corrections || []).map((c) => `
+              <div class="p-3 rounded-xl bg-[#0b0e1a] border border-slate-800 text-xs space-y-1">
+                <div class="text-emerald-300 font-bold">✨ 추천 표현: ${escapeHtml(c.better)}</div>
+                <div class="text-slate-400 text-[11px]">${escapeHtml(c.ko)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      (result.corrections || []).forEach((c) => {
+        if (c.better && !isNoteExists(c.better)) {
+          appState.notes.unshift({
+            id: 'ai_' + Date.now() + Math.random(),
+            cat: `${sourceMode === 'roleplay' ? '롤플레이 리캐스트' : 'AI 첨삭'} Day ${appState.currentDay}`,
+            en: c.better,
+            ko: c.ko || 'AI 추천 실무 표현',
+            tip: sourceMode === 'roleplay' ? 'Step 4 실시간 롤플레이 교정' : 'AI 레벨 테스트 교정',
+            reps: 0, interval: 0, ef: 2.5, dueDate: getTodayStr()
+          });
+        }
+      });
+
+      const prog = getDayProg();
+      prog.step4Done = true;
+      appState.estimatedLevel = result.cefr || appState.estimatedLevel;
+      appState.testHistory.push({ day: appState.currentDay, score: result.overall, date: getTodayStr(), mode: sourceMode });
+
+      const todayStr = getTodayStr();
+      const existingIdx = appState.daysCompleted.findIndex((item) => (typeof item === 'object' ? item.day : item) === appState.currentDay);
+      const record = {
+        day: appState.currentDay,
+        integrity: prog.integrityScore ?? 100,
+        completedAt: todayStr
+      };
+      if (existingIdx >= 0) appState.daysCompleted[existingIdx] = record;
+      else appState.daysCompleted.push(record);
+
+      saveState();
+      updateProgressBadges();
+      renderGrowthChart();
+      renderDueDateBanner();
+      renderDailyCoachCard();
+      showToast(`🎉 Day ${appState.currentDay} 수료 완료! (${formatShortMonthDay(todayStr)} 출석부 기록 · 학습 DNA 자동 업데이트)`, 'success');
+    }
+
+    // --- AGENT 4: STEP 3 ANKI TRANSFER DRILL (변형 응용 테스트) ---
+    const ankiTransferCache = new Map();
+    let ankiTransferState = { cardId: null, open: false, loading: false, data: null, feedback: null };
+    let transferMicRecog = null;
+    let transferMicActive = false;
+
+    function resetAnkiTransferState() {
+      stopTransferMic();
+      ankiTransferState = { cardId: null, open: false, loading: false, data: null, feedback: null };
+    }
+
+    function stopTransferMic() {
+      transferMicActive = false;
+      if (transferMicRecog) {
+        try { transferMicRecog.onresult = null; transferMicRecog.stop(); } catch (e) {}
+        transferMicRecog = null;
+      }
+      const btn = document.getElementById('btn-transfer-mic');
+      if (btn) btn.textContent = '🎤 말하기';
+    }
+
+    function toggleTransferMic() {
+      if (transferMicActive) {
+        stopTransferMic();
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('🎙️ 이 브라우저는 음성 인식을 지원하지 않습니다.', 'info');
+        return;
+      }
+      try {
+        transferMicRecog = new SR();
+        transferMicRecog.lang = 'en-US';
+        transferMicRecog.interimResults = true;
+        transferMicRecog.continuous = false;
+        transferMicActive = true;
+        const btn = document.getElementById('btn-transfer-mic');
+        if (btn) btn.textContent = '⏹ 중지';
+        const inp = document.getElementById('anki-transfer-input');
+        transferMicRecog.onresult = (ev) => {
+          let txt = '';
+          for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0].transcript + ' ';
+          if (inp) inp.value = txt.trim();
+        };
+        transferMicRecog.onerror = () => stopTransferMic();
+        transferMicRecog.onend = () => stopTransferMic();
+        transferMicRecog.start();
+      } catch (e) {
+        stopTransferMic();
+      }
+    }
+
+    function buildLocalTransferFallback(card) {
+      const chunk = extractKeyChunkFromText(card?.tip || card?.en || '') || 'this expression';
+      return {
+        targetChunk: chunk,
+        newScenario_ko: `[상황 변형] 이번엔 챔버가 아니라 신규 고객사 양산 라인(Etch/CVD) 긴급 리뷰 미팅입니다. 핵심 표현 "${chunk}"을 자연스럽게 넣어 미국 팀원에게 영어로 한 문장 말해보세요.`,
+        hint_ko: `"${chunk}" 뒤에 새로운 대상(the yield drop / the customer audit / tomorrow's delivery)을 붙여 문장을 완성해 보세요.`,
+        modelAnswer_en: `Before tomorrow's customer audit, let's make sure we ${chunk.toLowerCase()} for the new etch line by end of day.`
+      };
+    }
+
+    async function startAnkiTransferDrill() {
+      const due = getDueNotes();
+      const card = due[0];
+      if (!card) return;
+
+      ankiTransferState = { cardId: card.id, open: true, loading: true, data: null, feedback: null };
+      renderAnkiStageOnly();
+
+      if (ankiTransferCache.has(card.id)) {
+        ankiTransferState.loading = false;
+        ankiTransferState.data = ankiTransferCache.get(card.id);
+        renderAnkiStageOnly();
+        return;
+      }
+
+      try {
+        if (!getApiKey()) throw new Error('NO_API_KEY');
+        const prompt = `You are a cognitive transfer drill designer for a Korean semiconductor engineer.
+Original flashcard EN: ${JSON.stringify(card.en)}
+Original flashcard KO: ${JSON.stringify(card.ko)}
+Key tip: ${JSON.stringify(card.tip || '')}
+Create a BRAND-NEW workplace scenario (change the equipment/issue/stakeholder, e.g., RF generator, yield drop, wafer bow, customer audit) that requires reusing the EXACT core English chunk from the original sentence. Return ONLY JSON:
+{"targetChunk": "exact 2-5 word core English chunk", "newScenario_ko": "clear 1-2 sentence Korean scenario prompt", "hint_ko": "short Korean hint", "modelAnswer_en": "natural US engineer model sentence"}`;
+        const res = await callGeminiJson(prompt);
+        if (!res || typeof res.newScenario_ko !== 'string' || !res.newScenario_ko.trim()) throw new Error('INVALID_TRANSFER_SCHEMA');
+        ankiTransferCache.set(card.id, res);
+        ankiTransferState.data = res;
+      } catch (e) {
+        const fb = buildLocalTransferFallback(card);
+        ankiTransferCache.set(card.id, fb);
+        ankiTransferState.data = fb;
+      } finally {
+        ankiTransferState.loading = false;
+        renderAnkiStageOnly();
+      }
+    }
+
+    function renderAnkiTransferBoxHtml(card) {
+      if (!ankiTransferState.open || ankiTransferState.cardId !== card.id) return '';
+      if (ankiTransferState.loading) {
+        return '<div class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/35 text-xs text-emerald-300 font-bold text-center">🔀 AI가 새로운 실무 상황 변형 문제를 생성 중...</div>';
+      }
+      const d = ankiTransferState.data;
+      if (!d) return '';
+      const fb = ankiTransferState.feedback;
+      return `
+        <div class="p-3.5 rounded-2xl bg-emerald-950/25 border border-emerald-500/40 text-left space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold text-emerald-300">🔀 Agent 4 · 변형 응용 전이 테스트</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 text-[10px] font-extrabold">핵심: ${escapeHtml(d.targetChunk || '')}</span>
+          </div>
+          <p class="text-xs font-bold text-white leading-relaxed">${escapeHtml(d.newScenario_ko || '')}</p>
+          ${d.hint_ko ? `<p class="text-[11px] text-amber-200">💡 ${escapeHtml(d.hint_ko)}</p>` : ''}
+          <textarea id="anki-transfer-input" rows="2" placeholder="핵심 청크를 새 상황에 맞게 넣어 영어로 답해보세요..." class="w-full bg-[#0b0e1a] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-emerald-400"></textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-transfer-mic" onclick="toggleTransferMic()" class="touch-std rounded-xl bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-bold cursor-pointer">🎤 말하기</button>
+            <button id="btn-transfer-grade" onclick="gradeAnkiTransferAnswer()" class="touch-std rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer">✓ 전이 채점</button>
+          </div>
+          ${fb ? `
+            <div class="p-3 rounded-xl bg-[#0b0e1a] border border-emerald-500/35 space-y-1 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold ${fb.passed ? 'text-emerald-300' : 'text-amber-300'}">${fb.passed ? '✅ 전이 성공!' : '⚡ 보완 필요'} (${fb.score}점)</span>
+                <button onclick="playCustomTextNative(${escapeJsAttr(fb.better_en)}, 0.9)" class="px-2 py-0.5 rounded bg-slate-800 text-sky-300 text-[10px] font-bold cursor-pointer">🔊 모범 답안</button>
+              </div>
+              <p class="text-slate-200 text-[11px]">${escapeHtml(fb.comment_ko)}</p>
+              <div class="text-emerald-300 font-bold text-[11px]">✨ ${escapeHtml(fb.better_en)}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function gradeAnkiTransferAnswer() {
+      stopTransferMic();
+      const inp = document.getElementById('anki-transfer-input');
+      const userAns = (inp?.value || '').trim();
+      const d = ankiTransferState.data;
+      if (!d) return;
+      if (normalizeWords(userAns).length < 3) {
+        return showToast('🗣️ 3단어 이상 영어로 답해 주세요.', 'error');
+      }
+
+      const btn = document.getElementById('btn-transfer-grade');
+      if (btn) { btn.disabled = true; btn.textContent = '채점 중...'; }
+
+      let fb;
+      try {
+        if (!getApiKey()) throw new Error('NO_API_KEY');
+        const prompt = `Grade whether the learner successfully transferred the target chunk into the new workplace scenario.
+Target chunk: ${JSON.stringify(d.targetChunk)}
+Scenario KO: ${JSON.stringify(d.newScenario_ko)}
+Learner answer EN: ${JSON.stringify(userAns)}
+Return ONLY JSON: {"score": number(0-100), "passed": boolean, "comment_ko": "1 concise Korean feedback", "better_en": "natural US engineer sentence"}`;
+        const res = await callGeminiJson(prompt);
+        const score = Number.isFinite(Number(res?.score)) ? Math.max(0, Math.min(100, Math.round(Number(res.score)))) : 80;
+        fb = {
+          score,
+          passed: typeof res?.passed === 'boolean' ? res.passed : score >= 75,
+          comment_ko: String(res?.comment_ko || '핵심 청크 전이가 잘 이루어졌습니다!'),
+          better_en: String(res?.better_en || d.modelAnswer_en || userAns)
+        };
+      } catch (e) {
+        const chunkWords = normalizeWords(d.targetChunk).filter((w) => w.length >= 3);
+        const ansWords = normalizeWords(userAns);
+        const hits = chunkWords.filter((cw) => ansWords.includes(cw)).length;
+        const ratio = chunkWords.length ? hits / chunkWords.length : 0.7;
+        const score = Math.min(95, Math.max(55, Math.round(52 + ratio * 35 + Math.min(8, ansWords.length))));
+        fb = {
+          score,
+          passed: score >= 75,
+          comment_ko: score >= 75
+            ? `핵심 청크("${d.targetChunk}")를 새로운 실무 문맥으로 깔끔하게 응용했습니다!`
+            : `핵심 표현("${d.targetChunk}")의 핵심 단어를 문장 안에 정확히 포함시켜 한 번 더 말해 보세요.`,
+          better_en: d.modelAnswer_en || userAns
+        };
+      }
+
+      if (fb.passed && d.targetChunk) recordMasteredChunk(d.targetChunk);
+      else if (d.targetChunk) recordWeakChunk(d.targetChunk, 'anki_transfer');
+
+      ankiTransferState.feedback = fb;
+      renderAnkiStageOnly();
+      const restoredInp = document.getElementById('anki-transfer-input');
+      if (restoredInp) restoredInp.value = userAns;
+    }
+
+    // --- AGENT 5: METACOGNITIVE DAILY COACH BRIEFING ---
+    let dailyCoachFetching = false;
+
+    function buildLocalDailyBriefing() {
+      const lp = getLearnerProfile();
+      const ep = getEpisode();
+      const dueStats = typeof getDueDateStats === 'function' ? getDueDateStats() : { daysLeft: 30, remainDays: 30 };
+      const topErr = lp.fossilizedErrors[0];
+      const topWeak = lp.weakChunks[0];
+      const focusTarget = topErr
+        ? `${topErr.pattern} 집중 교정`
+        : topWeak
+          ? `"${topWeak.text}" 실전 체화`
+          : `Day ${appState.currentDay} 핵심 청크 유창성`;
+
+      let msg = '';
+      if (topErr && topWeak) {
+        msg = `최근 "${topErr.pattern}"(${topErr.count}회)와 "${topWeak.text}" 청크가 반복 약점으로 기록됐습니다. 오늘 Day ${appState.currentDay}(${ep.title})에서는 이 두 가지를 Step 2 쉐도잉과 Step 4 미국 회의 롤플레이에서 의식적으로 교정해 보세요.`;
+      } else if (topErr) {
+        msg = `학습 DNA 분석 결과 "${topErr.pattern}" 패턴(${topErr.count}회)이 자주 나타납니다. 오늘 Step 4 실시간 롤플레이에서 이 패턴을 원어민 리캐스트로 1번에 바로잡아 봅시다! (마감 D-${dueStats.daysLeft})`;
+      } else if (topWeak) {
+        msg = `"${topWeak.text}" 청크가 아직 입에 덜 붙어 있습니다. 오늘 Day ${appState.currentDay}에서 🧠 튜터 해설로 뉘앙스를 확인한 뒤 🔀 변형 응용 테스트까지 끝내면 완전히 내 표현이 됩니다.`;
+      } else {
+        msg = `마감까지 D-${dueStats.daysLeft}! 오늘 Day ${appState.currentDay}(${ep.title})는 Step 1 리스닝 → Step 2 점진 가림 쉐도잉 → Step 4 실시간 미국 회의 롤플레이 순서로 완주해 학습 DNA를 축적해 보세요.`;
+      }
+      return { date: getTodayStr(), focusTarget, message: msg };
+    }
+
+    function renderDailyCoachCard() {
+      const lp = getLearnerProfile();
+      const today = getTodayStr();
+      const cached = lp.dailyBriefingCache && lp.dailyBriefingCache.date === today ? lp.dailyBriefingCache : null;
+      const display = cached || buildLocalDailyBriefing();
+
+      const focusEl = document.getElementById('coach-focus-pill');
+      const errEl = document.getElementById('coach-error-pill');
+      const txtEl = document.getElementById('coach-briefing-text');
+      const metaEl = document.getElementById('coach-meta-stats');
+
+      if (focusEl) focusEl.textContent = `오늘 집중: ${display.focusTarget || '청크 유창성'}`;
+      if (errEl) errEl.textContent = `화석오류 ${lp.fossilizedErrors.length}`;
+      if (txtEl) txtEl.textContent = display.message || '';
+      if (metaEl) {
+        const latStr = lp.latencySamples > 0 ? `평균 반응 ${lp.avgLatencySec.toFixed(1)}초` : '반응속도 측정 대기';
+        metaEl.textContent = `약점 청크 ${lp.weakChunks.length} · 마스터 ${lp.masteredChunks.length} · ${latStr}`;
+      }
+
+      if (!cached && getApiKey() && !dailyCoachFetching) {
+        refreshDailyCoachBriefing(false);
+      }
+    }
+
+    async function refreshDailyCoachBriefing(forceRefresh = false) {
+      const lp = getLearnerProfile();
+      const today = getTodayStr();
+      if (!forceRefresh && lp.dailyBriefingCache && lp.dailyBriefingCache.date === today) {
+        renderDailyCoachCard();
+        return;
+      }
+      if (dailyCoachFetching) return;
+
+      const btn = document.getElementById('btn-coach-refresh');
+      if (btn && forceRefresh) { btn.disabled = true; btn.textContent = '분석 중...'; }
+
+      if (!getApiKey()) {
+        const local = buildLocalDailyBriefing();
+        lp.dailyBriefingCache = local;
+        saveState();
+        renderDailyCoachCard();
+        if (btn && forceRefresh) { btn.disabled = false; btn.textContent = '🔄 새로고침'; }
+        if (forceRefresh) showToast('👨‍🏫 학습 DNA 기반으로 오늘의 브리핑을 갱신했습니다.', 'info');
+        return;
+      }
+
+      dailyCoachFetching = true;
+      try {
+        const ep = getEpisode();
+        const dueStats = typeof getDueDateStats === 'function' ? getDueDateStats() : { daysLeft: 30, remainDays: 30 };
+        const prompt = `You are a dedicated 1:1 English hyper-growth coach for a Korean semiconductor engineer preparing for fluent US meetings.
+Today's Day: Day ${appState.currentDay} (${ep.title})
+Due Date D-Day: D-${dueStats.daysLeft} (Remaining days: ${dueStats.remainDays})
+Learner DNA: ${getLearnerProfileSummaryForPrompt()}
+Write a sharp, warm, actionable 2-3 sentence Korean morning coaching briefing addressing their actual weak chunks / fossilized errors (or encouraging momentum if empty). Return ONLY JSON:
+{"focusTarget": "short 5-12 char Korean focus badge", "message": "2-3 sentence Korean daily coaching briefing"}`;
+        const res = await callGeminiJson(prompt);
+        if (!res || typeof res.message !== 'string' || !res.message.trim()) throw new Error('INVALID_BRIEFING_SCHEMA');
+        lp.dailyBriefingCache = {
+          date: today,
+          focusTarget: String(res.focusTarget || '실전 청크 집중').slice(0, 28),
+          message: res.message.trim()
+        };
+        saveState();
+        renderDailyCoachCard();
+        if (forceRefresh) showToast('👨‍🏫 Gemini 전담 코치 브리핑이 업데이트되었습니다!', 'success');
+      } catch (e) {
+        const local = buildLocalDailyBriefing();
+        lp.dailyBriefingCache = local;
+        saveState();
+        renderDailyCoachCard();
+      } finally {
+        dailyCoachFetching = false;
+        if (btn && forceRefresh) { btn.disabled = false; btn.textContent = '🔄 새로고침'; }
+      }
     }
 
     function initApp() {

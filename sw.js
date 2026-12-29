@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'semi-eng-pwa-v9';
+const CACHE_VERSION = 'semi-eng-pwa-v10';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
