@@ -1,30 +1,133 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#0e1014"/>
-      <stop offset="55%" stop-color="#141923"/>
-      <stop offset="100%" stop-color="#1d2433"/>
-    </linearGradient>
-    <linearGradient id="mint" x1="0" y1="1" x2="1" y2="0">
-      <stop offset="0%" stop-color="#10b981"/>
-      <stop offset="55%" stop-color="#2bd499"/>
-      <stop offset="100%" stop-color="#38bdf8"/>
-    </linearGradient>
-    <radialGradient id="halo" cx="50%" cy="42%" r="48%">
-      <stop offset="0%" stop-color="#2bd499" stop-opacity="0.32"/>
-      <stop offset="100%" stop-color="#0e1014" stop-opacity="0"/>
+    <!-- Matte Anodized Graphite Studio Background -->
+    <radialGradient id="bgGrad" cx="50%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#222836"/>
+      <stop offset="58%" stop-color="#151923"/>
+      <stop offset="100%" stop-color="#0E1118"/>
     </radialGradient>
+
+    <!-- Soft Ambient Emerald Aura Behind Mascot -->
+    <radialGradient id="auraGrad" cx="50%" cy="52%" r="42%">
+      <stop offset="0%" stop-color="#2BD499" stop-opacity="0.16"/>
+      <stop offset="60%" stop-color="#818CF8" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0E1118" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Brushed Pearl-Porcelain Cat Body Gradient -->
+    <linearGradient id="catShell" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="68%" stop-color="#EEF2F8"/>
+      <stop offset="100%" stop-color="#D9E1EE"/>
+    </linearGradient>
+
+    <!-- Soft Cat Ear Inner Gradient -->
+    <linearGradient id="earInner" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D7E0EC"/>
+      <stop offset="100%" stop-color="#C2CEE0"/>
+    </linearGradient>
+
+    <!-- Anodized Titanium Headphone Band -->
+    <linearGradient id="bandGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4A5568"/>
+      <stop offset="50%" stop-color="#2B3240"/>
+      <stop offset="100%" stop-color="#1D222D"/>
+    </linearGradient>
+
+    <!-- Milled Aluminum Earcup -->
+    <linearGradient id="cupGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3F485A"/>
+      <stop offset="55%" stop-color="#262C39"/>
+      <stop offset="100%" stop-color="#1A1F29"/>
+    </linearGradient>
+
+    <!-- Emerald Acoustic Signal Glow -->
+    <filter id="ledGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="4" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Subtle Soft Drop Shadow for Depth -->
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#05070B" flood-opacity="0.55"/>
+    </filter>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <circle cx="256" cy="220" r="210" fill="url(#halo)"/>
-  <rect x="34" y="34" width="444" height="444" rx="92" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="3"/>
-  <path d="M118 292 L182 238 L236 264 L326 154 L394 128" fill="none" stroke="url(#mint)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M342 122 L398 124 L388 180" fill="none" stroke="#38bdf8" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="128" y="308" width="26" height="22" rx="13" fill="#2bd499" opacity="0.5"/>
-  <rect x="172" y="286" width="26" height="44" rx="13" fill="#2bd499" opacity="0.72"/>
-  <rect x="216" y="294" width="26" height="36" rx="13" fill="#2bd499" opacity="0.65"/>
-  <rect x="260" y="248" width="26" height="82" rx="13" fill="#2bd499" opacity="0.88"/>
-  <rect x="304" y="210" width="26" height="120" rx="13" fill="url(#mint)"/>
-  <rect x="348" y="180" width="26" height="150" rx="13" fill="url(#mint)"/>
-  <text x="256" y="422" text-anchor="middle" fill="#f2f4f8" font-family="Inter, system-ui, sans-serif" font-size="64" font-weight="800" letter-spacing="5">30DHGC</text>
+
+  <!-- Full-bleed Studio Graphite Canvas (No outer corners so iOS masks cleanly) -->
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <rect width="512" height="512" fill="url(#auraGrad)"/>
+
+  <!-- Whisper-Subtle Industrial Precision Acoustic Ring -->
+  <circle cx="256" cy="264" r="186" fill="none" stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1.5"/>
+  <circle cx="256" cy="264" r="154" fill="none" stroke="#FFFFFF" stroke-opacity="0.03" stroke-width="1"/>
+
+  <!-- Mascot Group (Centered cleanly inside iOS 68% safe zone) -->
+  <g filter="url(#softShadow)">
+    <!-- Over-ear Minimalist Industrial Headband -->
+    <path d="M 114 268 C 114 148, 174 96, 256 96 C 338 96, 398 148, 398 268"
+          fill="none" stroke="url(#bandGrad)" stroke-width="22" stroke-linecap="round"/>
+    <!-- Specular Top Highlight on Headband -->
+    <path d="M 122 254 C 126 150, 180 103, 256 103 C 332 103, 386 150, 390 254"
+          fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round"/>
+
+    <!-- Octocat-inspired Cute Rounded Cat Bust / Shoulders -->
+    <path d="M 164 410 C 166 350, 198 326, 256 326 C 314 326, 346 350, 348 410 C 322 426, 290 432, 256 432 C 222 432, 190 426, 164 410 Z"
+          fill="url(#catShell)"/>
+    <!-- Subtle Collar Accent Line (Minimalist Industrial Detail) -->
+    <path d="M 224 352 Q 256 368 288 352" fill="none" stroke="#2BD499" stroke-width="5.5" stroke-linecap="round" opacity="0.9"/>
+
+    <!-- Cute Pointed Cat Ears (Left & Right, poking cleanly above headband) -->
+    <!-- Left Ear -->
+    <path d="M 150 220 C 142 174, 152 132, 168 124 C 184 116, 212 142, 224 166 Z"
+          fill="url(#catShell)" stroke="#E5ECF5" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 164 202 C 160 174, 166 150, 174 146 C 182 142, 198 158, 206 172 Z"
+          fill="url(#earInner)"/>
+    <!-- Right Ear -->
+    <path d="M 362 220 C 370 174, 360 132, 344 124 C 328 116, 300 142, 288 166 Z"
+          fill="url(#catShell)" stroke="#E5ECF5" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 348 202 C 352 174, 346 150, 338 146 C 330 142, 314 158, 306 172 Z"
+          fill="url(#earInner)"/>
+
+    <!-- Main Rounded Octocat-Style Cat Head -->
+    <rect x="134" y="156" width="244" height="202" rx="98" ry="96" fill="url(#catShell)"/>
+    <!-- Subtle Rim Light on Head Top -->
+    <path d="M 186 168 Q 256 154 326 168" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+
+    <!-- Sleek Left & Right Studio Earcups -->
+    <!-- Left Earcup -->
+    <rect x="96" y="218" width="44" height="92" rx="22" fill="url(#cupGrad)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+    <rect x="108" y="242" width="10" height="44" rx="5" fill="#12161F"/>
+    <circle cx="113" cy="264" r="5" fill="#2BD499" filter="url(#ledGlow)"/>
+
+    <!-- Right Earcup -->
+    <rect x="372" y="218" width="44" height="92" rx="22" fill="url(#cupGrad)" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2"/>
+    <rect x="394" y="242" width="10" height="44" rx="5" fill="#12161F"/>
+    <circle cx="399" cy="264" r="5" fill="#2BD499" filter="url(#ledGlow)"/>
+
+    <!-- Minimalist Cute Face (Octocat Charm × Apple Precision) -->
+    <!-- Subtle Warm Blush Dots -->
+    <ellipse cx="182" cy="284" rx="14" ry="8" fill="#F49797" opacity="0.28"/>
+    <ellipse cx="330" cy="284" rx="14" ry="8" fill="#F49797" opacity="0.28"/>
+
+    <!-- Expressive Glossy Graphite Eyes -->
+    <ellipse cx="206" cy="254" rx="15" ry="18" fill="#151923"/>
+    <circle cx="201" cy="247" r="5.2" fill="#FFFFFF"/>
+    <circle cx="211" cy="260" r="2.2" fill="#FFFFFF" opacity="0.65"/>
+
+    <ellipse cx="306" cy="254" rx="15" ry="18" fill="#151923"/>
+    <circle cx="301" cy="247" r="5.2" fill="#FFFFFF"/>
+    <circle cx="311" cy="260" r="2.2" fill="#FFFFFF" opacity="0.65"/>
+
+    <!-- Cute Tiny Nose & Gentle ':3' Cat Smile -->
+    <path d="M 248 274 C 248 270, 264 270, 264 274 C 264 278, 259 282, 256 282 C 253 282, 248 278, 248 274 Z" fill="#1E2534"/>
+    <path d="M 240 288 Q 248 297 256 288 Q 264 297 272 288"
+          fill="none" stroke="#1E2534" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- Subtle Minimalist Whisker Accents (2 crisp strokes per side) -->
+    <path d="M 152 266 L 170 269 M 154 282 L 172 281" stroke="#B6C2D4" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 360 266 L 342 269 M 358 282 L 340 281" stroke="#B6C2D4" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
 </svg>

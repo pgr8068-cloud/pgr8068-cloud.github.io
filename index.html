@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=9" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=9" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=9" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=9" />
+  <link rel="manifest" href="./manifest.webmanifest?v=12" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=12" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=12" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=12" />
   <title>30-Day Hyper-Growth Challenge · 30DHGC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -54,11 +54,12 @@
       background-color: var(--bg-base);
       color: var(--text-primary);
       font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
-      font-size: 15px;
-      line-height: 1.6;
+      font-size: 16px;
+      line-height: 1.65;
       letter-spacing: -0.015em;
       word-break: keep-all;
       overflow-wrap: break-word;
+      -webkit-text-size-adjust: 100%;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       overflow-x: hidden;
       overscroll-behavior: none;
@@ -66,40 +67,63 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Editorial-Industrial Typography Scale (Apple HIG × M3 × Korean Readability) */
+    /* Apple HIG iPhone 17 Pro (6.3" 402pt) Calibrated Typography Scale (17pt Body Standard) */
     .type-eyebrow {
-      font-size: 11px;
+      font-size: 12.5px;
       line-height: 1.35;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
     }
     .type-display {
-      font-size: clamp(19px, 4.4vw, 22px);
-      line-height: 1.36;
+      font-size: clamp(22px, 5.4vw, 25px);
+      line-height: 1.34;
       font-weight: 700;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.028em;
       color: var(--text-primary);
     }
     .type-title {
-      font-size: 16px;
-      line-height: 1.42;
+      font-size: 18px;
+      line-height: 1.38;
       font-weight: 700;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.022em;
       color: var(--text-primary);
     }
     .type-body {
-      font-size: 15px;
-      line-height: 1.74;
-      font-weight: 400;
-      letter-spacing: -0.012em;
-      color: var(--text-reading);
+      font-size: 17px;
+      line-height: 1.72;
+      font-weight: 450;
+      letter-spacing: -0.014em;
+      color: #edf1f7;
     }
     .type-sub {
-      font-size: 13.5px;
+      font-size: 15px;
       line-height: 1.6;
       font-weight: 400;
-      color: var(--text-secondary);
+      color: #a6b0c2;
+    }
+
+    /* iPhone 17 Pro Mobile Readability Floor (prevents tiny sub-14px text across all steps & modals) */
+    @media (max-width: 640px) {
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+      .text-xs {
+        font-size: 14.5px !important;
+        line-height: 1.58 !important;
+      }
+      .text-\[11px\] {
+        font-size: 13px !important;
+        line-height: 1.48 !important;
+      }
+      .text-\[10px\] {
+        font-size: 12px !important;
+        line-height: 1.4 !important;
+      }
+      .text-sm {
+        font-size: 15.5px !important;
+        line-height: 1.6 !important;
+      }
     }
 
     /* Unified Industrial Surface Elevation Mapping (overrides dated navy tones cleanly) */
@@ -166,10 +190,10 @@
     .ind-cta-primary:active { transform: scale(0.985); }
 
     .ind-pill-btn {
-      min-height: 38px;
-      padding: 0 14px;
-      border-radius: 12px;
-      font-size: 13px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 13px;
+      font-size: 14.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -224,11 +248,11 @@
       background-color: var(--bg-base);
     }
 
-    /* Strict Fixed-Height Sentence Display Box (Zero Layout Shift) */
+    /* Strict Fixed-Height Sentence Display Box (Zero Layout Shift · iPhone 17 Pro 20px+ Reading) */
     .fixed-sentence-box {
-      height: 176px;
-      min-height: 176px;
-      max-height: 176px;
+      height: 196px;
+      min-height: 196px;
+      max-height: 196px;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
@@ -443,73 +467,73 @@
   <div id="screen-home" class="min-h-screen px-4 sm:px-6 safe-home-top">
     <div class="max-w-[740px] mx-auto space-y-5 sm:space-y-6">
       <!-- Smart PWA App Install Banner (Auto-hidden when running as installed app) -->
-      <div id="pwa-install-banner" class="hidden ind-card-quiet rounded-2xl px-4 py-3 flex items-center justify-between gap-3 border-emerald-500/35">
+      <div id="pwa-install-banner" class="hidden ind-card-quiet rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 border-emerald-500/35">
         <div class="flex items-center gap-3 min-w-0">
-          <img src="./icons/icon-192.png?v=9" alt="앱 아이콘" class="w-10 h-10 rounded-xl border border-emerald-400/35 shrink-0" />
+          <img src="./icons/icon-192.png?v=12" alt="앱 아이콘" class="w-11 h-11 rounded-[14px] border border-emerald-400/35 shrink-0" />
           <div class="min-w-0">
-            <div id="pwa-banner-title" class="text-[13.5px] font-bold text-emerald-300 truncate">홈 화면에 앱으로 설치하기</div>
-            <div id="pwa-banner-desc" class="text-[12.5px] text-zinc-400 truncate">전체 화면 · 오프라인 지원 · 빠른 실행</div>
+            <div id="pwa-banner-title" class="text-[15px] font-bold text-emerald-300 truncate">홈 화면에 앱으로 설치하기</div>
+            <div id="pwa-banner-desc" class="text-[13.5px] text-zinc-400 truncate">전체 화면 · 오프라인 지원 · 빠른 실행</div>
           </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">
           <button id="btn-pwa-install" onclick="triggerPwaInstall()" class="hidden ind-pill-btn bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold">설치</button>
-          <button onclick="dismissPwaBanner()" class="w-9 h-9 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-xs cursor-pointer" title="닫기">✕</button>
+          <button onclick="dismissPwaBanner()" class="w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 text-sm cursor-pointer" title="닫기">✕</button>
         </div>
       </div>
 
       <!-- Top Header (Balanced Brand Anchor + Quiet Precision Controls) -->
-      <header class="ind-card rounded-[24px] px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
+      <header class="ind-card rounded-[26px] px-4 sm:px-5 py-4 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3.5 min-w-0">
-          <img src="./icons/icon-192.png?v=9" alt="30DHGC" class="w-11 h-11 rounded-[14px] ring-1 ring-white/15 shadow-[0_6px_18px_rgba(0,0,0,0.48)] shrink-0 object-cover" />
+          <img src="./icons/icon-192.png?v=12" alt="30DHGC" class="w-12 h-12 rounded-[15px] ring-1 ring-white/15 shadow-[0_6px_18px_rgba(0,0,0,0.48)] shrink-0 object-cover" />
           <div class="min-w-0 space-y-0.5">
             <div class="type-eyebrow text-emerald-400 truncate">30DHGC · HYPER-GROWTH</div>
-            <h1 class="text-[16px] sm:text-[18px] font-bold text-[#F3F5F9] tracking-[-0.02em] truncate">30-Day Hyper-Growth Challenge</h1>
+            <h1 class="text-[18px] sm:text-[19px] font-bold text-[#F3F5F9] tracking-[-0.022em] truncate">30-Day Hyper-Growth</h1>
           </div>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button onclick="openModal('modal-sim')" class="icon-key" title="성장 시뮬레이션" aria-label="성장 시뮬레이션">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
           </button>
           <button onclick="openModal('modal-sleep')" class="icon-key" title="취침 전 슬립 복습" aria-label="취침 전 슬립 복습">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
           <button onclick="openModal('modal-alarm')" class="icon-key relative" title="마감일 · 앱 직접 알람" aria-label="알람 설정">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
             <span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-amber-400"></span>
           </button>
           <button onclick="openModal('modal-settings')" class="icon-key" title="설정 · API 키 · 백업" aria-label="설정">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
       </header>
 
-      <!-- TIER 1 FOCAL CARD: AI Personal Tutor Daily Coach Briefing -->
+      <!-- TIER 1 FOCAL CARD: AI Personal Tutor Daily Coach Briefing (iPhone 17 Pro 17pt Native Body) -->
       <section id="coach-briefing-card" class="ind-card-featured rounded-[26px] p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-start justify-between gap-3">
+        <div class="flex flex-col gap-3">
           <div class="flex items-center gap-3.5 min-w-0">
-            <span class="w-10 h-10 rounded-[14px] bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M6 9.5v5.5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5V9.5"/></svg>
+            <span class="w-11 h-11 rounded-[14px] bg-indigo-500/15 border border-indigo-400/30 text-indigo-300 flex items-center justify-center shrink-0">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M6 9.5v5.5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5V9.5"/></svg>
             </span>
             <div class="min-w-0 space-y-0.5">
               <div class="type-eyebrow text-indigo-300/90 truncate">PERSONAL COACH · DAILY BRIEFING</div>
               <h2 class="type-title truncate">전담 과외 코치 데일리 브리핑</h2>
             </div>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="coach-focus-pill" class="px-3 py-1 rounded-full bg-emerald-400/12 border border-emerald-400/30 text-emerald-300 text-[12px] font-semibold">오늘 집중: 청크 유창성</span>
-            <span id="coach-error-pill" class="px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-[12px] font-medium tabular-nums">화석오류 0</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="coach-focus-pill" class="px-3 py-1 rounded-full bg-emerald-400/12 border border-emerald-400/30 text-emerald-300 text-[13.5px] font-semibold">오늘 집중: 청크 유창성</span>
+            <span id="coach-error-pill" class="px-3 py-1 rounded-full bg-white/[0.05] border border-white/10 text-zinc-300 text-[13.5px] font-medium tabular-nums">화석오류 0</span>
           </div>
         </div>
 
-        <div class="border-l-2 border-indigo-400/60 pl-4 py-0.5">
-          <p id="coach-briefing-text" class="type-body text-[#E8EDF5]">학습 DNA를 분석하고 있습니다. 오늘 첫 문장부터 원어민 리듬으로 가볍게 워밍업해 보세요.</p>
+        <div class="border-l-[3px] border-indigo-400/65 pl-4 py-0.5">
+          <p id="coach-briefing-text" class="type-body">학습 DNA를 분석하고 있습니다. 오늘 첫 문장부터 원어민 리듬으로 가볍게 워밍업해 보세요.</p>
         </div>
 
-        <div class="pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div id="coach-meta-stats" class="text-[13px] text-zinc-400 tabular-nums">약점 청크 0 · 마스터 0 · 반응속도 측정 대기</div>
-          <div class="flex items-center gap-2 shrink-0">
+        <div class="pt-4 border-t border-white/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div id="coach-meta-stats" class="text-[14.5px] text-zinc-400 tabular-nums">약점 청크 0 · 마스터 0 · 반응속도 측정 대기</div>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
             <button onclick="openModal('modal-dna')" class="ind-pill-btn bg-indigo-500/18 hover:bg-indigo-500/28 border border-indigo-400/35 text-indigo-200">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M6 6h12"/><path d="M6 18h12"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M6 6h12"/><path d="M6 18h12"/><circle cx="12" cy="12" r="3"/></svg>
               내 학습 DNA
             </button>
             <button id="btn-coach-refresh" onclick="refreshDailyCoachBriefing(true)" class="ind-pill-btn bg-white/[0.05] hover:bg-white/[0.11] border border-white/10 text-zinc-200">새로고침</button>
@@ -521,11 +545,11 @@
       <section class="ind-card rounded-[26px] p-5 sm:p-6 space-y-6">
         <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-home-lock-mode" onclick="toggleStrictFocusLock()" class="px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-200 text-[12px] font-semibold cursor-pointer transition">순차 집중 ON</button>
-            <button id="home-integrity-badge" onclick="showIntegrityBreakdown()" class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-[12px] font-semibold cursor-pointer tabular-nums transition">무결성 100%</button>
-            <span id="home-level-badge" class="px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 text-[12px] font-semibold">A2+ / B1-</span>
+            <button id="btn-home-lock-mode" onclick="toggleStrictFocusLock()" class="px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-200 text-[13.5px] font-semibold cursor-pointer transition">순차 집중 ON</button>
+            <button id="home-integrity-badge" onclick="showIntegrityBreakdown()" class="px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-emerald-300 text-[13.5px] font-semibold cursor-pointer tabular-nums transition">무결성 100%</button>
+            <span id="home-level-badge" class="px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-300 text-[13.5px] font-semibold">A2+ / B1-</span>
           </div>
-          <button id="btn-home-reset-day" onclick="openResetDayModal()" class="px-3 py-1 rounded-full bg-transparent hover:bg-rose-500/10 border border-white/10 hover:border-rose-400/35 text-zinc-400 hover:text-rose-300 text-[12px] font-medium cursor-pointer transition">Day 1 리셋</button>
+          <button id="btn-home-reset-day" onclick="openResetDayModal()" class="px-3.5 py-1.5 rounded-full bg-transparent hover:bg-rose-500/10 border border-white/10 hover:border-rose-400/35 text-zinc-400 hover:text-rose-300 text-[13.5px] font-medium cursor-pointer transition">Day 1 리셋</button>
         </div>
 
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -533,16 +557,16 @@
             <div class="type-eyebrow text-zinc-500">TODAY'S SESSION</div>
             <h2 id="home-day-title" class="type-display">Day 1 · 챔버 압력 드리프트 &amp; PG/FPE 크로스팀 조율</h2>
           </div>
-          <select id="day-selector" onchange="changeDay(Number(this.value))" class="ind-well rounded-xl px-3.5 py-2.5 text-[13px] font-medium text-zinc-200 outline-none cursor-pointer sm:max-w-[230px]"></select>
+          <select id="day-selector" onchange="changeDay(Number(this.value))" class="ind-well rounded-xl px-4 py-3 text-[15px] font-medium text-zinc-200 outline-none cursor-pointer sm:max-w-[240px]"></select>
         </div>
 
         <!-- Minimal Precision Progress Track -->
         <div class="space-y-2.5">
-          <div class="flex items-center justify-between text-[13.5px]">
+          <div class="flex items-center justify-between text-[15px]">
             <span class="font-medium text-zinc-400">오늘 몰입 달성률</span>
             <span id="home-rate-text" class="font-bold text-emerald-400 tabular-nums">0% (0/4 단계 완료)</span>
           </div>
-          <div class="w-full h-2 bg-white/[0.06] rounded-full overflow-hidden">
+          <div class="w-full h-2.5 bg-white/[0.06] rounded-full overflow-hidden">
             <div id="home-rate-bar" class="h-full bg-emerald-400 rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(43,212,153,0.45)]" style="width: 0%"></div>
           </div>
         </div>
@@ -550,84 +574,84 @@
         <!-- Recommended Single Mission Hero (Sequential Focus) -->
         <div class="ind-well rounded-[22px] p-5 sm:p-6 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <span id="mission-step-pill" class="px-3 py-1 rounded-full bg-emerald-400/12 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold tracking-[0.08em] uppercase">STEP 1 / 4</span>
-            <span class="text-[12.5px] font-medium text-zinc-500">다음 권장 단계</span>
+            <span id="mission-step-pill" class="px-3 py-1 rounded-full bg-emerald-400/12 border border-emerald-400/30 text-emerald-300 text-[12.5px] font-bold tracking-[0.07em] uppercase">STEP 1 / 4</span>
+            <span class="text-[14px] font-medium text-zinc-500">다음 권장 단계</span>
           </div>
-          <div class="space-y-1.5">
-            <h3 id="mission-title" class="text-[16.5px] sm:text-[17.5px] font-bold text-[#F3F5F9] leading-snug tracking-[-0.02em]">Step 1 · 출근 30분 원어민 리스닝부터 시작하세요</h3>
-            <p id="mission-desc" class="text-[14px] text-zinc-300/90 leading-[1.65]">먼저 귀로 12문장의 리듬을 익히세요.</p>
+          <div class="space-y-2">
+            <h3 id="mission-title" class="text-[18px] sm:text-[19px] font-bold text-[#F3F5F9] leading-[1.4] tracking-[-0.02em]">Step 1 · 출근 30분 원어민 리스닝부터 시작하세요</h3>
+            <p id="mission-desc" class="text-[16px] text-zinc-300/95 leading-[1.65]">먼저 귀로 12문장의 리듬을 익히세요.</p>
           </div>
-          <button id="home-cta-btn" class="touch-cta ind-cta-primary w-full rounded-2xl font-bold text-[15px] cursor-pointer tracking-[-0.01em]">▶ 지금 Step 1 시작하기</button>
+          <button id="home-cta-btn" class="touch-cta ind-cta-primary w-full min-h-[56px] rounded-2xl font-bold text-[17px] cursor-pointer tracking-[-0.015em]">▶ 지금 Step 1 시작하기</button>
         </div>
 
-        <!-- 4 Modular Step Tiles (Balanced Typography & Quiet Chrome) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button id="home-card-1" onclick="enterLearning('step1')" class="ind-step-tile text-left p-4 sm:p-5 rounded-2xl cursor-pointer space-y-2">
+        <!-- 4 Modular Step Tiles (Apple HIG Readable Labels) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <button id="home-card-1" onclick="enterLearning('step1')" class="ind-step-tile text-left p-5 rounded-2xl cursor-pointer space-y-2">
             <div class="flex items-center justify-between">
               <span class="type-eyebrow text-zinc-400 tabular-nums">01 · LISTENING</span>
-              <span id="home-icon-1" class="text-sm">●</span>
+              <span id="home-icon-1" class="text-base">●</span>
             </div>
-            <div class="text-[15px] font-bold text-[#F3F5F9] tracking-[-0.015em]">출근 30분 원어민 리스닝</div>
-            <div id="home-sub-1" class="text-[13px] text-zinc-400 tabular-nums">0/12 문장 완청</div>
+            <div class="text-[17px] font-bold text-[#F3F5F9] tracking-[-0.018em]">출근 30분 원어민 리스닝</div>
+            <div id="home-sub-1" class="text-[14.5px] text-zinc-400 tabular-nums">0/12 문장 완청</div>
           </button>
 
-          <button id="home-card-2" onclick="enterLearning('step2')" class="ind-step-tile text-left p-4 sm:p-5 rounded-2xl cursor-pointer space-y-2">
+          <button id="home-card-2" onclick="enterLearning('step2')" class="ind-step-tile text-left p-5 rounded-2xl cursor-pointer space-y-2">
             <div class="flex items-center justify-between">
               <span class="type-eyebrow text-zinc-400 tabular-nums">02 · SHADOWING</span>
-              <span id="home-icon-2" class="text-sm">○</span>
+              <span id="home-icon-2" class="text-base">○</span>
             </div>
-            <div class="text-[15px] font-bold text-[#F3F5F9] tracking-[-0.015em]">저녁 60분 3-Part 쉐도잉</div>
-            <div id="home-sub-2" class="text-[13px] text-zinc-400">Step 1 완료 후 잠금 해제</div>
+            <div class="text-[17px] font-bold text-[#F3F5F9] tracking-[-0.018em]">저녁 60분 3-Part 쉐도잉</div>
+            <div id="home-sub-2" class="text-[14.5px] text-zinc-400">Step 1 완료 후 잠금 해제</div>
           </button>
 
-          <button id="home-card-3" onclick="enterLearning('step3')" class="ind-step-tile text-left p-4 sm:p-5 rounded-2xl cursor-pointer space-y-2">
+          <button id="home-card-3" onclick="enterLearning('step3')" class="ind-step-tile text-left p-5 rounded-2xl cursor-pointer space-y-2">
             <div class="flex items-center justify-between">
               <span class="type-eyebrow text-zinc-400 tabular-nums">03 · ANKI SM-2</span>
-              <span id="home-icon-3" class="text-sm">○</span>
+              <span id="home-icon-3" class="text-base">○</span>
             </div>
-            <div class="text-[15px] font-bold text-[#F3F5F9] tracking-[-0.015em]">퇴근길 오답노트 인출</div>
-            <div id="home-sub-3" class="text-[13px] text-zinc-400">Step 2 완료 후 잠금 해제</div>
+            <div class="text-[17px] font-bold text-[#F3F5F9] tracking-[-0.018em]">퇴근길 오답노트 인출</div>
+            <div id="home-sub-3" class="text-[14.5px] text-zinc-400">Step 2 완료 후 잠금 해제</div>
           </button>
 
-          <button id="home-card-4" onclick="enterLearning('step4')" class="ind-step-tile text-left p-4 sm:p-5 rounded-2xl cursor-pointer space-y-2">
+          <button id="home-card-4" onclick="enterLearning('step4')" class="ind-step-tile text-left p-5 rounded-2xl cursor-pointer space-y-2">
             <div class="flex items-center justify-between">
               <span class="type-eyebrow text-zinc-400 tabular-nums">04 · AI ROLEPLAY</span>
-              <span id="home-icon-4" class="text-sm">○</span>
+              <span id="home-icon-4" class="text-base">○</span>
             </div>
-            <div class="text-[15px] font-bold text-[#F3F5F9] tracking-[-0.015em]">실전 미국 회의 롤플레이</div>
-            <div id="home-sub-4" class="text-[13px] text-zinc-400">Step 3 완료 후 잠금 해제</div>
+            <div class="text-[17px] font-bold text-[#F3F5F9] tracking-[-0.018em]">실전 미국 회의 롤플레이</div>
+            <div id="home-sub-4" class="text-[14.5px] text-zinc-400">Step 3 완료 후 잠금 해제</div>
           </button>
         </div>
       </section>
 
       <!-- TIER 3 QUIET UTILITY: Due Date & Alarm Instrument Strip -->
-      <section id="due-date-banner" class="ind-card-quiet rounded-[22px] px-5 py-4 transition-all space-y-3">
-        <div class="flex items-center justify-between gap-2.5">
+      <section id="due-date-banner" class="ind-card-quiet rounded-[22px] p-5 transition-all space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
           <div class="flex items-center gap-2.5 min-w-0">
-            <span id="due-dday-pill" class="px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[12px] font-bold tabular-nums shrink-0">D-33</span>
-            <span id="due-date-label" class="text-[13.5px] font-semibold text-zinc-200 truncate">마감 1/31 · 15분 독촉 활성</span>
+            <span id="due-dday-pill" class="px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[13.5px] font-bold tabular-nums shrink-0">D-33</span>
+            <span id="due-date-label" class="text-[15px] font-semibold text-zinc-200 truncate">마감 1/31 · 15분 독촉 활성</span>
           </div>
-          <span id="due-pace-badge" class="text-[12.5px] font-medium text-zinc-400 tabular-nums shrink-0">남은 30일 · 0.9/일</span>
+          <span id="due-pace-badge" class="text-[14px] font-medium text-zinc-400 tabular-nums shrink-0">남은 30일 · 0.9/일</span>
         </div>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <p id="due-status-msg" class="text-[13.5px] text-zinc-400 leading-[1.6]">오늘 학습이 아직 완료되지 않았습니다. 첫 문장부터 가볍게 시작해 보세요.</p>
-          <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <p id="due-status-msg" class="text-[15px] text-zinc-300/90 leading-[1.62]">오늘 학습이 아직 완료되지 않았습니다. 첫 문장부터 가볍게 시작해 보세요.</p>
+          <div class="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
             <button onclick="openModal('modal-alarm')" class="ind-pill-btn bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 text-zinc-200">알람 설정</button>
             <button onclick="testOneByOneNotification()" class="ind-pill-btn bg-white/[0.07] hover:bg-white/[0.13] border border-white/12 text-white">1건 테스트</button>
           </div>
         </div>
       </section>
 
-      <!-- TIER 2 ANCHOR: 30-Day Precision Attendance Matrix -->
+      <!-- TIER 2 ANCHOR: 30-Day Precision Attendance Matrix (5-col on iPhone Pro for spacious dates) -->
       <section class="ind-card rounded-[24px] p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <div class="flex flex-wrap items-baseline gap-2">
+          <div class="flex flex-wrap items-baseline gap-2.5">
             <h3 class="type-title">30일 챌린지 출석부</h3>
-            <span class="text-[12.5px] text-zinc-500">수료 시 실제 날짜 자동 기록</span>
+            <span class="text-[14px] text-zinc-400">수료 시 실제 날짜 기록</span>
           </div>
-          <span id="home-attendance-count" class="text-[14px] font-bold text-emerald-400 tabular-nums">0 / 30일</span>
+          <span id="home-attendance-count" class="text-[16px] font-bold text-emerald-400 tabular-nums">0 / 30일</span>
         </div>
-        <div id="home-attendance-grid" class="grid grid-cols-6 sm:grid-cols-10 gap-2"></div>
+        <div id="home-attendance-grid" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
       </section>
     </div>
   </div>
@@ -680,11 +704,11 @@
             <span class="wave-bar wave-paused w-1 h-2.5 bg-indigo-400 rounded-full" style="animation-delay:0.3s"></span>
             <span class="wave-bar wave-paused w-1 h-3.5 bg-emerald-400 rounded-full" style="animation-delay:0.45s"></span>
           </div>
-          <p id="cell-en" class="text-base sm:text-xl font-extrabold text-white leading-relaxed tracking-tight pr-8"></p>
-          <p id="cell-ko" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+          <p id="cell-en" class="text-[19px] sm:text-[21px] font-extrabold text-white leading-[1.5] tracking-tight pr-8"></p>
+          <p id="cell-ko" class="text-[15.5px] sm:text-[16px] text-slate-300 leading-[1.6]"></p>
           <div class="flex items-center justify-between gap-2">
-            <p id="cell-tip" class="text-[11px] font-semibold text-amber-300/90 min-w-0 truncate"></p>
-            <button onclick="openSocraticTutorForStep1()" class="px-2.5 py-1 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[11px] font-extrabold cursor-pointer shrink-0">🧠 튜터 해설</button>
+            <p id="cell-tip" class="text-[13.5px] font-semibold text-amber-300/90 min-w-0 truncate"></p>
+            <button onclick="openSocraticTutorForStep1()" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 text-[13px] font-bold cursor-pointer shrink-0">튜터 해설</button>
           </div>
         </div>
 
@@ -744,10 +768,10 @@
               </div>
             </div>
 
-            <div class="fixed-sentence-box flex flex-col items-center justify-center text-center px-1 space-y-2">
-              <p id="s2-cell-en" class="text-lg sm:text-xl font-extrabold text-white leading-relaxed tracking-tight"></p>
-              <p id="s2-cell-ko" class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xl"></p>
-              <p id="s2-cell-tip" class="text-[11px] font-semibold text-amber-300/90"></p>
+            <div class="fixed-sentence-box flex flex-col items-center justify-center text-center px-1.5 space-y-2.5">
+              <p id="s2-cell-en" class="text-[19px] sm:text-[21px] font-extrabold text-white leading-[1.5] tracking-tight"></p>
+              <p id="s2-cell-ko" class="text-[15.5px] sm:text-[16px] text-slate-300 leading-[1.6] max-w-xl"></p>
+              <p id="s2-cell-tip" class="text-[13.5px] font-semibold text-amber-300/90"></p>
             </div>
 
             <!-- Live VU Meter + Transcript + Score Ring -->
@@ -3391,8 +3415,8 @@
                 <button onclick="event.stopPropagation(); pinSentenceToAnki(${s.globalIdx});" class="px-2.5 py-1 rounded-lg text-[12px] font-semibold ${pinned ? 'bg-amber-500/20 text-amber-300' : 'bg-white/[0.06] text-zinc-300 hover:text-amber-300'} cursor-pointer">${pinned ? '저장됨' : '담기'}</button>
               </div>
             </div>
-            <p class="text-[15px] font-bold text-[#F3F5F9] leading-[1.55] tracking-[-0.01em]">${escapeHtml(s.en)}</p>
-            <p class="text-[13.5px] text-zinc-400 leading-[1.55] mt-1">${escapeHtml(s.ko)}</p>
+            <p class="text-[16.5px] font-bold text-[#F3F5F9] leading-[1.55] tracking-[-0.012em]">${escapeHtml(s.en)}</p>
+            <p class="text-[15px] text-zinc-400 leading-[1.6] mt-1.5">${escapeHtml(s.ko)}</p>
           </div>
         `;
       }).join('');
@@ -5569,10 +5593,10 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       }
 
       if (st.remainingDays === 0 || st.completedToday) {
-        banner.className = 'ind-card-quiet rounded-[22px] px-5 py-4 transition-all space-y-3 border-emerald-400/25';
-        if (ddayPill) ddayPill.className = 'px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-[12px] font-bold tabular-nums shrink-0';
+        banner.className = 'ind-card-quiet rounded-[22px] p-5 transition-all space-y-3.5 border-emerald-400/25';
+        if (ddayPill) ddayPill.className = 'px-3 py-1 rounded-full bg-emerald-400/15 border border-emerald-400/30 text-emerald-300 text-[13.5px] font-bold tabular-nums shrink-0';
         if (labelEl) {
-          labelEl.className = 'text-[13.5px] font-semibold text-emerald-300 truncate';
+          labelEl.className = 'text-[15px] font-semibold text-emerald-300 truncate';
           labelEl.textContent = `마감 ${st.dueShort} · 오늘(${formatShortMonthDay(getTodayStr())}) 수료 완료`;
         }
         if (msgEl) {
@@ -5582,12 +5606,12 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         }
       } else {
         const urgent = st.daysLeft <= st.remainingDays;
-        banner.className = `ind-card-quiet rounded-[22px] px-5 py-4 transition-all space-y-3 ${urgent ? 'border-rose-400/35' : ''}`;
+        banner.className = `ind-card-quiet rounded-[22px] p-5 transition-all space-y-3.5 ${urgent ? 'border-rose-400/35' : ''}`;
         if (ddayPill) {
-          ddayPill.className = `px-2.5 py-0.5 rounded-full text-[12px] font-bold tabular-nums shrink-0 ${urgent ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300' : 'bg-amber-400/15 border border-amber-400/35 text-amber-300'}`;
+          ddayPill.className = `px-3 py-1 rounded-full text-[13.5px] font-bold tabular-nums shrink-0 ${urgent ? 'bg-rose-500/20 border border-rose-400/40 text-rose-300' : 'bg-amber-400/15 border border-amber-400/35 text-amber-300'}`;
         }
         if (labelEl) {
-          labelEl.className = 'text-[13.5px] font-semibold text-zinc-200 truncate';
+          labelEl.className = 'text-[15px] font-semibold text-zinc-200 truncate';
           labelEl.textContent = `마감 ${st.dueShort} · ${nagTxt}`;
         }
         if (msgEl) {
@@ -6054,15 +6078,15 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       if (lockBtn) {
         lockBtn.textContent = appState.strictFocusLock ? '순차 집중 ON' : '자유 이동 ON';
         lockBtn.className = appState.strictFocusLock
-          ? 'px-3 py-1 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-200 text-[12px] font-semibold cursor-pointer transition'
-          : 'px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[12px] font-semibold cursor-pointer transition';
+          ? 'px-3.5 py-1.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-zinc-200 text-[13.5px] font-semibold cursor-pointer transition'
+          : 'px-3.5 py-1.5 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-[13.5px] font-semibold cursor-pointer transition';
       }
 
       const integ = prog.integrityScore ?? 100;
       const integBadge = document.getElementById('home-integrity-badge');
       if (integBadge) {
         integBadge.textContent = `무결성 ${integ}%`;
-        integBadge.className = `px-3 py-1 rounded-full border text-[12px] font-semibold cursor-pointer tabular-nums transition ${integ >= 90 ? 'bg-emerald-400/10 border-emerald-400/25 text-emerald-300' : integ >= 75 ? 'bg-amber-400/10 border-amber-400/30 text-amber-300' : 'bg-rose-500/10 border-rose-400/35 text-rose-300'}`;
+        integBadge.className = `px-3.5 py-1.5 rounded-full border text-[13.5px] font-semibold cursor-pointer tabular-nums transition ${integ >= 90 ? 'bg-emerald-400/10 border-emerald-400/25 text-emerald-300' : integ >= 75 ? 'bg-amber-400/10 border-amber-400/30 text-amber-300' : 'bg-rose-500/10 border-rose-400/35 text-rose-300'}`;
       }
 
       const rec = getRecommendedStep(prog);
@@ -6132,9 +6156,9 @@ Questions & Answers: ${JSON.stringify(answers)}`;
             ? `Day ${d} · ${info.completedAt || '수료 완료'} (무결성 ${sc}%)`
             : `Day ${d} 미수료`;
           const inner = has
-            ? `<div class="text-[10px] opacity-75 leading-none tabular-nums">D${d}</div><div class="text-[12px] font-bold leading-tight mt-1 tabular-nums">${escapeHtml(shortDate || `✓ ${d}`)}</div>`
-            : `<div class="text-[12px] font-semibold py-1 tabular-nums">D${d}</div>`;
-          return `<button type="button" onclick="showToast(${escapeJsAttr(tooltip)}, '${has ? 'success' : 'info'}')" title="${escapeHtml(tooltip)}" class="py-2 px-1 rounded-xl border text-center cursor-pointer transition hover:border-white/25 ${cls}">${inner}</button>`;
+            ? `<div class="text-[11px] opacity-75 leading-none tabular-nums">D${d}</div><div class="text-[13.5px] font-bold leading-tight mt-1 tabular-nums">${escapeHtml(shortDate || `✓ ${d}`)}</div>`
+            : `<div class="text-[13.5px] font-semibold py-1 tabular-nums">D${d}</div>`;
+          return `<button type="button" onclick="showToast(${escapeJsAttr(tooltip)}, '${has ? 'success' : 'info'}')" title="${escapeHtml(tooltip)}" class="py-2.5 px-1 rounded-xl border text-center cursor-pointer transition hover:border-white/25 ${cls}">${inner}</button>`;
         }).join('');
       }
       renderDueDateBanner();
@@ -6789,23 +6813,23 @@ Return JSON: {"score": number(0-100), "praise_ko": "1 short Korean praise", "rec
                     <span class="text-[11.5px] font-semibold text-sky-300">${escapeHtml(rpState.partnerName)} · ${escapeHtml(rpState.partnerRole)}</span>
                     <button onclick="playCustomTextNative(${escapeJsAttr(t.text)}, 0.9)" class="px-2.5 py-1 rounded-lg bg-white/[0.07] hover:bg-white/[0.13] text-[11.5px] font-semibold text-emerald-300 cursor-pointer">듣기</button>
                   </div>
-                  <p class="text-[15px] font-semibold text-[#F3F5F9] leading-[1.6]">${escapeHtml(t.text)}</p>
-                  ${t.ko ? `<p class="text-[13.5px] text-zinc-400 leading-[1.6]">${escapeHtml(t.ko)}</p>` : ''}
+                  <p class="text-[16.5px] font-semibold text-[#F3F5F9] leading-[1.6]">${escapeHtml(t.text)}</p>
+                  ${t.ko ? `<p class="text-[15px] text-zinc-400 leading-[1.6]">${escapeHtml(t.ko)}</p>` : ''}
                 </div>
               </div>
             `;
           }
           return `
             <div class="flex flex-col items-end space-y-2">
-              <div class="max-w-[90%] p-3.5 rounded-2xl rounded-tr-sm bg-indigo-500/20 border border-indigo-400/35 text-[14.5px] font-medium text-white leading-[1.6]">${escapeHtml(t.text)}</div>
+              <div class="max-w-[90%] p-4 rounded-2xl rounded-tr-sm bg-indigo-500/20 border border-indigo-400/35 text-[16px] font-medium text-white leading-[1.6]">${escapeHtml(t.text)}</div>
               ${t.recast_en ? `
-                <div class="max-w-[94%] p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-400/30 space-y-1.5">
+                <div class="max-w-[94%] p-4 rounded-xl bg-emerald-950/30 border border-emerald-400/30 space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[11.5px] font-bold text-emerald-300">원어민 리캐스트 (Recast)</span>
-                    <button onclick="playCustomTextNative(${escapeJsAttr(t.recast_en)}, 0.9)" class="px-2 py-0.5 rounded bg-white/[0.07] text-[11.5px] text-emerald-300 font-semibold cursor-pointer">듣기</button>
+                    <span class="text-[13px] font-bold text-emerald-300">원어민 리캐스트 (Recast)</span>
+                    <button onclick="playCustomTextNative(${escapeJsAttr(t.recast_en)}, 0.9)" class="px-2.5 py-1 rounded bg-white/[0.07] text-[13px] text-emerald-300 font-semibold cursor-pointer">듣기</button>
                   </div>
-                  <div class="text-[14.5px] text-[#F3F5F9] font-semibold leading-[1.55]">${escapeHtml(t.recast_en)}</div>
-                  ${t.tip_ko ? `<div class="text-[13px] text-amber-200/90 leading-[1.55]">${escapeHtml(t.tip_ko)}</div>` : ''}
+                  <div class="text-[16px] text-[#F3F5F9] font-semibold leading-[1.58]">${escapeHtml(t.recast_en)}</div>
+                  ${t.tip_ko ? `<div class="text-[14.5px] text-amber-200/90 leading-[1.58]">${escapeHtml(t.tip_ko)}</div>` : ''}
                 </div>
               ` : ''}
             </div>
