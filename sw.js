@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'semi-eng-pwa-v4';
+const CACHE_VERSION = 'semi-eng-pwa-v5';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -58,6 +58,23 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // Static bundled native audio (/audio/*.mp3): Cache-first for instant offline playback
+  if (url.origin === self.location.origin && (url.pathname.includes('/audio/') || url.pathname.endsWith('.mp3') || url.pathname.endsWith('.wav'))) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        if (cached) return cached;
+        return fetch(req).then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_VERSION).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        });
+      })
     );
     return;
   }
