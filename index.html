@@ -811,16 +811,25 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 2: 🔔 마감일(1/31) · 집중 독촉 알람 & 캘린더(.ics)                  -->
+  <!-- MODAL 2: 🔔 마감일(1/31) · 앱 직접 알람 설정 (캘린더 미사용)               -->
   <!-- ======================================================================= -->
   <div id="modal-alarm" class="safe-modal-pad hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#131829] border border-amber-500/40 rounded-3xl max-w-md w-full p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">DUE DATE &amp; INTENSE NAG ALARMS</span>
-          <h3 class="text-base font-extrabold text-white">🔔 1/31 마감 · 집중 독촉 알람 &amp; .ics</h3>
+          <span class="text-[10px] font-extrabold text-amber-400 uppercase tracking-wider">DIRECT APP ALARMS · NO CALENDAR CLUTTER</span>
+          <h3 class="text-base font-extrabold text-white">🔔 1/31 마감 · 앱 직접 알람 설정</h3>
         </div>
         <button onclick="closeModal('modal-alarm')" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <!-- Push Permission & App Badge Status -->
+      <div class="p-3 rounded-2xl bg-[#0b0e1a] border border-slate-800 flex items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-extrabold text-white">📲 앱 직접 푸시 알림 &amp; 빨간 배지</div>
+          <div id="al-push-status" class="text-[11px] text-amber-300 mt-0.5">권한 확인 중...</div>
+        </div>
+        <button onclick="requestAppPushPermission()" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-[11px] cursor-pointer shrink-0">알림 허용</button>
       </div>
 
       <div class="p-3 rounded-2xl bg-rose-950/30 border border-rose-500/35 space-y-2.5 text-xs">
@@ -829,16 +838,16 @@
           <input id="al-due-date" type="date" class="bg-slate-900 border border-rose-500/40 rounded-lg px-2 py-1 text-white font-mono text-xs" />
         </label>
         <label class="flex items-center justify-between gap-2">
-          <span class="font-extrabold text-amber-200">🚨 미진행 시 앱 내 독촉 주기</span>
+          <span class="font-extrabold text-amber-200">🚨 미진행 시 앱 직접 독촉 주기</span>
           <select id="al-nag-interval" class="bg-slate-900 border border-amber-500/40 rounded-lg px-2 py-1 text-white font-bold text-xs outline-none">
-            <option value="5">5분마다 (초강력 독촉)</option>
+            <option value="5">5분마다 (초강력 팝업+알림)</option>
             <option value="15" selected>15분마다 (집중 독촉 · 권장)</option>
             <option value="30">30분마다</option>
             <option value="60">60분마다</option>
-            <option value="0">앱 내 반복 독촉 끄기</option>
+            <option value="0">반복 독촉 끄기</option>
           </select>
         </label>
-        <p class="text-[10px] text-slate-300 leading-relaxed">오늘 수료를 안 하면 <strong>하루 8개 시간대 + 선택한 주기마다</strong> 독촉 알람이 울리며, 오늘 수료 완료 시 자동 중단됩니다. 아이폰 앱이 꺼져 있을 때도 울리게 하려면 아래 <strong>1/31 캘린더(.ics)</strong>를 꼭 추가하세요!</p>
+        <p class="text-[10px] text-slate-300 leading-relaxed">캘린더를 어지럽히지 않고 <strong>앱 자체 팝업 + 알림음 + 홈화면 빨간 배지 + PWA 푸시 알림</strong>으로 하루 8개 시간대와 설정 주기마다 직접 독촉합니다. 오늘 수료를 마치면 자동 중단됩니다.</p>
       </div>
 
       <div class="space-y-2 text-xs">
@@ -861,10 +870,34 @@
       </div>
 
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="saveAlarmConfig()" class="touch-std rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">💾 알람·마감일 저장</button>
-        <button onclick="testBrowserNotification()" class="touch-std rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-extrabold text-xs cursor-pointer">🔔 브라우저 알람 허용</button>
+        <button onclick="saveAlarmConfig()" class="touch-std rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs cursor-pointer">💾 알람 설정 저장</button>
+        <button onclick="closeModal('modal-alarm'); triggerNagAlarm(true, '직접 알람 테스트');" class="touch-std rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs cursor-pointer">⏰ 직접 알람 테스트</button>
       </div>
-      <button onclick="downloadICS()" class="touch-cta w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs cursor-pointer">📅 1/31 마감 · 하루 6회×2중 아이폰 독촉 캘린더(.ics)</button>
+
+      <div class="pt-2 border-t border-slate-800">
+        <button onclick="downloadCancelICS()" class="w-full py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-400 hover:text-rose-300 font-bold text-[11px] cursor-pointer">🗑️ 예전에 등록한 캘린더 일정 삭제용 파일(.ics) 받기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 6: ⏰ 앱 직접 독촉 알람 팝업 (캘린더 없이 앱에서 직접 띄우는 알람)     -->
+  <!-- ======================================================================= -->
+  <div id="modal-nag-popup" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#131829] border-2 border-rose-500/75 rounded-3xl max-w-sm w-full p-5 text-center space-y-4 shadow-[0_0_50px_rgba(244,63,94,0.3)]">
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-3xl animate-bounce">⏰</div>
+      <div class="space-y-1.5">
+        <div id="nag-pop-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-[11px] font-black">🚨 마감 1/31 · D-33</div>
+        <h3 id="nag-pop-title" class="text-lg font-black text-white">오늘 영어 아직 수료 안 했습니다!</h3>
+        <p id="nag-pop-body" class="text-xs text-slate-300 leading-relaxed">마감일(1/31)까지 시간이 줄어들고 있어요. 지금 5분만 들어도 바로 리듬이 잡힙니다!</p>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button onclick="startMissionFromNag()" class="touch-cta w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm cursor-pointer shadow-lg shadow-emerald-500/25">▶ 지금 바로 학습 시작하기</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="snoozeNagAlarm(5)" class="touch-std rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/45 text-amber-200 font-extrabold text-xs cursor-pointer">⏰ 5분 뒤 다시 울림</button>
+          <button onclick="closeModal('modal-nag-popup')" class="touch-std rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs cursor-pointer">닫기</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2602,6 +2635,7 @@
         if (document.getElementById('al-commute-ev-time')) document.getElementById('al-commute-ev-time').value = c.commuteEvTime || '18:10';
         if (document.getElementById('al-shadow-time')) document.getElementById('al-shadow-time').value = c.shadowTime || '20:00';
         if (document.getElementById('al-sleep-time')) document.getElementById('al-sleep-time').value = c.sleepTime || '23:00';
+        updatePushPermissionStatusUI();
       }
     }
 
@@ -4919,9 +4953,90 @@ Questions & Answers: ${JSON.stringify(answers)}`;
 
     let nagIntervalTimer = null;
     let nagClockCheckTimer = null;
+    let nagSnoozeTimer = null;
     let nagEscalationCount = 0;
     const nagFiredSlotsToday = new Set();
     let lastNagFiredAt = 0;
+
+    function updateAppIconBadge(stats = null) {
+      try {
+        const st = stats || getDueDateStats();
+        if (st.completedToday || st.remainingDays === 0) {
+          if (typeof navigator.clearAppBadge === 'function') navigator.clearAppBadge().catch(() => {});
+        } else {
+          if (typeof navigator.setAppBadge === 'function') navigator.setAppBadge(st.remainingDays).catch(() => {});
+        }
+      } catch (e) {}
+    }
+
+    function updatePushPermissionStatusUI() {
+      const el = document.getElementById('al-push-status');
+      if (!el) return;
+      if (!('Notification' in window)) {
+        el.textContent = '⚠️ 아이폰 홈 화면에 추가한 앱에서 열면 푸시 알림이 지원됩니다';
+        el.className = 'text-[11px] text-amber-300 mt-0.5';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        el.textContent = '✅ 허용됨 — 앱 직접 푸시 + 홈화면 빨간 배지 활성';
+        el.className = 'text-[11px] text-emerald-300 font-bold mt-0.5';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = '❌ 차단됨 — 기기 설정에서 알림을 허용해 주세요 (앱 내 팝업은 작동)';
+        el.className = 'text-[11px] text-rose-300 mt-0.5';
+      } else {
+        el.textContent = '🔔 버튼을 눌러 앱 직접 푸시 알림을 허용해 주세요';
+        el.className = 'text-[11px] text-amber-300 mt-0.5';
+      }
+    }
+
+    async function showSwNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      const options = {
+        body,
+        icon: './icons/icon-192.png',
+        badge: './icons/icon-192.png',
+        tag: 'semi-eng-nag',
+        renotify: true,
+        vibrate: [200, 100, 200]
+      };
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification(title, options);
+            return;
+          }
+        }
+      } catch (e) {}
+      try {
+        new Notification(title, options);
+      } catch (e) {}
+    }
+
+    async function requestAppPushPermission() {
+      if (!('Notification' in window)) {
+        showToast('📲 아이폰에서는 Safari → 홈 화면에 추가한 앱에서 열어야 OS 푸시 알림을 켤 수 있습니다. (앱 내 팝업 알람은 바로 작동합니다)', 'info');
+        updatePushPermissionStatusUI();
+        return;
+      }
+      try {
+        const p = await Notification.requestPermission();
+        updatePushPermissionStatusUI();
+        if (p === 'granted') {
+          updateAppIconBadge();
+          const st = getDueDateStats();
+          await showSwNotification(
+            `🔔 반도체 영어 30D 알람 ON (마감 ${st.dueShort})`,
+            `오늘 수료 전에는 앱에서 직접 독촉 알람을 띄워드립니다! (${st.dDayLabel})`
+          );
+          showToast('✅ 앱 직접 푸시 알림이 활성화되었습니다!', 'success');
+        } else {
+          showToast('🔔 푸시가 거절되어 앱 내 전면 팝업 알람 + 알림음으로 독촉합니다.', 'info');
+        }
+      } catch (e) {
+        updatePushPermissionStatusUI();
+      }
+    }
 
     function getDueDateStats() {
       const dueDateStr = (appState.alarmConfig && appState.alarmConfig.dueDate) || getDefaultDueDateStr();
@@ -4974,6 +5089,7 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       if (!banner) return;
 
       const st = getDueDateStats();
+      updateAppIconBadge(st);
       const nagMin = Number(appState.alarmConfig?.nagIntervalMin ?? 15);
       const nagTxt = nagMin > 0 ? `${nagMin}분 독촉 ON` : '독촉 OFF';
 
@@ -5012,21 +5128,26 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       }
     }
 
-    function playNagChime() {
+    function playNagChime(strong = false) {
       if (isPlaying || s2Listening || sleepRunning) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(strong ? [220, 100, 220, 100, 260] : [180, 80, 180]);
+      } catch (e) {}
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
         if (sharedAudioCtx.state !== 'running') return;
         const now = sharedAudioCtx.currentTime;
-        [880, 1174.66].forEach((freq, i) => {
+        const tones = strong ? [880, 1174.66, 1318.5] : [880, 1174.66];
+        tones.forEach((freq, i) => {
           const osc = sharedAudioCtx.createOscillator();
           const gain = sharedAudioCtx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now + i * 0.14);
           gain.gain.setValueAtTime(0.001, now + i * 0.14);
-          gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.11, now + i * 0.14 + 0.02);
           gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.18);
           osc.connect(gain);
           gain.connect(sharedAudioCtx.destination);
@@ -5036,8 +5157,42 @@ Questions & Answers: ${JSON.stringify(answers)}`;
       } catch (e) {}
     }
 
+    function openNagPopupModal(st, prefix, body) {
+      const modal = document.getElementById('modal-nag-popup');
+      if (!modal) return;
+      const badge = document.getElementById('nag-pop-badge');
+      const title = document.getElementById('nag-pop-title');
+      const bodyEl = document.getElementById('nag-pop-body');
+      if (badge) badge.textContent = `${prefix} · 마감 ${st.dueShort} (${st.dDayLabel})`;
+      if (title) {
+        title.textContent = st.completedToday
+          ? '✅ 오늘 수료를 이미 완료했습니다!'
+          : `오늘 Day ${appState.currentDay} 아직 수료 전입니다!`;
+      }
+      if (bodyEl) bodyEl.textContent = body;
+      modal.classList.remove('hidden');
+    }
+
+    function startMissionFromNag() {
+      closeModal('modal-nag-popup');
+      clearTimeout(nagSnoozeTimer);
+      const rec = getRecommendedStep();
+      if (activeScreen === 'home') enterLearning(rec);
+      else switchStep(rec);
+    }
+
+    function snoozeNagAlarm(min = 5) {
+      closeModal('modal-nag-popup');
+      clearTimeout(nagSnoozeTimer);
+      nagSnoozeTimer = setTimeout(() => {
+        triggerNagAlarm(false, `${min}분 스누즈 재알람`);
+      }, min * 60 * 1000);
+      showToast(`⏰ ${min}분 뒤에 앱에서 다시 독촉 알람이 울립니다!`, 'info');
+    }
+
     function triggerNagAlarm(isManual = false, slotLabel = '') {
       const st = getDueDateStats();
+      updateAppIconBadge(st);
       if (!isManual && (st.completedToday || st.remainingDays === 0)) return;
       if (!isManual && (isPlaying || s2Listening || sleepRunning)) return;
 
@@ -5048,24 +5203,19 @@ Questions & Answers: ${JSON.stringify(answers)}`;
 
       const tier = Math.min(3, nagEscalationCount);
       const prefixes = [
-        '🔔 [1차 독촉]',
-        '🔥 [2차 경고]',
-        '🚨 [긴급 독촉]'
+        '🔔 1차 독촉',
+        '🔥 2차 경고',
+        '🚨 긴급 독촉'
       ];
-      const prefix = slotLabel ? `🚨 [${slotLabel}]` : prefixes[tier - 1];
+      const prefix = slotLabel || prefixes[tier - 1];
       const body = st.completedToday
         ? `✅ 오늘 수료 완료! 마감(${st.dueShort}, ${st.dDayLabel})까지 ${st.remainingDays}일 남았습니다.`
-        : `${prefix} 마감 ${st.dueShort}(${st.dDayLabel})! 오늘 아직 수료 안 했습니다 (남은 ${st.remainingDays}/30일 · 하루 ${st.neededPerDay}일 필요)`;
+        : `마감 ${st.dueShort}(${st.dDayLabel})까지 ${st.remainingDays}/30일 남았습니다 (하루 ${st.neededPerDay}일 페이스 필요). 지금 바로 시작해 오늘 출석을 끝내세요!`;
 
-      showToast(body, st.completedToday ? 'success' : 'error');
-      playNagChime();
+      playNagChime(true);
       renderDueDateBanner();
-
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification(`🎯 반도체 영어 30D · 마감 ${st.dueShort} (${st.dDayLabel})`, { body });
-        } catch (e) {}
-      }
+      openNagPopupModal(st, prefix, body);
+      showSwNotification(`⏰ [${prefix}] 반도체 영어 30D · ${st.dDayLabel}`, body);
     }
 
     function restartNagAlarmTimers() {
@@ -5150,72 +5300,42 @@ Questions & Answers: ${JSON.stringify(answers)}`;
     }
 
     function testBrowserNotification() {
-      if ('Notification' in window && Notification.permission === 'granted') {
-        triggerNagAlarm(true, '알람 테스트');
-      } else if ('Notification' in window) {
-        Notification.requestPermission().then((p) => {
-          if (p === 'granted') {
-            triggerNagAlarm(true, '알람 권한 활성화');
-          } else {
-            showToast('🔔 브라우저 알림이 차단되어 있어 앱 내 팝업 + 사운드로 독촉합니다. 아이폰 잠금화면 알람은 아래 .ics를 추가하세요!', 'info');
-          }
-        });
-      } else {
-        triggerNagAlarm(true, '앱 내 독촉 테스트');
-      }
+      requestAppPushPermission();
     }
 
-    function downloadICS() {
+    function downloadCancelICS() {
       const cfg = appState.alarmConfig || {};
       const dueDateStr = cfg.dueDate || getDefaultDueDateStr();
-      const dueShort = formatShortMonthDay(dueDateStr) || '1/31';
-      const untilIcs = `${dueDateStr.replace(/-/g, '')}T235959Z`;
-      const toIcsTime = (hhmm) => (hhmm || '07:30').replace(':', '') + '00';
       const today = getTodayStr().replace(/-/g, '');
-      const events = [
-        { time: cfg.morningTime || '07:30', summary: `🌅 [${dueShort} 마감] 출근 30분 원어민 리스닝 (미완료 시 바로 시작!)` },
-        { time: '12:30', summary: `🔥 [${dueShort} 마감 독촉] 점심시간 10분 영어 리스닝 체크` },
-        { time: cfg.commuteEvTime || '18:10', summary: `🚇 [${dueShort} 마감] 퇴근길 Anki SM-2 오답노트 복습` },
-        { time: cfg.shadowTime || '20:00', summary: `🗣️ [${dueShort} 마감] 저녁 3-Part 집중 쉐도잉` },
-        { time: '21:30', summary: `🚨 [${dueShort} 마감 경고] 오늘 영어 수료 안 했으면 지금 바로!` },
-        { time: cfg.sleepTime || '23:00', summary: `🌙 [${dueShort} 마감 최종] 자기 전 AI 테스트 완료하고 출석 체크!` }
-      ];
+      const nowStamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
       const lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//SemiEngTrainer//KR'
+        'PRODID:-//SemiEngTrainer//KR',
+        'METHOD:CANCEL'
       ];
-      events.forEach((ev, idx) => {
+      for (let idx = 0; idx < 6; idx++) {
         lines.push(
           'BEGIN:VEVENT',
           `UID:semi-eng-due-${dueDateStr}-${idx}@pgr8068-cloud.github.io`,
-          `DTSTART:${today}T${toIcsTime(ev.time)}`,
-          `RRULE:FREQ=DAILY;UNTIL=${untilIcs}`,
-          `SUMMARY:${ev.summary}`,
-          `DESCRIPTION:목표 마감일 ${dueDateStr}까지 30일 완주! 앱 바로가기: https://pgr8068-cloud.github.io/`,
-          'BEGIN:VALARM',
-          'TRIGGER:PT0M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:${ev.summary}`,
-          'END:VALARM',
-          'BEGIN:VALARM',
-          'TRIGGER:-PT15M',
-          'ACTION:DISPLAY',
-          `DESCRIPTION:15분 뒤 시작: ${ev.summary}`,
-          'END:VALARM',
+          `DTSTAMP:${nowStamp}`,
+          `DTSTART:${today}T073000`,
+          'SEQUENCE:2',
+          'STATUS:CANCELLED',
+          'SUMMARY:[취소됨] 반도체 영어 알람',
           'END:VEVENT'
         );
-      });
+      }
       lines.push('END:VCALENDAR');
       const ics = lines.join('\r\n');
       const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `semi_english_due_${dueDateStr}_intense_alarms.ics`;
+      a.download = 'cancel_semi_english_calendar_alarms.ics';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast(`📅 ${dueShort} 마감까지 하루 6회×2중 독촉 캘린더(.ics) 다운로드 완료! 아이폰에서 열어 '모두 추가'를 누르세요.`, 'success');
+      showToast('🗑️ 캘린더 일정 취소 파일(.ics)을 내려받았습니다. 아이폰 캘린더에서 남은 반복 일정은 1개 탭 → 이벤트 삭제 → 향후 이벤트 모두 삭제로 깔끔하게 정리할 수 있습니다.', 'info');
     }
 
     function setTtsTestStatus(msg, tone = 'info') {
