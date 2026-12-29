@@ -8,10 +8,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=12" />
-  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=12" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=12" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=12" />
+  <link rel="manifest" href="./manifest.webmanifest?v=14" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=14" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=14" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=14" />
   <title>30-Day Hyper-Growth Challenge · 30DHGC</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -484,7 +484,7 @@
       <!-- Smart PWA App Install Banner (Auto-hidden when running as installed app) -->
       <div id="pwa-install-banner" class="hidden ind-card-quiet rounded-2xl px-4 py-3.5 flex items-center justify-between gap-3 border-emerald-500/35">
         <div class="flex items-center gap-3 min-w-0">
-          <img src="./icons/icon-192.png?v=12" alt="앱 아이콘" class="w-11 h-11 rounded-[14px] border border-emerald-400/35 shrink-0" />
+          <img src="./icons/icon-192.png?v=14" alt="앱 아이콘" class="w-11 h-11 rounded-[14px] border border-emerald-400/35 shrink-0" />
           <div class="min-w-0">
             <div id="pwa-banner-title" class="text-[15px] font-bold text-emerald-300 truncate">홈 화면에 앱으로 설치하기</div>
             <div id="pwa-banner-desc" class="text-[13.5px] text-zinc-400 truncate">전체 화면 · 오프라인 지원 · 빠른 실행</div>
@@ -499,7 +499,7 @@
       <!-- Top Header (Zero-Wrap Brand Lockup + Balanced Controls) -->
       <header class="ind-card rounded-[24px] px-3.5 sm:px-5 py-3.5 flex items-center justify-between gap-2 w-full min-w-0">
         <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <img src="./icons/icon-192.png?v=12" alt="30DHGC" class="w-11 h-11 rounded-[14px] ring-1 ring-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.45)] shrink-0 object-cover" />
+          <img src="./icons/icon-192.png?v=14" alt="30DHGC" class="w-11 h-11 rounded-[14px] ring-1 ring-white/15 shadow-[0_6px_16px_rgba(0,0,0,0.45)] shrink-0 object-cover" />
           <div class="min-w-0">
             <div class="text-[10.5px] font-bold text-emerald-400 tracking-[0.06em] uppercase leading-tight whitespace-nowrap">HYPER-GROWTH</div>
             <h1 class="text-[17px] sm:text-[18px] font-bold text-[#F3F5F9] tracking-[-0.02em] leading-tight mt-0.5 whitespace-nowrap">30DHGC <span class="hidden sm:inline font-medium text-zinc-400">· 30-Day Challenge</span></h1>
@@ -540,7 +540,10 @@
         </div>
 
         <div class="ind-well rounded-2xl p-4 sm:p-5 border-indigo-400/20">
-          <p id="coach-briefing-text" class="type-body">학습 DNA를 분석하고 있습니다. 오늘 첫 문장부터 원어민 리듬으로 가볍게 워밍업해 보세요.</p>
+          <div id="coach-briefing-text" class="space-y-2.5 text-[15.5px] leading-[1.68] text-[#E8EDF5]">
+            <p class="font-semibold text-[#F5F7FA]">오늘의 학습 DNA를 준비하고 있습니다.</p>
+            <p class="text-[#CFD7E3]">첫 문장부터 원어민 리듬으로 가볍게 시작해 보세요.</p>
+          </div>
         </div>
 
         <div class="pt-3.5 border-t border-white/[0.07] space-y-3">
@@ -7339,7 +7342,6 @@ Return ONLY JSON: {"score": number(0-100), "passed": boolean, "comment_ko": "1 c
 
     function buildLocalDailyBriefing() {
       const lp = getLearnerProfile();
-      const ep = getEpisode();
       const dueStats = typeof getDueDateStats === 'function' ? getDueDateStats() : { daysLeft: 30, remainDays: 30 };
       const topErr = lp.fossilizedErrors[0];
       const topWeak = lp.weakChunks[0];
@@ -7350,16 +7352,51 @@ Return ONLY JSON: {"score": number(0-100), "passed": boolean, "comment_ko": "1 c
           : `Day ${appState.currentDay} 핵심 청크 유창성`;
 
       let msg = '';
+      let flowSteps = [];
       if (topErr && topWeak) {
-        msg = `최근 "${topErr.pattern}"(${topErr.count}회)와 "${topWeak.text}" 청크가 반복 약점으로 기록됐습니다. 오늘 Day ${appState.currentDay}(${ep.title})에서는 이 두 가지를 Step 2 쉐도잉과 Step 4 미국 회의 롤플레이에서 의식적으로 교정해 보세요.`;
+        msg = `최근 반복 약점이 감지됐습니다.\n"${topErr.pattern}"(${topErr.count}회)와 "${topWeak.text}" 표현을<br>오늘 Day ${appState.currentDay}에서 의식적으로 교정해 보세요.`;
+        flowSteps = ['2. 쉐도잉', '4. 롤플레이'];
       } else if (topErr) {
-        msg = `학습 DNA 분석 결과 "${topErr.pattern}" 패턴(${topErr.count}회)이 자주 나타납니다. 오늘 Step 4 실시간 롤플레이에서 이 패턴을 원어민 리캐스트로 1번에 바로잡아 봅시다! (마감 D-${dueStats.daysLeft})`;
+        msg = `마감까지 D-${dueStats.daysLeft}, 집중 교정 포인트입니다.\n"${topErr.pattern}" 습관(${topErr.count}회)을<br>오늘 롤플레이 리캐스트로 바로잡아 보세요.`;
+        flowSteps = ['2. 쉐도잉', '4. 리캐스트'];
       } else if (topWeak) {
-        msg = `"${topWeak.text}" 청크가 아직 입에 덜 붙어 있습니다. 오늘 Day ${appState.currentDay}에서 🧠 튜터 해설로 뉘앙스를 확인한 뒤 🔀 변형 응용 테스트까지 끝내면 완전히 내 표현이 됩니다.`;
+        msg = `"${topWeak.text}" 표현을 완전히 체화해 보세요.\n튜터 해설로 뉘앙스를 먼저 짚고<br>변형 응용 테스트까지 끝내면 내 표현이 됩니다.`;
+        flowSteps = ['튜터 해설', '변형 응용'];
       } else {
-        msg = `마감까지 D-${dueStats.daysLeft}! 오늘 Day ${appState.currentDay}(${ep.title})는 Step 1 리스닝 → Step 2 점진 가림 쉐도잉 → Step 4 실시간 미국 회의 롤플레이 순서로 완주해 학습 DNA를 축적해 보세요.`;
+        msg = `마감까지 D-${dueStats.daysLeft}, 오늘의 추천 루틴입니다.\nDay ${appState.currentDay}을 아래 순서로 완주하며<br>나만의 학습 DNA를 차곡차곡 쌓아 보세요.`;
+        flowSteps = ['1. 리스닝', '2. 쉐도잉', '4. 롤플레이'];
       }
-      return { date: getTodayStr(), focusTarget, message: msg };
+      return { date: getTodayStr(), focusTarget, message: msg, flowSteps };
+    }
+
+    function formatCoachBriefingHtml(display) {
+      const raw = String(display?.message || '').trim();
+      let lines = raw
+        .split(/\r?\n+/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+      // If Gemini returned a single dense multi-sentence paragraph, split cleanly into sentence lines
+      if (lines.length === 1 && raw.length > 42) {
+        lines = raw
+          .split(/(?<=[.!?])\s+/)
+          .map((l) => l.trim())
+          .filter(Boolean);
+      }
+
+      const paraHtml = lines.map((line, idx) => {
+        const isLead = idx === 0 && lines.length > 1;
+        const safeLine = line.split('<br>').map((seg) => escapeHtml(seg.trim())).join('<br>');
+        return `<p class="${isLead ? 'text-[16px] font-bold text-[#F5F7FA] leading-[1.45]' : 'text-[15px] text-[#D7DFEB] leading-[1.68]'}">${safeLine}</p>`;
+      }).join('');
+
+      const steps = Array.isArray(display?.flowSteps) ? display.flowSteps.filter(Boolean) : [];
+      const flowHtml = steps.length
+        ? `<div class="pt-1 flex flex-wrap items-center gap-1.5">${steps.map((st, idx) => `
+            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-white/[0.06] border border-white/10 text-[12.5px] font-semibold text-[#E8EDF5] whitespace-nowrap">${escapeHtml(st)}</span>${idx < steps.length - 1 ? '<span class="text-zinc-500 text-[12px] font-bold">→</span>' : ''}
+          `).join('')}</div>`
+        : '';
+
+      return paraHtml + flowHtml;
     }
 
     function renderDailyCoachCard() {
@@ -7375,7 +7412,7 @@ Return ONLY JSON: {"score": number(0-100), "passed": boolean, "comment_ko": "1 c
 
       if (focusEl) focusEl.textContent = `오늘 집중: ${display.focusTarget || '청크 유창성'}`;
       if (errEl) errEl.textContent = `화석오류 ${lp.fossilizedErrors.length}`;
-      if (txtEl) txtEl.textContent = display.message || '';
+      if (txtEl) txtEl.innerHTML = formatCoachBriefingHtml(display);
       if (metaEl) {
         const latStr = lp.latencySamples > 0 ? `평균 반응 ${lp.avgLatencySec.toFixed(1)}초` : '반응속도 측정 대기';
         metaEl.textContent = `약점 청크 ${lp.weakChunks.length} · 마스터 ${lp.masteredChunks.length} · ${latStr}`;
@@ -7416,8 +7453,8 @@ Return ONLY JSON: {"score": number(0-100), "passed": boolean, "comment_ko": "1 c
 Today's Day: Day ${appState.currentDay} (${ep.title})
 Due Date D-Day: D-${dueStats.daysLeft} (Remaining days: ${dueStats.remainDays})
 Learner DNA: ${getLearnerProfileSummaryForPrompt()}
-Write a sharp, warm, actionable 2-3 sentence Korean morning coaching briefing addressing their actual weak chunks / fossilized errors (or encouraging momentum if empty). Return ONLY JSON:
-{"focusTarget": "short 5-12 char Korean focus badge", "message": "2-3 sentence Korean daily coaching briefing"}`;
+Write a sharp, warm, actionable 3-line Korean morning coaching briefing formatted specifically for mobile readability: put each short sentence (max 26 Korean characters) on its own line separated by \\n, with NO parentheses and NO long run-on arrows. Return ONLY JSON:
+{"focusTarget": "short 5-12 char Korean focus badge", "message": "Line 1 short headline\\nLine 2 concise insight\\nLine 3 clear action"}`;
         const res = await callGeminiJson(prompt);
         if (!res || typeof res.message !== 'string' || !res.message.trim()) throw new Error('INVALID_BRIEFING_SCHEMA');
         lp.dailyBriefingCache = {
