@@ -1163,8 +1163,19 @@
 
     let runtimeApiKey = '';
     let lastStudioTtsError = '';
-    let lastStudioTtsModel = 'gemini-2.5-flash-preview-tts';
+    let lastStudioTtsModel = 'gemini-3.8-flash-lite-tts';
     let ttsRateLimitedUntil = 0;
+    const deadStudioTtsModels = new Set();
+    const studioModelCooldownUntil = new Map();
+
+    function resetStudioTtsHealth() {
+      studioTtsNeedsKey = false;
+      studioFallbackNotified = false;
+      lastStudioTtsError = '';
+      ttsRateLimitedUntil = 0;
+      deadStudioTtsModels.clear();
+      studioModelCooldownUntil.clear();
+    }
 
     function cleanApiKey(raw) {
       return String(raw || '').trim().replace(/^["']+|["']+$/g, '').replace(/\s+/g, '');
@@ -1342,7 +1353,7 @@
       }
     }
 
-    function unlockIosAudioSync(unlockSpeechToo = false) {
+    function unlockIosAudioSync(unlockSpeechToo = false, skipAudioEl = false) {
       // 1) Unlock Web Audio API AudioContext synchronously inside user gesture
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1354,11 +1365,12 @@
         }
       } catch (e) {}
 
-      // 2) Unlock HTML5 <audio> element synchronously inside user gesture
-      if (audioEl && !iosAudioUnlocked) {
+      // 2) Unlock HTML5 <audio> element synchronously ONLY when not already unlocked and not about to play warm cache
+      if (audioEl && !iosAudioUnlocked && !skipAudioEl) {
         try {
           audioEl.onended = null;
           audioEl.onerror = null;
+          audioEl.onloadedmetadata = null;
           audioEl.muted = false;
           audioEl.src = SILENT_WAV_DATA_URI;
           const p = audioEl.play();
@@ -1370,7 +1382,7 @@
         } catch (e) {}
       }
 
-      // 3) Optionally prime iOS Safari speechSynthesis on first tap
+      // 3) Optionally prime iOS Safari speechSynthesis on first valid click/touchend
       if (unlockSpeechToo && !iosSpeechUnlocked && 'speechSynthesis' in window) {
         try {
           if (!window.speechSynthesis.speaking && !window.speechSynthesis.pending) {
@@ -1383,6 +1395,21 @@
           iosSpeechUnlocked = true;
         } catch (e) {}
       }
+    }
+
+    function blobToArrayBuffer(blob) {
+      if (blob && typeof blob.arrayBuffer === 'function') {
+        return blob.arrayBuffer();
+      }
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          if (reader.result instanceof ArrayBuffer) resolve(reader.result);
+          else reject(new Error('BLOB_READ_FAILED'));
+        };
+        reader.onerror = () => reject(new Error('BLOB_READ_FAILED'));
+        reader.readAsArrayBuffer(blob);
+      });
     }
 
     // Persistent IndexedDB Audio Cache (앱 재실행 후에도 10ms 이내 즉시 재생)
@@ -1519,53 +1546,74 @@
     ];
     let preferredStudioTtsModel = null;
 
-    async function requestStudioTtsFromModel(modelId, text, voiceName, apiKey, signal) {
-      const base = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
-      const url = apiKey ? `${base}?key=${encodeURIComponent(apiKey)}` : `${base}?key=`;
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        signal,
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: String(text || '').trim() }] }],
-          generationConfig: {
-            responseModalities: ['AUDIO'],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName }
+    function parseRetrySeconds(msg) {
+      const m = String(msg || '').match(/retry in\s+(\d+(?:\.\d+)?)s/i);
+      if (m) return Math.max(5, Math.ceil(Number(m[1])));
+      if (/limit:\s*0|\d+h\d+m/i.test(String(msg || ''))) return 300;
+      return 35;
+    }
+
+    function getAvailableStudioModels() {
+      const now = Date.now();
+      const base = preferredStudioTtsModel
+        ? [preferredStudioTtsModel, ...STUDIO_TTS_MODELS.filter((m) => m !== preferredStudioTtsModel)]
+        : STUDIO_TTS_MODELS;
+      return base.filter((m) => !deadStudioTtsModels.has(m) && (studioModelCooldownUntil.get(m) || 0) <= now);
+    }
+
+    async function requestStudioTtsFromModel(modelId, text, voiceName, apiKey) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      try {
+        const base = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
+        const url = apiKey ? `${base}?key=${encodeURIComponent(apiKey)}` : `${base}?key=`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: String(text || '').trim() }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName }
+                }
               }
             }
-          }
-        })
-      });
-      if (!res.ok) {
-        let detail = '';
-        try {
-          const errJson = await res.json();
-          detail = errJson?.error?.message || '';
-        } catch (e) {}
-        const err = new Error(detail ? `HTTP ${res.status}: ${detail}` : `TTS_HTTP_${res.status}`);
-        err.status = res.status;
-        throw err;
+          })
+        });
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = errJson?.error?.message || '';
+          } catch (e) {}
+          const err = new Error(detail ? `HTTP ${res.status}: ${detail}` : `TTS_HTTP_${res.status}`);
+          err.status = res.status;
+          throw err;
+        }
+        const data = await res.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const part = parts.find((p) => (p?.inlineData?.data || p?.inline_data?.data));
+        if (!part) throw new Error('NO_AUDIO_DATA');
+        const inline = part.inlineData || part.inline_data;
+        const mime = inline.mimeType || inline.mime_type || '';
+        let blob;
+        if (mime.includes('wav') || mime.includes('mpeg') || mime.includes('mp3') || mime.includes('ogg')) {
+          const bin = atob(inline.data);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          blob = new Blob([bytes], { type: mime });
+        } else {
+          const rateMatch = mime.match(/rate=(\d+)/i);
+          const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
+          blob = pcmBase64ToWavBlob(inline.data, Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 24000);
+        }
+        return { blob, modelId };
+      } finally {
+        clearTimeout(timeoutId);
       }
-      const data = await res.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
-      const part = parts.find((p) => (p?.inlineData?.data || p?.inline_data?.data));
-      if (!part) throw new Error('NO_AUDIO_DATA');
-      const inline = part.inlineData || part.inline_data;
-      const mime = inline.mimeType || inline.mime_type || '';
-      let blob;
-      if (mime.includes('wav') || mime.includes('mpeg') || mime.includes('mp3') || mime.includes('ogg')) {
-        const bin = atob(inline.data);
-        const bytes = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-        blob = new Blob([bytes], { type: mime });
-      } else {
-        const rateMatch = mime.match(/rate=(\d+)/i);
-        const sampleRate = rateMatch ? Number(rateMatch[1]) : 24000;
-        blob = pcmBase64ToWavBlob(inline.data, Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 24000);
-      }
-      return { blob, modelId };
     }
 
     async function fetchStudioAudioUrl(text, voiceName = 'Fenrir') {
@@ -1586,20 +1634,21 @@
         throw new Error('TTS_API_KEY_REQUIRED');
       }
 
+      const candidates = getAvailableStudioModels();
+      if (!candidates.length) {
+        const waitSec = Math.max(1, Math.ceil((ttsRateLimitedUntil - Date.now()) / 1000));
+        throw new Error(lastStudioTtsError || `HTTP 429: 무료 TTS 한도 대기 중 (${waitSec}초 후 자동 재시도)`);
+      }
+
       const fetchPromise = (async () => {
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 18000);
         try {
-          const orderedModels = preferredStudioTtsModel
-            ? [preferredStudioTtsModel, ...STUDIO_TTS_MODELS.filter((m) => m !== preferredStudioTtsModel)]
-            : STUDIO_TTS_MODELS;
           const attemptNotes = [];
           let firstQuotaErr = null;
           let lastErr = null;
 
-          for (const modelId of orderedModels) {
+          for (const modelId of candidates) {
             try {
-              const { blob } = await requestStudioTtsFromModel(modelId, text, voiceName, apiKey, controller.signal);
+              const { blob } = await requestStudioTtsFromModel(modelId, text, voiceName, apiKey);
               studioTtsNeedsKey = false;
               lastStudioTtsError = '';
               lastStudioTtsModel = modelId;
@@ -1613,17 +1662,23 @@
             } catch (err) {
               lastErr = err;
               const st = err?.status;
-              attemptNotes.push(`${modelId}:${st || 'ERR'}`);
-              if (st === 429 && !firstQuotaErr) firstQuotaErr = err;
+              attemptNotes.push(`${modelId}:${st || (err?.name === 'AbortError' ? 'TIMEOUT' : 'ERR')}`);
+              if (st === 404) {
+                deadStudioTtsModels.add(modelId);
+              }
+              if (st === 429) {
+                if (!firstQuotaErr) firstQuotaErr = err;
+                const retrySec = parseRetrySeconds(err?.message);
+                const until = Date.now() + retrySec * 1000;
+                studioModelCooldownUntil.set(modelId, until);
+                ttsRateLimitedUntil = Math.max(ttsRateLimitedUntil, until);
+              }
               if (!apiKey && (st === 400 || st === 401 || st === 403)) {
                 studioTtsNeedsKey = true;
                 throw err;
               }
-              if (st === 429) {
-                ttsRateLimitedUntil = Date.now() + 30000;
-              }
-              // Cascade to next TTS model on 404 (not found), 429 (quota/RPM), 503 (overloaded), or 400 (unsupported model/config)
-              if (st !== 404 && st !== 429 && st !== 503 && st !== 400) {
+              // Cascade to next TTS model on 404, 429, 503, 400, or timeout
+              if (st !== 404 && st !== 429 && st !== 503 && st !== 400 && err?.name !== 'AbortError') {
                 throw err;
               }
             }
@@ -1635,7 +1690,6 @@
           lastStudioTtsError = err?.message || 'TTS_FAILED';
           throw err;
         } finally {
-          clearTimeout(timeoutId);
           audioInFlight.delete(key);
         }
       })();
@@ -1766,11 +1820,18 @@
       if (sharedAudioCtx.state === 'suspended') {
         await sharedAudioCtx.resume();
       }
-      const arrBuf = await blob.arrayBuffer();
+      const arrBuf = await blobToArrayBuffer(blob);
       if (myToken !== audioRequestToken) return;
       const decoded = await new Promise((resolve, reject) => {
-        const p = sharedAudioCtx.decodeAudioData(arrBuf.slice(0), resolve, reject);
-        if (p && typeof p.then === 'function') p.then(resolve).catch(reject);
+        let settled = false;
+        const ok = (buf) => { if (!settled) { settled = true; resolve(buf); } };
+        const fail = (err) => { if (!settled) { settled = true; reject(err); } };
+        try {
+          const p = sharedAudioCtx.decodeAudioData(arrBuf.slice(0), ok, fail);
+          if (p && typeof p.then === 'function') p.then(ok, fail);
+        } catch (e) {
+          fail(e);
+        }
       });
       if (myToken !== audioRequestToken) return;
       const src = sharedAudioCtx.createBufferSource();
@@ -1794,38 +1855,75 @@
     }
 
     async function playCustomTextNative(text, speed = 0.85, volume = 1.0, onEnded = null) {
-      stopNativeAudio();
-      const myToken = ++audioRequestToken;
-      isPlaying = true;
-      setWavePlaying(true);
-
-      const btn = document.getElementById('btn-cell-play');
-      if (btn && activeStep === 'step1') btn.textContent = '⏸ 일시정지';
-
-      const voice = appState.selectedVoice || 'Fenrir';
-      const key = `${voice}::${text}`;
-      const isWarm = audioCache.has(key);
-      const st = document.getElementById('cell-status-text');
-
-      // IMPORTANT for iPhone Safari:
-      // If no API key & outside Gemini Canvas, speak SYNCHRONOUSLY inside tap gesture (zero await!)
-      const hasStudioAccess = Boolean(getApiKey()) || (isGeminiCanvasHost() && !studioTtsNeedsKey) || isWarm;
-      if (!hasStudioAccess || !audioEl) {
-        unlockIosAudioSync(false);
-        playFallbackUsSpeech(text, speed, volume, myToken, onEnded, 'TTS_API_KEY_REQUIRED');
-        return;
-      }
-
-      // Synchronously unlock iOS Safari <audio> + Web Audio BEFORE any await/fetch
-      unlockIosAudioSync(false);
-
-      if (st) {
-        st.textContent = isWarm ? `⚡ ${voice} 즉시 재생` : `⏳ ${voice} 원어민 음성 로딩 중...`;
-      }
-
       try {
-        const wavUrl = await fetchStudioAudioUrl(text, voice);
+        stopNativeAudio();
+        const myToken = ++audioRequestToken;
+        isPlaying = true;
+        setWavePlaying(true);
+
+        const btn = document.getElementById('btn-cell-play');
+        if (btn && activeStep === 'step1') btn.textContent = '⏸ 일시정지';
+
+        const voice = appState.selectedVoice || 'Fenrir';
+        const key = `${voice}::${text}`;
+        const isWarm = audioCache.has(key);
+        const st = document.getElementById('cell-status-text');
+
+        // IMPORTANT for iPhone Safari:
+        // If no API key (outside Canvas) OR all studio models are currently in quota cooldown (and not warm-cached),
+        // speak SYNCHRONOUSLY inside the user tap gesture so iOS Safari never drops playback!
+        const hasStudioModelsReady = getAvailableStudioModels().length > 0;
+        const hasStudioAccess = isWarm || ((Boolean(getApiKey()) || (isGeminiCanvasHost() && !studioTtsNeedsKey)) && hasStudioModelsReady);
+        if (!hasStudioAccess || !audioEl) {
+          unlockIosAudioSync(false, true);
+          const reason = !getApiKey() && !isGeminiCanvasHost()
+            ? 'TTS_API_KEY_REQUIRED'
+            : (lastStudioTtsError || '무료 TTS 한도 대기 중');
+          playFallbackUsSpeech(text, speed, volume, myToken, onEnded, reason);
+          return;
+        }
+
+        // Only unlock <audio> with silent WAV if NOT already unlocked AND NOT a warm RAM cache hit
+        // (avoids silent WAV racing/aborting the real wavUrl play() on the same <audio> element!)
+        unlockIosAudioSync(false, isWarm);
+
+        if (st) {
+          st.textContent = isWarm ? `⚡ ${voice} 즉시 재생` : `⏳ ${voice} 원어민 음성 로딩 중...`;
+        }
+
+        let wavUrl;
+        try {
+          wavUrl = await fetchStudioAudioUrl(text, voice);
+        } catch (fetchErr) {
+          if (myToken !== audioRequestToken) return;
+          playFallbackUsSpeech(text, speed, volume, myToken, onEnded, fetchErr?.message || '');
+          return;
+        }
+
         if (myToken !== audioRequestToken) return;
+
+        let playbackFailedHandled = false;
+        const recoverPlaybackError = async (errMsg) => {
+          if (playbackFailedHandled || myToken !== audioRequestToken) return;
+          playbackFailedHandled = true;
+          audioEl.onended = null;
+          audioEl.onerror = null;
+          audioEl.onloadedmetadata = null;
+          const cachedBlob = audioBlobCache.get(key);
+          if (cachedBlob) {
+            try {
+              if (st) st.textContent = `🎙️ ${voice} 스튜디오 원어민 재생`;
+              await playBlobViaWebAudio(cachedBlob, speed, volume, myToken, onEnded);
+              return;
+            } catch (we) {}
+          }
+          if (myToken !== audioRequestToken) return;
+          playFallbackUsSpeech(text, speed, volume, myToken, onEnded, errMsg || 'AUDIO_PLAYBACK_ERR');
+        };
+
+        audioEl.onended = null;
+        audioEl.onerror = null;
+        audioEl.onloadedmetadata = null;
         audioEl.src = wavUrl;
         audioEl.muted = false;
         audioEl.volume = Math.max(0.05, Math.min(1, volume));
@@ -1846,17 +1944,10 @@
           if (btn && activeStep === 'step1') btn.textContent = '▶ 원어민 재생';
           if (typeof onEnded === 'function') onEnded();
         };
-        audioEl.onerror = async () => {
-          if (myToken !== audioRequestToken) return;
-          const cachedBlob = audioBlobCache.get(key);
-          if (cachedBlob) {
-            try {
-              await playBlobViaWebAudio(cachedBlob, speed, volume, myToken, onEnded);
-              return;
-            } catch (we) {}
-          }
-          playFallbackUsSpeech(text, speed, volume, myToken, onEnded, 'AUDIO_PLAYBACK_ERR');
+        audioEl.onerror = () => {
+          recoverPlaybackError('AUDIO_MEDIA_ERR').catch(() => {});
         };
+
         try {
           await audioEl.play();
           iosAudioUnlocked = true;
@@ -1867,17 +1958,13 @@
           }
         } catch (playErr) {
           if (myToken !== audioRequestToken) return;
-          // iOS Safari fallback: decode & play the exact same Gemini Studio WAV via Web Audio API
-          const cachedBlob = audioBlobCache.get(key);
-          if (cachedBlob) {
-            await playBlobViaWebAudio(cachedBlob, speed, volume, myToken, onEnded);
-            return;
-          }
-          throw playErr;
+          await recoverPlaybackError(playErr?.message || 'AUDIO_PLAY_BLOCKED');
         }
-      } catch (err) {
-        if (myToken !== audioRequestToken) return;
-        playFallbackUsSpeech(text, speed, volume, myToken, onEnded, err?.message || '');
+      } catch (outerErr) {
+        isPlaying = false;
+        setWavePlaying(false);
+        const btn = document.getElementById('btn-cell-play');
+        if (btn && activeStep === 'step1') btn.textContent = '▶ 원어민 재생';
       }
     }
 
@@ -1889,7 +1976,13 @@
         if (!getApiKey()) {
           showToast('🎙️ 스튜디오 원어민 음성(Fenrir 등)을 쓰려면 홈 ⚙️ 설정에 Gemini API 키를 입력해 주세요. (현재 브라우저 음성으로 재생 중)', 'info');
         } else if (reason) {
-          showToast(`⚠️ 스튜디오 원어민 음성 연결 실패(${reason}) — 브라우저 음성으로 대체 재생됩니다. ⚙️ 설정에서 API 키를 확인해 주세요.`, 'error');
+          const isQuota = /429|quota|한도/i.test(reason);
+          showToast(
+            isQuota
+              ? '⏳ 무료 Gemini TTS 한도 도달 — 잠시 브라우저 음성으로 부드럽게 이어서 재생합니다.'
+              : `⚠️ 스튜디오 음성 전환 안내 — 브라우저 음성으로 대체 재생합니다. (⚙️ 설정에서 상세 확인)`,
+            'info'
+          );
         }
       }
       if (!('speechSynthesis' in window)) {
@@ -1897,7 +1990,6 @@
         setWavePlaying(false);
         if (btn && activeStep === 'step1') btn.textContent = '▶ 원어민 재생';
         if (st) st.textContent = '오디오 미지원';
-        if (typeof onEnded === 'function') onEnded();
         return;
       }
       try {
@@ -1913,8 +2005,8 @@
           if (!getApiKey()) {
             st.innerHTML = `<button onclick="openModal('modal-settings')" class="text-amber-300 hover:text-amber-200 underline cursor-pointer font-bold">🔑 원어민 음성(Fenrir) 켜기 · 현재 ${escapeHtml(shortName)}</button>`;
           } else if (reason) {
-            const shortErr = String(reason).slice(0, 32);
-            st.innerHTML = `<button onclick="openModal('modal-settings')" class="text-rose-300 hover:text-rose-200 underline cursor-pointer font-bold">⚠️ 스튜디오 오류(${escapeHtml(shortErr)}) · ⚙️확인</button>`;
+            const label = /429|quota|한도/i.test(reason) ? 'TTS 한도 대기' : '스튜디오 오류';
+            st.innerHTML = `<button onclick="openModal('modal-settings')" class="text-amber-300 hover:text-amber-200 underline cursor-pointer font-bold">🔊 ${escapeHtml(shortName)} (${label} · ⚙️확인)</button>`;
           } else {
             st.textContent = `🔊 ${shortName}`;
           }
@@ -1928,13 +2020,17 @@
           if (btn && activeStep === 'step1') btn.textContent = '▶ 원어민 재생';
           if (typeof onEnded === 'function') onEnded();
         };
-        utter.onerror = () => {
+        utter.onerror = (ev) => {
           if (activeUtterance === utter) activeUtterance = null;
           if (myToken !== audioRequestToken) return;
+          // NEVER call onEnded() on error — prevents runaway auto-skip error loop across all 12 sentences!
           isPlaying = false;
           setWavePlaying(false);
           if (btn && activeStep === 'step1') btn.textContent = '▶ 원어민 재생';
-          if (typeof onEnded === 'function') onEnded();
+          const errCode = ev?.error || '';
+          if (errCode && errCode !== 'interrupted' && errCode !== 'canceled') {
+            if (st) st.textContent = '▶ 버튼을 다시 탭해 재생하세요';
+          }
         };
         if (window.speechSynthesis.paused) {
           try { window.speechSynthesis.resume(); } catch (e) {}
@@ -1945,7 +2041,7 @@
         activeUtterance = null;
         isPlaying = false;
         setWavePlaying(false);
-        if (typeof onEnded === 'function') onEnded();
+        if (btn && activeStep === 'step1') btn.textContent = '▶ 원어민 재생';
       }
     }
 
@@ -4345,10 +4441,8 @@ Questions & Answers: ${JSON.stringify(answers)}`;
 
     function saveUserApiKey() {
       const val = setApiKeyValue(document.getElementById('user-api-key-input')?.value || '');
-      studioTtsNeedsKey = false;
-      studioFallbackNotified = false;
-      lastStudioTtsError = '';
-      ttsRateLimitedUntil = 0;
+      resetStudioTtsHealth();
+      preferredStudioTtsModel = null;
       stopNativeAudio();
       showToast(val ? '🔑 Gemini API 키 저장 완료! 이제 원어민 음성 테스트 또는 재생을 눌러 보세요.' : 'API 키가 삭제되었습니다.', 'success');
       closeModal('modal-settings');
@@ -4356,20 +4450,17 @@ Questions & Answers: ${JSON.stringify(answers)}`;
 
     async function testStudioNativeVoice() {
       // Unlock iOS Safari audio synchronously inside tap gesture before awaiting network fetch
-      unlockIosAudioSync(false);
+      unlockIosAudioSync(false, false);
       const inputVal = cleanApiKey(document.getElementById('user-api-key-input')?.value || '');
       if (inputVal) {
         setApiKeyValue(inputVal);
       }
       const keyNow = getApiKey();
       if (!keyNow && !isGeminiCanvasHost()) {
-        setTtsTestStatus('⚠️ Gemini API 키가 비어 있습니다. "무료 키 발급 ↗"에서 AIza... 키를 발급받아 붙여넣어 주세요.', 'error');
+        setTtsTestStatus('⚠️ Gemini API 키가 비어 있습니다. "무료 키 발급 ↗"에서 키를 발급받아 붙여넣어 주세요.', 'error');
         return;
       }
-      studioTtsNeedsKey = false;
-      studioFallbackNotified = false;
-      lastStudioTtsError = '';
-      ttsRateLimitedUntil = 0;
+      resetStudioTtsHealth();
       const voice = appState.selectedVoice || 'Fenrir';
       setTtsTestStatus(`⏳ ${voice} 스튜디오 원어민 음성 연결 확인 중...`, 'info');
       try {
@@ -4380,6 +4471,7 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         if (audioEl) {
           audioEl.onended = null;
           audioEl.onerror = null;
+          audioEl.onloadedmetadata = null;
           audioEl.src = wavUrl;
           audioEl.muted = false;
           audioEl.volume = 1.0;
@@ -4404,14 +4496,14 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         const msg = e?.message || '알 수 없는 오류';
         let hint = '';
         if (/429|RESOURCE_EXHAUSTED|quota/i.test(msg)) {
-          hint = ' → 무료 티어 분당 요청 한도(RPM) 초과입니다. 30초~1분 후 다시 눌러보세요.';
+          hint = ' → 무료 티어 분당/일일 요청 한도 초과입니다. 잠시 후 다시 시도하거나 결제 플랜을 확인해 주세요.';
         } else if (/400|401|403|API_KEY_INVALID|not valid/i.test(msg)) {
           hint = ' → API 키가 잘못되었거나 제한되어 있습니다. Google AI Studio에서 새 키를 복사해 주세요.';
         } else if (/404|NOT_FOUND/i.test(msg)) {
           hint = ' → 해당 모델이 현재 계정/리전에서 비활성화되어 있습니다.';
         }
         setTtsTestStatus(`❌ 연결 실패: ${msg}${hint}`, 'error');
-        showToast(`⚠️ 스튜디오 음성 연결 실패 — 설정창의 상세 오류를 확인해 주세요.`, 'error');
+        showToast('⚠️ 스튜디오 음성 연결 실패 — 설정창의 상세 오류를 확인해 주세요.', 'error');
       }
     }
 
@@ -4797,13 +4889,15 @@ Questions & Answers: ${JSON.stringify(answers)}`;
             window.speechSynthesis.onvoiceschanged = refreshSpeechVoices;
           }
         }
-        // Unlock iOS Safari audio & speechSynthesis on the very first tap anywhere
+        // Unlock iOS Safari audio & speechSynthesis on valid activation events (touchend/click, NOT touchstart!)
         const firstTapUnlock = () => {
-          unlockIosAudioSync(true);
-          document.removeEventListener('touchstart', firstTapUnlock, true);
-          document.removeEventListener('click', firstTapUnlock, true);
+          unlockIosAudioSync(true, false);
+          if (iosAudioUnlocked && iosSpeechUnlocked) {
+            document.removeEventListener('touchend', firstTapUnlock, true);
+            document.removeEventListener('click', firstTapUnlock, true);
+          }
         };
-        document.addEventListener('touchstart', firstTapUnlock, { capture: true, passive: true });
+        document.addEventListener('touchend', firstTapUnlock, { capture: true, passive: true });
         document.addEventListener('click', firstTapUnlock, { capture: true, passive: true });
       } catch (e) {
         showToast(`⚠️ 초기화 오류: ${e?.message || '앱 시작 실패'}`, 'error');
@@ -4812,11 +4906,16 @@ Questions & Answers: ${JSON.stringify(answers)}`;
 
     window.addEventListener('DOMContentLoaded', initApp);
     window.addEventListener('error', (event) => {
-      const msg = event?.message || event?.error?.message || '알 수 없는 스크립트 오류가 발생했습니다.';
+      const msg = event?.message || event?.error?.message || '';
+      if (!msg || msg === 'Script error.' || /AbortError/i.test(msg)) return;
       showToast(`⚠️ 오류 감지: ${msg}`, 'error');
     });
     window.addEventListener('unhandledrejection', (event) => {
-      const reason = event?.reason?.message || String(event?.reason || '비동기 처리 오류');
+      const reason = event?.reason?.message || String(event?.reason || '');
+      if (!reason || /AbortError|The operation was aborted|play\(\) request was interrupted/i.test(reason)) {
+        event.preventDefault?.();
+        return;
+      }
       showToast(`⚠️ 비동기 오류: ${reason}`, 'error');
     });
   </script>
