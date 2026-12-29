@@ -9,12 +9,11 @@
   <!-- Pure GitHub Obsidian Matte Canvas -->
   <rect width="512" height="512" fill="#0D1117"/>
 
-  <!-- Subtle GitHub Emblem Boundary Ring -->
+  <!-- Subtle GitHub Circular Emblem -->
   <circle cx="256" cy="256" r="196" fill="#161B22"/>
 
-  <!-- Unified Continuous Pure-White Kiki Silhouette (Exact GitHub Invertocat Geometry) -->
+  <!-- Pure Face-Free Iconic White Silhouette of Morkie "Kiki" (True GitHub Invertocat Style) -->
   <g clip-path="url(#ghCircle)" fill="#FFFFFF">
-    <!-- Continuous Head + Feathered Morkie Ears + Seamless Shoulders + Playful Tail -->
     <!-- Left Feathered Drooping Morkie Ear -->
     <path d="M 164 176
              C 128 168, 96 198, 90 246
@@ -31,7 +30,7 @@
              C 362 290, 354 292, 348 284
              C 344 256, 346 218, 338 188 Z"/>
 
-    <!-- Kiki's Fluffy Morkie Head + Soft Asymmetric Crown Tuft + Wide Teddy Cheeks + Seamless Body -->
+    <!-- Kiki's Fluffy Morkie Head + Soft Crown Tuft + Teddy Cheeks + Seamless Shoulders -->
     <path d="M 244 128
              C 254 112, 274 114, 276 130
              C 288 124, 300 132, 298 142
@@ -46,22 +45,10 @@
              C 158 180, 182 150, 218 140
              C 222 126, 236 122, 244 128 Z"/>
 
-    <!-- Playful Curved Fluffy Tail Peeking Out Left (Direct GitHub Octocat Homage!) -->
+    <!-- Playful Curved Fluffy Tail Peeking Out Left (Pure GitHub Octocat Homage) -->
     <path d="M 184 410
              C 140 412, 114 388, 110 356
              C 108 338, 124 330, 134 344
              C 142 356, 146 378, 186 382 Z"/>
-  </g>
-
-  <!-- Crisp Negative-Space Minimalist Face (Pure Flat #0D1117 — Ultra-Clean, Zero Clutter) -->
-  <g fill="#0D1117">
-    <!-- Kiki's Round Expressive Eyes -->
-    <circle cx="214" cy="230" r="13.5"/>
-    <circle cx="298" cy="230" r="13.5"/>
-    <!-- Kiki's Signature Cute Button Nose -->
-    <path d="M 242 254 C 242 246, 270 246, 270 254 C 270 264, 262 271, 256 271 C 250 271, 242 264, 242 254 Z"/>
-    <!-- Subtle Gentle Puppy Smile -->
-    <path d="M 256 269 L 256 278 M 242 277 Q 249 286 256 278 Q 263 286 270 277"
-          fill="none" stroke="#0D1117" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>
