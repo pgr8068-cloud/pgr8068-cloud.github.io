@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "30일 미국계 반도체 영어 트레이너",
-  "short_name": "반도체 영어 30D",
-  "description": "출근 리스닝 · 3-Part 쉐도잉 · Anki SM-2 오답노트 · AI 레벨 테스트 30일 몰입 트레이너",
+  "name": "30-Day Hyper-Growth Challenge",
+  "short_name": "30DHGC",
+  "description": "30-Day Hyper-Growth Challenge (30DHGC) — 출근 리스닝 · 3-Part 쉐도잉 · Anki SM-2 · AI 즉답 테스트",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
