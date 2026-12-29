@@ -1472,6 +1472,34 @@
       } catch (e) {}
     }
 
+    async function hydrateDiskAudioCache() {
+      try {
+        const db = await openAudioDb();
+        if (!db) return;
+        await new Promise((resolve) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+          const store = tx.objectStore(AUDIO_STORE_NAME);
+          if (typeof store.openCursor !== 'function') { resolve(); return; }
+          const req = store.openCursor();
+          req.onsuccess = (ev) => {
+            const cursor = ev.target.result;
+            if (!cursor) { resolve(); return; }
+            const k = cursor.key;
+            const blob = cursor.value;
+            if (typeof k === 'string' && blob instanceof Blob && !audioCache.has(k)) {
+              audioCache.set(k, URL.createObjectURL(blob));
+              audioBlobCache.set(k, blob);
+            }
+            cursor.continue();
+          };
+          req.onerror = () => resolve();
+        });
+        if (activeStep === 'step1' && activeScreen === 'learning') {
+          renderSentenceCards();
+        }
+      } catch (e) {}
+    }
+
     function escapeHtml(str) {
       return String(str ?? '')
         .replace(/&/g, '&amp;')
@@ -1539,7 +1567,6 @@
     }
 
     const STUDIO_TTS_MODELS = [
-      'gemini-3.8-flash-lite-tts',
       'gemini-3.8-flash-tts',
       'gemini-3.1-flash-tts-preview',
       'gemini-2.5-flash-preview-tts'
@@ -1755,14 +1782,17 @@
       if (!('speechSynthesis' in window)) return null;
       const voices = refreshSpeechVoices();
       if (!voices.length) return null;
+      const noveltyPattern = /albert|bad news|bahh|bells|boing|bubbles|cellos|eddy|flo|fred|good news|grandma|grandpa|jester|junior|kathy|organ|ralph|reed|rocko|sandy|shelley|superstar|trinoids|whisper|wobble|zarvox|eloquence/i;
       const nonKorean = voices.filter((v) => !/^ko/i.test(v.lang) && !/korean|yuna|sora|heami/i.test(v.name));
-      const us = nonKorean.filter((v) => /^en[-_]US/i.test(v.lang));
-      const pool = us.length ? us : nonKorean.filter((v) => /^en/i.test(v.lang));
+      const cleanNonKorean = nonKorean.filter((v) => !noveltyPattern.test(v.name || ''));
+      const basePool = cleanNonKorean.length ? cleanNonKorean : nonKorean;
+      const us = basePool.filter((v) => /^en[-_]US/i.test(v.lang));
+      const pool = us.length ? us : basePool.filter((v) => /^en/i.test(v.lang));
       if (!pool.length) return null;
 
       const wantMale = appState.selectedVoice === 'Fenrir' || appState.selectedVoice === 'Puck';
-      const maleNames = ['Andrew', 'Brian', 'Guy', 'Christopher', 'Steffan', 'Eric', 'Roger', 'Alex', 'Daniel'];
-      const femaleNames = ['Ava', 'Aria', 'Emma', 'Jenny', 'Samantha', 'Zoe', 'Michelle', 'Ana'];
+      const maleNames = ['Aaron', 'Andrew', 'Evan', 'Nathan', 'Tom', 'Alex', 'Brian', 'Guy', 'Christopher', 'Steffan', 'Eric', 'Roger', 'Daniel'];
+      const femaleNames = ['Samantha', 'Ava', 'Nicky', 'Zoe', 'Allison', 'Susan', 'Aria', 'Emma', 'Jenny', 'Michelle', 'Ana'];
       const preferredOrder = wantMale ? [...maleNames, ...femaleNames] : [...femaleNames, ...maleNames];
 
       const scoreVoice = (v) => {
@@ -1771,10 +1801,11 @@
         if (/^en[-_]US/i.test(v.lang)) score += 30;
         if (/online\s*\(natural\)|natural|neural/i.test(name)) score += 100;
         else if (/premium|enhanced/i.test(name)) score += 85;
+        else if (/siri/i.test(name)) score += 75;
         else if (/google us english/i.test(name)) score += 65;
         if (/david|zira|mark|hazel|george/i.test(name) && !/natural|neural/i.test(name)) score -= 40;
         const idx = preferredOrder.findIndex((p) => name.toLowerCase().includes(p.toLowerCase()));
-        if (idx >= 0) score += (preferredOrder.length - idx) * 2;
+        if (idx >= 0) score += (preferredOrder.length - idx) * 3;
         return score;
       };
 
@@ -4881,6 +4912,7 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         renderHomeScreen();
         initSwipeGestures();
         initPwaSupport();
+        hydrateDiskAudioCache();
         if ('speechSynthesis' in window) {
           refreshSpeechVoices();
           try {
