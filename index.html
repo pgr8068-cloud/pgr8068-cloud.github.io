@@ -37,11 +37,22 @@
 
     /* iOS PWA Standalone Safe-Area Support (Notch / Dynamic Island) */
     .safe-home-top {
-      padding-top: max(1rem, env(safe-area-inset-top));
-      padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+      padding-top: calc(constant(safe-area-inset-top) + 1rem) !important;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 1rem) !important;
+      padding-bottom: calc(constant(safe-area-inset-bottom) + 1.5rem) !important;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1.5rem) !important;
     }
     .safe-nav-top {
-      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-top: calc(constant(safe-area-inset-top) + 0.5rem) !important;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 0.5rem) !important;
+    }
+    .safe-toast-top {
+      top: calc(constant(safe-area-inset-top) + 0.75rem) !important;
+      top: calc(env(safe-area-inset-top, 0px) + 0.75rem) !important;
+    }
+    .safe-modal-pad {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 1rem) !important;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 1rem) !important;
     }
 
     /* Screen 2: Rock-solid 100dvh App Shell (Zero Page Scroll) */
@@ -85,7 +96,8 @@
 
     /* Bottom Thumb-Zone Dock (Safe Area Aware) */
     .thumb-dock {
-      padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+      padding-bottom: calc(constant(safe-area-inset-bottom) + 0.75rem) !important;
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.75rem) !important;
     }
 
     /* Live Microphone VU Meter Bars */
@@ -224,7 +236,7 @@
   <audio id="native-audio-el" preload="auto" playsinline></audio>
 
   <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-3 right-3 z-50 flex flex-col gap-2 max-w-xs w-[calc(100%-1.5rem)] pointer-events-none"></div>
+  <div id="toast-container" class="safe-toast-top fixed top-3 right-3 z-50 flex flex-col gap-2 max-w-xs w-[calc(100%-1.5rem)] pointer-events-none"></div>
 
   <!-- BIG ANIMATED SCORE OVERLAY (Step 2 Shadowing Result) -->
   <div id="s2-score-overlay" onclick="hideBigScoreAnimation(true)" class="hidden fixed inset-0 z-50 bg-[#0b0e1a]/75 backdrop-blur-md flex items-center justify-center p-5 cursor-pointer">
@@ -269,7 +281,7 @@
   <!-- ======================================================================= -->
   <!-- SCREEN 1: HOME DASHBOARD (첫 홈페이지 · 원탭 미션 & 출석부)               -->
   <!-- ======================================================================= -->
-  <div id="screen-home" class="min-h-screen px-3 sm:px-5 py-4 sm:py-6 safe-home-top">
+  <div id="screen-home" class="min-h-screen px-3 sm:px-5 safe-home-top">
     <div class="max-w-3xl mx-auto space-y-4">
       <!-- Smart PWA App Install Banner (Auto-hidden when running as installed app) -->
       <div id="pwa-install-banner" class="hidden bg-gradient-to-r from-emerald-950/80 via-[#131829] to-indigo-950/80 border border-emerald-500/45 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-lg">
@@ -394,7 +406,7 @@
   <!-- ======================================================================= -->
   <div id="screen-learning" class="hidden learning-shell">
     <!-- Top Compact Navigation Bar -->
-    <nav class="safe-nav-top shrink-0 bg-[#131829] border-b border-slate-800/90 px-3 py-2 flex items-center justify-between gap-2 z-30">
+    <nav class="safe-nav-top shrink-0 bg-[#131829] border-b border-slate-800/90 px-3 pb-2 flex items-center justify-between gap-2 z-30">
       <button onclick="exitToHome()" class="touch-std px-3 rounded-xl bg-[#0b0e1a] hover:bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-200 cursor-pointer shrink-0">← 홈</button>
       <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
         <button id="pill-step1" onclick="switchStep('step1')" class="step-pill touch-std px-3 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 bg-indigo-600 text-white">1.리스닝</button>
@@ -735,7 +747,7 @@
   <!-- ======================================================================= -->
   <!-- MODAL 1: 🌙 취침 전 15분 슬립 복습 모드                                  -->
   <!-- ======================================================================= -->
-  <div id="modal-sleep" class="hidden fixed inset-0 z-40 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-sleep" class="safe-modal-pad hidden fixed inset-0 z-40 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#131829] border border-indigo-500/40 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div>
@@ -783,7 +795,7 @@
   <!-- ======================================================================= -->
   <!-- MODAL 2: 🔔 스마트 알람 & 30일 캘린더(.ics)                              -->
   <!-- ======================================================================= -->
-  <div id="modal-alarm" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-alarm" class="safe-modal-pad hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#131829] border border-amber-500/40 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <div>
@@ -823,7 +835,7 @@
   <!-- ======================================================================= -->
   <!-- MODAL 3: ⚙️ 설정 · Gemini API 키 · 데이터 백업/복원                      -->
   <!-- ======================================================================= -->
-  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-settings" class="safe-modal-pad hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#131829] border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">⚙️ 설정 · API 키 · 데이터 백업</h3>
@@ -861,7 +873,7 @@
   <!-- ======================================================================= -->
   <!-- MODAL 5: 🔄 현재 날짜(Day N)만 리셋 확인 모달                             -->
   <!-- ======================================================================= -->
-  <div id="modal-reset-day" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="modal-reset-day" class="safe-modal-pad hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-[#131829] border border-rose-500/45 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
         <div>
@@ -896,7 +908,7 @@
   <!-- ======================================================================= -->
   <!-- MODAL 4: 📊 1,000회 몬테카를로 시뮬레이션 분석 & v8 인지절벽 해결 리포트   -->
   <!-- ======================================================================= -->
-  <div id="modal-sim" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+  <div id="modal-sim" class="safe-modal-pad hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
     <div class="bg-[#131829] border border-emerald-500/40 rounded-3xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
