@@ -123,6 +123,17 @@
         height: 36px;
         border-radius: 11px;
       }
+      .fixed-sentence-box {
+        height: auto;
+        min-height: 108px;
+        max-height: 140px;
+      }
+      #fixed-control-cell-s2 {
+        max-height: 52vh;
+        max-height: 52dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
       .text-xs {
         font-size: 14px !important;
         line-height: 1.56 !important;
@@ -783,10 +794,10 @@
               </div>
             </div>
 
-            <div class="fixed-sentence-box flex flex-col items-center justify-center text-center px-1.5 space-y-2.5">
-              <p id="s2-cell-en" class="text-[19px] sm:text-[21px] font-extrabold text-white leading-[1.5] tracking-tight"></p>
-              <p id="s2-cell-ko" class="text-[15.5px] sm:text-[16px] text-slate-300 leading-[1.6] max-w-xl"></p>
-              <p id="s2-cell-tip" class="text-[13.5px] font-semibold text-amber-300/90"></p>
+            <div onclick="s2PlayAudioOnly()" role="button" tabindex="0" title="탭하여 원어민 발음 바로 듣기" class="fixed-sentence-box flex flex-col items-center justify-center text-center px-2 py-1.5 space-y-2 rounded-2xl cursor-pointer hover:bg-white/[0.03] active:scale-[0.99] transition">
+              <p id="s2-cell-en" class="text-[18px] sm:text-[21px] font-extrabold text-white leading-[1.45] tracking-tight"></p>
+              <p id="s2-cell-ko" class="text-[14.5px] sm:text-[16px] text-slate-300 leading-[1.55] max-w-xl"></p>
+              <p id="s2-cell-tip" class="text-[13px] font-semibold text-amber-300/90"></p>
             </div>
 
             <!-- Live VU Meter + Transcript + Score Ring -->
@@ -801,7 +812,7 @@
                 <span class="vu-bar bg-slate-700" style="height:6px"></span>
                 <span class="vu-bar bg-slate-700" style="height:6px"></span>
               </div>
-              <span id="s2-transcript-text" class="text-xs text-slate-400 truncate flex-1 min-w-0 text-left">🎤 하단 버튼을 눌러 원어민 듣고 따라 말하세요.</span>
+              <span id="s2-transcript-text" class="text-xs text-slate-400 truncate flex-1 min-w-0 text-left">🎤 문장을 탭하거나 하단 버튼으로 시작하세요.</span>
               <div class="flex items-center gap-1.5 shrink-0">
                 <span id="s2-accuracy-pill" class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-extrabold text-slate-300 shrink-0">대기</span>
                 <div class="relative w-8 h-8 flex items-center justify-center">
@@ -811,56 +822,6 @@
                   </svg>
                   <span id="s2-score-ring-text" class="absolute text-[9px] font-black text-white">--</span>
                 </div>
-              </div>
-            </div>
-
-            <!-- v9 Multi-Agent Pitch/Rhythm Graph & 4-Axis Diagnosis Panel -->
-            <div id="s2-diag-panel" class="bg-[#131829] border border-slate-800/90 rounded-2xl p-2.5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-extrabold">🧬 v9 음역·발음·호흡·박자 코치</span>
-                  <span id="s2-diag-bottleneck" class="text-[10px] font-bold text-amber-300">원어민 곡선 대기 중</span>
-                </div>
-                <span id="s2-diag-transfer" class="text-[10px] font-extrabold text-emerald-300">Step3·4 전이 예측 --%</span>
-              </div>
-
-              <!-- Native vs User Pitch & Rhythm Contour SVG -->
-              <div class="bg-[#0b0e1a] border border-slate-800/80 rounded-xl px-2 py-1.5">
-                <div class="flex items-center justify-between text-[9px] text-slate-400 mb-1">
-                  <span><span class="inline-block w-2 h-0.5 bg-sky-400 align-middle mr-1"></span>원어민 억양·박자(1.0x)</span>
-                  <span><span class="inline-block w-2 h-0.5 bg-emerald-400 align-middle mr-1"></span>내 발화 음역·호흡</span>
-                </div>
-                <svg id="s2-prosody-svg" viewBox="0 0 320 56" class="w-full h-12 overflow-visible">
-                  <line x1="0" y1="14" x2="320" y2="14" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-                  <line x1="0" y1="28" x2="320" y2="28" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-                  <line x1="0" y1="42" x2="320" y2="42" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-                  <path id="s2-native-curve" d="M 4 28 Q 80 14, 160 28 T 316 38" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85"></path>
-                  <path id="s2-user-curve" d="" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"></path>
-                </svg>
-              </div>
-
-              <!-- 4-Axis Diagnosis Bars -->
-              <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10px]">
-                <div>
-                  <div class="flex justify-between text-slate-300 mb-0.5"><span>🎵 음역(Pitch)</span><span id="diag-pitch-val" class="font-bold text-sky-300">--</span></div>
-                  <div class="diag-bar-track"><div id="diag-pitch-bar" class="diag-bar-fill bg-sky-400" style="width:0%"></div></div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-slate-300 mb-0.5"><span>🗣️ 발음(Phonemes)</span><span id="diag-phon-val" class="font-bold text-emerald-300">--</span></div>
-                  <div class="diag-bar-track"><div id="diag-phon-bar" class="diag-bar-fill bg-emerald-400" style="width:0%"></div></div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-slate-300 mb-0.5"><span>🫁 호흡(Breath)</span><span id="diag-breath-val" class="font-bold text-indigo-300">--</span></div>
-                  <div class="diag-bar-track"><div id="diag-breath-bar" class="diag-bar-fill bg-indigo-400" style="width:0%"></div></div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-slate-300 mb-0.5"><span>🥁 박자(Tempo)</span><span id="diag-tempo-val" class="font-bold text-amber-300">--</span></div>
-                  <div class="diag-bar-track"><div id="diag-tempo-bar" class="diag-bar-fill bg-amber-400" style="width:0%"></div></div>
-                </div>
-              </div>
-
-              <div id="s2-diag-prescription" class="text-[11px] text-slate-300 bg-[#0b0e1a] border border-slate-800/80 rounded-xl px-2.5 py-1.5 leading-snug">
-                💡 <strong>처방:</strong> 먼저 🔊 듣기로 원어민 강세 곡선을 확인한 뒤, <strong>🧠 암기 자가확인</strong>을 체크하면 Step 3·4 전이율이 올라갑니다.
               </div>
             </div>
           </div>
@@ -886,8 +847,58 @@
           <div id="sentence-cards-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- STEP 2 LOWER: COLLAPSIBLE PART LIST & 9 KEY EXPRESSIONS -->
+        <!-- STEP 2 LOWER: v9 4-AXIS PROSODY COACH + COLLAPSIBLE PART LIST & 9 KEY EXPRESSIONS -->
         <div id="view-step2-lower" class="hidden space-y-3 pb-4">
+          <!-- v9 Multi-Agent Pitch/Rhythm Graph & 4-Axis Diagnosis Panel (Moved to scrollable lower pane so bottom thumb dock is always 100% visible on iPhone) -->
+          <div id="s2-diag-panel" class="bg-[#131829] border border-slate-800/90 rounded-2xl p-3 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-extrabold shrink-0">🧬 v9 음역·발음·호흡·박자 코치</span>
+                <span id="s2-diag-bottleneck" class="text-[10px] font-bold text-amber-300 truncate">원어민 곡선 대기 중</span>
+              </div>
+              <span id="s2-diag-transfer" class="text-[10px] font-extrabold text-emerald-300 shrink-0">Step3·4 전이 예측 --%</span>
+            </div>
+
+            <!-- Native vs User Pitch & Rhythm Contour SVG -->
+            <div class="bg-[#0b0e1a] border border-slate-800/80 rounded-xl px-2.5 py-2">
+              <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                <span><span class="inline-block w-2 h-0.5 bg-sky-400 align-middle mr-1"></span>원어민 억양·박자(1.0x)</span>
+                <span><span class="inline-block w-2 h-0.5 bg-emerald-400 align-middle mr-1"></span>내 발화 음역·호흡</span>
+              </div>
+              <svg id="s2-prosody-svg" viewBox="0 0 320 56" class="w-full h-12 overflow-visible">
+                <line x1="0" y1="14" x2="320" y2="14" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
+                <line x1="0" y1="28" x2="320" y2="28" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
+                <line x1="0" y1="42" x2="320" y2="42" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
+                <path id="s2-native-curve" d="M 4 28 Q 80 14, 160 28 T 316 38" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85"></path>
+                <path id="s2-user-curve" d="" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"></path>
+              </svg>
+            </div>
+
+            <!-- 4-Axis Diagnosis Bars -->
+            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px]">
+              <div>
+                <div class="flex justify-between text-slate-300 mb-0.5"><span>🎵 음역(Pitch)</span><span id="diag-pitch-val" class="font-bold text-sky-300">--</span></div>
+                <div class="diag-bar-track"><div id="diag-pitch-bar" class="diag-bar-fill bg-sky-400" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-300 mb-0.5"><span>🗣️ 발음(Phonemes)</span><span id="diag-phon-val" class="font-bold text-emerald-300">--</span></div>
+                <div class="diag-bar-track"><div id="diag-phon-bar" class="diag-bar-fill bg-emerald-400" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-300 mb-0.5"><span>🫁 호흡(Breath)</span><span id="diag-breath-val" class="font-bold text-indigo-300">--</span></div>
+                <div class="diag-bar-track"><div id="diag-breath-bar" class="diag-bar-fill bg-indigo-400" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div class="flex justify-between text-slate-300 mb-0.5"><span>🥁 박자(Tempo)</span><span id="diag-tempo-val" class="font-bold text-amber-300">--</span></div>
+                <div class="diag-bar-track"><div id="diag-tempo-bar" class="diag-bar-fill bg-amber-400" style="width:0%"></div></div>
+              </div>
+            </div>
+
+            <div id="s2-diag-prescription" class="text-[11px] text-slate-300 bg-[#0b0e1a] border border-slate-800/80 rounded-xl px-3 py-2 leading-snug">
+              💡 <strong>처방:</strong> 문장을 탭하거나 하단 🔊 듣기로 원어민 강세 곡선을 확인한 뒤 따라 말해 보세요.
+            </div>
+          </div>
+
           <details class="bg-[#131829] border border-slate-800 rounded-2xl p-3.5" open>
             <summary class="flex items-center justify-between cursor-pointer list-none text-xs font-extrabold text-white">
               <span id="s2-lower-title">Part A · 4문장 전체 보기</span>
@@ -4290,9 +4301,14 @@
       const flat = getFlatSentences();
       const s = flat[s2ActiveIdx];
       if (!s) return;
+      // Synchronous iOS Safari unlock within direct tap gesture before audio pipeline
+      const hasStatic = Boolean(getStaticAudioUrlForText(s.en));
+      const voice = appState.selectedVoice || 'Fenrir';
+      const isWarm = hasStatic || audioCache.has(`${voice}::${String(s.en || '').trim()}`);
+      unlockIosAudioSync(false, isWarm);
       stopS2SpeechCapture();
       const tr = document.getElementById('s2-transcript-text');
-      if (tr) tr.textContent = '🔊 원어민 음성 재생 중...';
+      if (tr) tr.textContent = hasStatic ? '⚡ 내장 원어민 음성 재생 중...' : '🔊 원어민 음성 재생 중...';
       playCustomTextNative(s.en, s2Speed, 1.0, () => {
         if (tr) tr.textContent = '🎤 이제 🎤 말하기 버튼을 눌러 따라 말해 보세요.';
       });
@@ -4306,8 +4322,13 @@
       const flat = getFlatSentences();
       const s = flat[s2ActiveIdx];
       if (!s) return;
+      // Synchronous iOS Safari unlock within direct tap gesture before audio pipeline
+      const hasStatic = Boolean(getStaticAudioUrlForText(s.en));
+      const voice = appState.selectedVoice || 'Fenrir';
+      const isWarm = hasStatic || audioCache.has(`${voice}::${String(s.en || '').trim()}`);
+      unlockIosAudioSync(false, isWarm);
       const tr = document.getElementById('s2-transcript-text');
-      if (tr) tr.textContent = '🔊 원어민 음성을 잘 듣고 바로 따라 말하세요...';
+      if (tr) tr.textContent = hasStatic ? '⚡ 내장 원어민 음성을 듣고 바로 따라 말하세요...' : '🔊 원어민 음성을 잘 듣고 바로 따라 말하세요...';
       playCustomTextNative(s.en, s2Speed, 1.0, () => {
         if (activeStep === 'step2' && activeScreen === 'learning') {
           startS2SpeechCapture();
