@@ -5066,12 +5066,13 @@ Questions & Answers: ${JSON.stringify(answers)}`;
     let notifSeq = 0;
     const notifQueue = [];
     let notifDrainTimer = null;
+    let lastNotifSentAt = 0;
     const NOTIF_STAGGER_MS = 4500;
     const nagFiredSlotsToday = new Set();
     let lastNagFiredAt = 0;
 
     function enqueueIndividualNotification(title, body) {
-      // Strictly one-by-one dispatch with unique tag per item so browser/OS never clumps alerts together
+      // Strictly one-by-one dispatch with unique tag + guaranteed minimum gap so alerts never clump
       notifQueue.push({ title, body });
       if (!notifDrainTimer) {
         drainNotificationQueue();
@@ -5079,16 +5080,18 @@ Questions & Answers: ${JSON.stringify(answers)}`;
     }
 
     function drainNotificationQueue() {
-      if (!notifQueue.length) {
-        notifDrainTimer = null;
+      notifDrainTimer = null;
+      if (!notifQueue.length) return;
+      const wait = Math.max(0, NOTIF_STAGGER_MS - (Date.now() - lastNotifSentAt));
+      if (wait > 0) {
+        notifDrainTimer = setTimeout(drainNotificationQueue, wait);
         return;
       }
       const next = notifQueue.shift();
+      lastNotifSentAt = Date.now();
       showSwNotification(next.title, next.body);
       if (notifQueue.length > 0) {
         notifDrainTimer = setTimeout(drainNotificationQueue, NOTIF_STAGGER_MS);
-      } else {
-        notifDrainTimer = null;
       }
     }
 
