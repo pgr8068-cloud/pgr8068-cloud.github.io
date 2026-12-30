@@ -765,6 +765,85 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="safe-toast-top fixed top-3 right-3 z-50 flex flex-col gap-2 max-w-xs w-[calc(100%-1.5rem)] pointer-events-none"></div>
 
+  <!-- LIVE REAL-TIME SPEECH & PITCH MONITOR OVERLAY (Step 2 Shadowing Active Capture) -->
+  <div id="s2-live-speech-overlay" class="hidden fixed inset-0 z-50 bg-[#0b0e1a]/75 backdrop-blur-md flex items-center justify-center p-3.5 sm:p-5 overflow-y-auto safe-modal-pad">
+    <div id="s2-live-speech-box" class="score-pop-card relative bg-white border-2 border-[#0EA5E9] rounded-3xl px-4 py-4 max-w-[378px] w-full max-h-[90dvh] overflow-y-auto text-left shadow-[0_18px_48px_rgba(14,165,233,0.24)] space-y-3">
+      <!-- Top Live Recording Status Row -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2 min-w-0">
+          <span class="relative flex h-2.5 w-2.5 shrink-0">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-500"></span>
+          </span>
+          <span class="text-xs font-extrabold text-[#0F172A] truncate">실시간 발음 · 음역 모니터</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="s2-live-hz-badge" class="px-2 py-0.5 rounded-full bg-[#E0F2FE] border border-[#7DD3FC] text-[#0369A1] text-[11px] font-extrabold tabular-nums">-- Hz</span>
+          <span id="s2-live-sec-badge" class="px-2 py-0.5 rounded-full bg-[#EEF5FC] border border-[#DCE9F7] text-[#334155] text-[11px] font-extrabold tabular-nums">0.0s</span>
+        </div>
+      </div>
+
+      <!-- ① Real-Time Pitch Contour SVG + Mini Volume Bar -->
+      <div class="bg-[#F4F8FC] border border-[#DCE9F7] rounded-2xl p-3 space-y-2">
+        <div class="flex items-center justify-between text-[10.5px] font-bold text-[#475569]">
+          <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 border-t-2 border-dashed border-[#0EA5E9]"></span>원어민 억양 기준선</span>
+          <span class="inline-flex items-center gap-1"><span class="inline-block w-3 h-0.5 bg-[#10B981] rounded-full"></span>내 실시간 음역대</span>
+        </div>
+        <div class="bg-white border border-[#DCE9F7] rounded-xl px-2 py-1.5">
+          <svg id="s2-live-pitch-svg" viewBox="0 0 320 68" class="w-full h-[68px] overflow-visible">
+            <line x1="0" y1="17" x2="320" y2="17" stroke="#E2EEF9" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="34" x2="320" y2="34" stroke="#E2EEF9" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="51" x2="320" y2="51" stroke="#E2EEF9" stroke-width="1" stroke-dasharray="3 3"></line>
+            <path id="s2-live-native-curve" d="M 4 34 Q 80 18, 160 34 T 316 44" fill="none" stroke="#0EA5E9" stroke-width="2" stroke-dasharray="5 4" stroke-linecap="round" opacity="0.85"></path>
+            <path id="s2-live-user-curve" d="" fill="none" stroke="#10B981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle id="s2-live-pitch-dot" cx="4" cy="34" r="4.5" fill="#10B981" stroke="#FFFFFF" stroke-width="2" class="hidden"></circle>
+          </svg>
+        </div>
+        <!-- Mini Real-Time Volume Bars -->
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] font-bold text-[#64748B] shrink-0">마이크 입력</span>
+          <div id="s2-live-vu-bars" class="flex-1 flex items-end justify-between gap-1 h-4 px-1">
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+            <span class="live-vu-bar flex-1 rounded-full bg-[#CBD5E1] transition-all duration-75" style="height:4px"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ② Target Sentence Word-by-Word Recognition Chips -->
+      <div class="bg-[#F4F8FC] border border-[#DCE9F7] rounded-2xl p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-[10.5px] font-bold">
+          <span class="text-[#0369A1]">목표 문장 단어별 인식 현황</span>
+          <span id="s2-live-match-count" class="text-[#0284C7] tabular-nums">0 / 0 단어</span>
+        </div>
+        <div id="s2-live-target-words" class="flex flex-wrap gap-1.5 max-h-[104px] overflow-y-auto py-0.5"></div>
+      </div>
+
+      <!-- ③ Large Multi-Line Recognized Speech Box -->
+      <div class="bg-white border-2 border-[#BAE6FD] rounded-2xl p-3.5 space-y-1.5 shadow-sm">
+        <div class="text-[11px] font-extrabold text-[#0369A1]">🗣️ 내 발음이 실제로 이렇게 들려요</div>
+        <div id="s2-live-heard-text" class="text-[18px] sm:text-[19.5px] font-extrabold text-[#0F172A] leading-[1.48] min-h-[68px] max-h-[118px] overflow-y-auto break-words">
+          <span class="text-sm font-medium text-[#94A3B8]">영어로 말씀하시면 인식된 단어가 여기에 크게 표시됩니다...</span>
+        </div>
+      </div>
+
+      <!-- ④ Bottom One-Tap Controls -->
+      <div class="grid grid-cols-[96px_1fr] gap-2 pt-0.5">
+        <button type="button" id="btn-s2-live-cancel" onclick="stopS2SpeechCapture()" class="touch-cta sky-btn-3d rounded-2xl font-extrabold text-xs cursor-pointer">✕ 취소</button>
+        <button type="button" id="btn-s2-live-finish" onclick="finishAndGradeS2Speech()" class="touch-cta sky-cta-3d keep-white rounded-2xl font-extrabold text-sm cursor-pointer">✅ 말하기 끝 · 발음 채점하기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- BIG ANIMATED SCORE & v9 PROSODY DIAGNOSIS OVERLAY (Step 2 Shadowing Result) -->
   <div id="s2-score-overlay" onclick="hideBigScoreAnimation(true)" class="hidden fixed inset-0 z-50 bg-[#0b0e1a]/80 backdrop-blur-md flex items-center justify-center p-3.5 sm:p-5 overflow-y-auto safe-modal-pad cursor-pointer">
     <div id="s2-score-pop-box" class="score-pop-card relative bg-[#131829] border-2 border-emerald-500/60 rounded-3xl px-4 py-4 max-w-[374px] w-full max-h-[90dvh] overflow-y-auto text-left shadow-[0_0_50px_rgba(16,185,129,0.28)] space-y-3">
@@ -4168,6 +4247,7 @@
       clearInterval(aiDrillTimer);
       clearTimeout(speedUpOverlayTimer);
       document.getElementById('s1-speedup-overlay')?.classList.add('hidden');
+      if (typeof closeS2LiveSpeechOverlay === 'function') closeS2LiveSpeechOverlay();
       hideBigScoreAnimation(false);
       if (aiMicRecog) {
         try { aiMicRecog.onresult = null; aiMicRecog.stop(); } catch (e) {}
@@ -5334,6 +5414,166 @@
       }
     }
 
+    let s2LiveMonitorRaf = null;
+    let s2LiveVuLevels = new Array(12).fill(0);
+    let s2LiveLastHz = 0;
+
+    function renderS2LiveTargetWords(targetEn, spokenText = '') {
+      const container = document.getElementById('s2-live-target-words');
+      const countEl = document.getElementById('s2-live-match-count');
+      if (!container) return;
+
+      const rawTokens = String(targetEn || '').trim().split(/\s+/).filter(Boolean);
+      const spokenWords = normalizeWords(spokenText);
+      const usedSpoken = new Set();
+      const maskUnmatched = (s2SubMode === 'recall' || s2SubMode === 'blind');
+      let matchedCount = 0;
+
+      const html = rawTokens.map((tok) => {
+        const cleanTok = normalizeWords(tok)[0] || '';
+        let matched = false;
+        if (cleanTok && spokenWords.length) {
+          let bestIdx = -1;
+          let bestSim = 0;
+          spokenWords.forEach((sw, idx) => {
+            if (usedSpoken.has(idx)) return;
+            const dist = levenshtein(cleanTok, sw);
+            const sim = 1 - dist / Math.max(cleanTok.length, sw.length);
+            if (sim > bestSim) { bestSim = sim; bestIdx = idx; }
+          });
+          if (bestSim >= 0.72 && bestIdx >= 0) {
+            usedSpoken.add(bestIdx);
+            matched = true;
+            matchedCount++;
+          }
+        }
+        const label = matched ? tok : (maskUnmatched ? '•••' : tok);
+        const cls = matched
+          ? 'px-2 py-0.5 rounded-lg bg-[#E0F2FE] border border-[#0EA5E9] text-[#0369A1] text-xs font-extrabold shadow-xs transition-all'
+          : 'px-2 py-0.5 rounded-lg bg-white border border-[#DCE9F7] text-[#64748B] text-xs font-semibold transition-all';
+        return `<span class="${cls}">${escapeHtml(label)}</span>`;
+      }).join('');
+
+      container.innerHTML = html;
+      if (countEl) countEl.textContent = `${matchedCount} / ${rawTokens.length} 단어`;
+    }
+
+    function updateS2LiveTranscriptUI(transcript) {
+      const heardEl = document.getElementById('s2-live-heard-text');
+      const flat = getFlatSentences();
+      const targetEn = flat[s2ActiveIdx]?.en || '';
+      const clean = String(transcript || '').trim();
+      if (heardEl) {
+        if (clean) {
+          heardEl.textContent = clean;
+          heardEl.scrollTop = heardEl.scrollHeight;
+        } else {
+          heardEl.innerHTML = '<span class="text-sm font-medium text-[#94A3B8]">영어로 말씀하시면 인식된 단어가 여기에 크게 표시됩니다...</span>';
+        }
+      }
+      renderS2LiveTargetWords(targetEn, clean);
+    }
+
+    function renderS2LivePitchFrame() {
+      if (!s2Listening) return;
+      const overlay = document.getElementById('s2-live-speech-overlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+
+      // Update elapsed seconds badge
+      const secEl = document.getElementById('s2-live-sec-badge');
+      if (secEl) {
+        const sec = Math.max(0, (Date.now() - s2SpeechStartedAt) / 1000);
+        secEl.textContent = `${sec.toFixed(1)}s`;
+      }
+
+      // Update live Hz badge
+      const hzEl = document.getElementById('s2-live-hz-badge');
+      if (hzEl) {
+        hzEl.textContent = s2LiveLastHz >= 75 && s2LiveLastHz <= 420 ? `${Math.round(s2LiveLastHz)} Hz` : '-- Hz';
+      }
+
+      // Update real-time emerald pitch curve + current dot
+      const validHz = s2PitchSamples.filter((h) => h >= 75 && h <= 420);
+      const userPath = document.getElementById('s2-live-user-curve');
+      const dotEl = document.getElementById('s2-live-pitch-dot');
+      if (userPath && validHz.length >= 1) {
+        const slice = validHz.slice(-40);
+        const minH = Math.min(95, ...slice);
+        const maxH = Math.max(260, ...slice, minH + 40);
+        const pts = slice.map((hz, i, arr) => {
+          const t = arr.length === 1 ? 0 : i / Math.max(1, arr.length - 1);
+          const norm = Math.max(0, Math.min(1, (hz - minH) / (maxH - minH)));
+          const x = 4 + t * 312;
+          const y = 56 - norm * 44;
+          return { x, y };
+        });
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+        userPath.setAttribute('d', d);
+        if (dotEl) {
+          const last = pts[pts.length - 1];
+          dotEl.setAttribute('cx', last.x.toFixed(1));
+          dotEl.setAttribute('cy', last.y.toFixed(1));
+          dotEl.classList.remove('hidden');
+        }
+      }
+
+      // Update mini volume bars
+      const vuBars = document.querySelectorAll('#s2-live-vu-bars .live-vu-bar');
+      vuBars.forEach((bar, i) => {
+        const v = s2LiveVuLevels[i] || 0;
+        const h = Math.max(4, Math.min(16, Math.round(4 + v * 12)));
+        bar.style.height = `${h}px`;
+        bar.style.backgroundColor = v > 0.45 ? '#10B981' : v > 0.14 ? '#0EA5E9' : '#CBD5E1';
+      });
+
+      s2LiveMonitorRaf = requestAnimationFrame(renderS2LivePitchFrame);
+    }
+
+    function openS2LiveSpeechOverlay() {
+      const overlay = document.getElementById('s2-live-speech-overlay');
+      if (!overlay) return;
+      cancelAnimationFrame(s2LiveMonitorRaf);
+      s2LiveVuLevels = new Array(12).fill(0);
+      s2LiveLastHz = 0;
+
+      const flat = getFlatSentences();
+      const targetEn = flat[s2ActiveIdx]?.en || '';
+
+      // Render dashed sky-blue native pitch baseline
+      const nativePath = document.getElementById('s2-live-native-curve');
+      const userPath = document.getElementById('s2-live-user-curve');
+      const dotEl = document.getElementById('s2-live-pitch-dot');
+      if (nativePath && targetEn) {
+        const pts = buildNativeContourPoints(targetEn);
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${(p.y * 1.18).toFixed(1)}`).join(' ');
+        nativePath.setAttribute('d', d);
+      }
+      if (userPath) userPath.setAttribute('d', '');
+      if (dotEl) dotEl.classList.add('hidden');
+
+      const hzEl = document.getElementById('s2-live-hz-badge');
+      const secEl = document.getElementById('s2-live-sec-badge');
+      if (hzEl) hzEl.textContent = '-- Hz';
+      if (secEl) secEl.textContent = '0.0s';
+
+      updateS2LiveTranscriptUI('');
+      overlay.classList.remove('hidden');
+      s2LiveMonitorRaf = requestAnimationFrame(renderS2LivePitchFrame);
+    }
+
+    function closeS2LiveSpeechOverlay() {
+      cancelAnimationFrame(s2LiveMonitorRaf);
+      s2LiveMonitorRaf = null;
+      s2LiveVuLevels = new Array(12).fill(0);
+      s2LiveLastHz = 0;
+      const overlay = document.getElementById('s2-live-speech-overlay');
+      if (overlay) overlay.classList.add('hidden');
+      document.querySelectorAll('#s2-live-vu-bars .live-vu-bar').forEach((bar) => {
+        bar.style.height = '4px';
+        bar.style.backgroundColor = '#CBD5E1';
+      });
+    }
+
     async function startS2SpeechCapture() {
       if (s2Listening) return;
       s2Listening = true;
@@ -5344,6 +5584,7 @@
       s2FinalWords = [];
       s2SpeechStartedAt = Date.now();
       updateS2ActionButtons();
+      openS2LiveSpeechOverlay();
 
       const tr = document.getElementById('s2-transcript-text');
       if (tr) tr.textContent = '🎙️ 듣는 중... 끝까지 말한 뒤 아래 채점 버튼을 터치하세요';
@@ -5391,6 +5632,7 @@
             s2FinalWords = words;
             s2LiveTranscript = full.trim();
             if (tr && s2LiveTranscript) tr.textContent = `🗣️ "${s2LiveTranscript}"`;
+            updateS2LiveTranscriptUI(s2LiveTranscript);
           };
           s2Recog.onerror = () => {};
           s2Recog.start();
@@ -5415,13 +5657,20 @@
           analyser.getFloatTimeDomainData(timeData);
           const pitchInfo = estimatePitchHzAutocorrelation(timeData, s2AudioCtx.sampleRate || 48000);
           if (s2EnergySamples.length < 2000) s2EnergySamples.push(pitchInfo.rms);
-          if (pitchInfo.hz > 0 && s2PitchSamples.length < 2000) s2PitchSamples.push(pitchInfo.hz);
+          if (pitchInfo.hz > 0) {
+            s2LiveLastHz = pitchInfo.hz;
+            if (s2PitchSamples.length < 2000) s2PitchSamples.push(pitchInfo.hz);
+          }
+
+          for (let j = 0; j < 12; j++) {
+            s2LiveVuLevels[j] = Math.min(1, (freqData[j * 2] || 0) / 200);
+          }
 
           bars.forEach((bar, i) => {
             const val = freqData[i * 2] || 0;
             const h = Math.max(5, Math.min(24, Math.round((val / 255) * 24)));
             bar.style.height = `${h}px`;
-            bar.style.backgroundColor = val > 55 ? '#10b981' : val > 20 ? '#38bdf8' : '#334155';
+            bar.style.backgroundColor = val > 55 ? '#10b981' : val > 20 ? '#0EA5E9' : '#CBD5E1';
           });
           s2VuRaf = requestAnimationFrame(tick);
         };
@@ -5433,7 +5682,7 @@
       cancelAnimationFrame(s2VuRaf);
       document.querySelectorAll('#s2-vu-meter .vu-bar').forEach((bar) => {
         bar.style.height = '6px';
-        bar.style.backgroundColor = '#334155';
+        bar.style.backgroundColor = '#CBD5E1';
       });
       if (s2AudioCtx) { try { s2AudioCtx.close(); } catch (e) {} s2AudioCtx = null; }
       if (s2MicStream) { s2MicStream.getTracks().forEach((t) => t.stop()); s2MicStream = null; }
@@ -5441,6 +5690,7 @@
 
     function stopS2SpeechCapture() {
       s2Listening = false;
+      closeS2LiveSpeechOverlay();
       if (s2Recog) { try { s2Recog.onresult = null; s2Recog.stop(); } catch (e) {} s2Recog = null; }
       if (s2MediaRecorder && s2MediaRecorder.state !== 'inactive') {
         try { s2MediaRecorder.stop(); } catch (e) {}
@@ -5476,6 +5726,7 @@
       const captureDay = appState.currentDay;
       const elapsedSec = Math.max(0.5, (Date.now() - s2SpeechStartedAt) / 1000);
       s2Listening = false;
+      closeS2LiveSpeechOverlay();
       if (s2Recog) { try { s2Recog.onresult = null; s2Recog.stop(); } catch (e) {} s2Recog = null; }
 
       let recordedBlob = null;
