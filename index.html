@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ko" class="dark">
+<html lang="ko">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0e1014" />
+  <meta name="theme-color" content="#0EA5E9" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=16" />
+  <link rel="manifest" href="./manifest.webmanifest?v=22" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=16" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=16" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=16" />
@@ -21,26 +21,30 @@
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     /* =======================================================================
-       INDUSTRIAL PRECISION DESIGN SYSTEM (Braun × Apple HIG × HCI Ergonomics)
-       - Layered matte OLED-safe graphite surfaces (zero pure-black halation)
-       - Comfort-calibrated off-white typography (#F2F4F8, WCAG AAA ~13:1)
-       - Single signature emerald signal (#2BD499) + monochrome tactile CTA
+       WHITE & SKY-BLUE LIGHT DESIGN SYSTEM (Apple HIG × Clean Clinical Craft)
+       - Soft Ice White Canvas (#F4F8FC), Pure White Cards (#FFFFFF),
+         Soft Sky Tint Secondary (#EEF5FC), Crisp Sky Border (#DCE9F7)
+       - Deep Slate Primary Text (#0F172A, WCAG AAA), Muted Slate (#475569)
+       - Signature Sky-Blue Accent (#0EA5E9 / hover #0284C7 / soft #E0F2FE)
        ======================================================================= */
     :root {
-      --bg-base: #0e1014;
-      --bg-surface-1: #161920;
-      --bg-surface-2: #1e222b;
-      --bg-surface-3: #262b36;
-      --border-hairline: rgba(255, 255, 255, 0.075);
-      --border-strong: rgba(255, 255, 255, 0.14);
-      --text-primary: #f3f5f9;
-      --text-reading: #e3e8f0;
-      --text-secondary: #9ca5b6;
-      --text-muted: #6e7789;
-      --accent-signal: #2bd499;
-      --accent-tutor: #818cf8;
-      --cta-bg: #f4f6fa;
-      --cta-fg: #0e1014;
+      --bg-base: #F4F8FC;
+      --bg-surface-1: #FFFFFF;
+      --bg-surface-2: #EEF5FC;
+      --bg-surface-3: #E0F2FE;
+      --border-hairline: #DCE9F7;
+      --border-strong: #BDD6F0;
+      --text-primary: #0F172A;
+      --text-reading: #1E293B;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent-signal: #0EA5E9;
+      --accent-hover: #0284C7;
+      --accent-soft: #E0F2FE;
+      --accent-ink: #0369A1;
+      --accent-tutor: #0284C7;
+      --cta-bg: #0EA5E9;
+      --cta-fg: #FFFFFF;
       --space-1: 4px;
       --space-2: 8px;
       --space-3: 12px;
@@ -72,7 +76,7 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Apple HIG iPhone 17 Pro (6.3" 402pt) Calibrated Typography Scale (Clean Grid Alignment) */
+    /* Apple HIG iPhone 17 Pro (6.3" 402pt) Calibrated Typography Scale */
     .type-eyebrow {
       font-size: 11.5px;
       line-height: 1.35;
@@ -83,7 +87,7 @@
     .type-display {
       font-size: clamp(20px, 5vw, 23px);
       line-height: 1.38;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.025em;
       text-wrap: balance;
       color: var(--text-primary);
@@ -102,14 +106,14 @@
       font-weight: 450;
       letter-spacing: -0.012em;
       text-wrap: pretty;
-      color: #edf1f7;
+      color: #1E293B;
     }
     .type-sub {
       font-size: 14.5px;
       line-height: 1.6;
       font-weight: 400;
       text-wrap: pretty;
-      color: #a6b0c2;
+      color: #475569;
     }
 
     /* iPhone 17 Pro Mobile Readability & Zero-Overflow Guard */
@@ -125,53 +129,180 @@
       }
       .fixed-sentence-box {
         height: auto;
-        min-height: 108px;
-        max-height: 140px;
+        min-height: 104px;
+        max-height: 136px;
       }
       #fixed-control-cell-s2 {
-        max-height: 52vh;
-        max-height: 52dvh;
+        max-height: 54vh;
+        max-height: 54dvh;
         overflow-y: auto;
         -webkit-overflow-scrolling: touch;
       }
       .text-xs {
-        font-size: 14px !important;
-        line-height: 1.56 !important;
+        font-size: 13.5px !important;
+        line-height: 1.54 !important;
       }
       .text-\[11px\] {
-        font-size: 12.5px !important;
-        line-height: 1.46 !important;
+        font-size: 12px !important;
+        line-height: 1.44 !important;
       }
       .text-\[10px\] {
-        font-size: 11.5px !important;
-        line-height: 1.4 !important;
+        font-size: 11px !important;
+        line-height: 1.38 !important;
       }
       .text-sm {
-        font-size: 15px !important;
-        line-height: 1.6 !important;
+        font-size: 14.5px !important;
+        line-height: 1.58 !important;
       }
     }
 
-    /* Unified Industrial Surface Elevation Mapping (overrides dated navy tones cleanly) */
-    .bg-\[\#0b0e1a\] { background-color: #11141a !important; }
-    .bg-\[\#131829\] {
-      background-color: #171b22 !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 24px rgba(0, 0, 0, 0.28);
+    /* =======================================================================
+       WHITE & SKY-BLUE LIGHT THEME SURFACE & CONTRAST MAPPING
+       ======================================================================= */
+    .bg-\[\#0b0e1a\], .bg-\[\#101319\], .bg-\[\#11141a\], .bg-\[\#14171f\], .bg-\[\#0f1424\], .bg-\[\#1a1e27\] {
+      background-color: #EEF5FC !important;
     }
-    .bg-\[\#131829\]\/95 { background-color: rgba(20, 23, 30, 0.94) !important; }
-    .bg-\[\#0f1424\] { background-color: #12151c !important; }
-    .border-slate-800, .border-slate-800\/90, .border-slate-800\/80 { border-color: rgba(255, 255, 255, 0.075) !important; }
-    .border-slate-700, .border-slate-700\/80 { border-color: rgba(255, 255, 255, 0.12) !important; }
+    .bg-\[\#131829\] {
+      background-color: #FFFFFF !important;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.055), 0 1px 2px rgba(14, 165, 233, 0.05);
+    }
+    .bg-\[\#131829\]\/95 {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.06);
+    }
+    .bg-slate-800, .bg-slate-800\/90, .bg-slate-900 {
+      background-color: #EEF5FC !important;
+    }
+    .hover\:bg-slate-800:hover, .hover\:bg-slate-700:hover, .hover\:bg-\[\#232834\]:hover, .hover\:bg-\[\#1c202a\]:hover {
+      background-color: #E0F2FE !important;
+    }
+    .bg-white\/\[0\.04\], .bg-white\/\[0\.05\], .bg-white\/\[0\.06\], .bg-white\/\[0\.07\], .bg-white\/\[0\.1\] {
+      background-color: #EEF5FC !important;
+    }
+    .hover\:bg-white\/\[0\.09\]:hover, .hover\:bg-white\/\[0\.1\]:hover, .hover\:bg-white\/\[0\.11\]:hover, .hover\:bg-white\/\[0\.12\]:hover, .hover\:bg-white\/\[0\.13\]:hover {
+      background-color: #E0F2FE !important;
+    }
+    .bg-indigo-950\/45, .bg-indigo-950\/40 {
+      background-color: #E0F2FE !important;
+    }
+    .bg-rose-950\/60, .bg-rose-950\/35 {
+      background-color: #FFF1F2 !important;
+    }
+    .hover\:bg-rose-900\/70:hover {
+      background-color: #FFE4E6 !important;
+    }
+    .bg-black\/80, .bg-black\/85, .bg-\[\#0b0e1a\]\/80, .bg-\[\#0b0e1a\]\/75, .bg-\[\#0b0e1a\]\/70 {
+      background-color: rgba(15, 23, 42, 0.44) !important;
+    }
 
-    /* Precision Milled Hardware Icon Button */
+    /* Soft Sky Borders */
+    .border-slate-800, .border-slate-800\/90, .border-slate-800\/80,
+    .border-white\/\[0\.06\], .border-white\/\[0\.07\], .border-white\/\[0\.08\] {
+      border-color: #DCE9F7 !important;
+    }
+    .border-slate-700, .border-slate-700\/80,
+    .border-white\/10, .border-white\/12, .border-white\/15 {
+      border-color: #C7DDF4 !important;
+    }
+    .border-indigo-400\/70, .border-indigo-400\/65, .border-indigo-500\/60, .border-indigo-500\/45, .border-indigo-500\/40, .border-indigo-500\/35, .border-indigo-400\/40, .border-indigo-400\/35, .border-indigo-400\/30, .border-indigo-400\/20 {
+      border-color: #7DD3FC !important;
+    }
+
+    /* Crisp Light-Mode Text Contrast (WCAG AA/AAA) */
+    .text-\[\#F3F5F9\], .text-\[\#F5F7FA\], .text-\[\#E8EDF5\], .text-\[\#D7DFEB\], .text-\[\#CFD7E3\],
+    .text-slate-100, .text-slate-200, .text-zinc-100, .text-zinc-200 {
+      color: #0F172A !important;
+    }
+    .text-slate-300, .text-zinc-300, .text-zinc-300\/95, .text-zinc-300\/90 {
+      color: #334155 !important;
+    }
+    .text-slate-400, .text-zinc-400 {
+      color: #475569 !important;
+    }
+    .text-slate-500, .text-zinc-500, .text-slate-600, .text-zinc-600 {
+      color: #64748B !important;
+    }
+    .text-white:not(.keep-white):not(.sky-cta-3d):not(.sky-cta-3d-rose):not(.sky-seg-active):not(.ind-cta-primary):not(.bg-sky-500):not(.bg-sky-600):not(.bg-indigo-600):not(.bg-indigo-500):not(.bg-emerald-600):not(.bg-rose-600):not(.bg-rose-500) {
+      color: #0F172A !important;
+    }
+    .hover\:text-white:hover:not(.keep-white):not(.sky-cta-3d):not(.sky-seg-active) {
+      color: #0369A1 !important;
+    }
+
+    /* Harmonized High-Contrast Semantic Accent Colors on White */
+    .text-emerald-100, .text-emerald-200, .text-emerald-300, .text-emerald-400 { color: #047857 !important; }
+    .text-sky-100, .text-sky-200, .text-sky-300, .text-sky-400 { color: #0369A1 !important; }
+    .text-indigo-100, .text-indigo-200, .text-indigo-300, .text-indigo-400, .text-indigo-300\/90 { color: #0369A1 !important; }
+    .text-amber-100, .text-amber-200, .text-amber-300, .text-amber-300\/90, .text-amber-200\/90 { color: #B45309 !important; }
+    .text-rose-100, .text-rose-200, .text-rose-300, .text-rose-400 { color: #BE123C !important; }
+
+    /* Sky-Blue Primary & Soft Pastel Badge Surfaces */
+    .bg-indigo-600, .bg-indigo-500 {
+      background-color: #0EA5E9 !important;
+      color: #FFFFFF !important;
+    }
+    .hover\:bg-indigo-500:hover, .hover\:bg-indigo-400:hover {
+      background-color: #0284C7 !important;
+    }
+    .bg-indigo-500\/20, .bg-indigo-500\/18, .bg-indigo-500\/15, .bg-indigo-600\/25, .bg-sky-500\/20 {
+      background-color: #E0F2FE !important;
+    }
+    .hover\:bg-indigo-500\/30:hover, .hover\:bg-indigo-500\/28:hover, .hover\:bg-indigo-600\/35:hover, .hover\:bg-sky-500\/30:hover {
+      background-color: #BAE6FD !important;
+    }
+    .bg-emerald-500\/20, .bg-emerald-500\/15, .bg-emerald-400\/15, .bg-emerald-400\/12, .bg-emerald-400\/10, .bg-emerald-500\/10 {
+      background-color: #ECFDF5 !important;
+      border-color: #A7F3D0 !important;
+    }
+    .bg-amber-500\/20, .bg-amber-500\/15, .bg-amber-400\/15, .bg-amber-400\/10 {
+      background-color: #FEF3C7 !important;
+      border-color: #FDE68A !important;
+    }
+    .bg-rose-500\/20, .bg-rose-500\/15, .bg-rose-500\/10 {
+      background-color: #FFE4E6 !important;
+      border-color: #FECDD3 !important;
+    }
+    .bg-emerald-500 {
+      background-color: #0EA5E9 !important;
+      color: #FFFFFF !important;
+    }
+    .hover\:bg-emerald-400:hover {
+      background-color: #0284C7 !important;
+    }
+    .text-slate-950 {
+      color: #FFFFFF !important;
+    }
+    .bg-amber-500 .text-slate-950, .bg-amber-500.text-slate-950 {
+      color: #FFFFFF !important;
+    }
+    .bg-amber-500 {
+      background-color: #F59E0B !important;
+      color: #FFFFFF !important;
+    }
+
+    /* Form Controls in Light Mode */
+    input, textarea, select {
+      background-color: #F8FBFF !important;
+      color: #0F172A !important;
+      border-color: #CBDDF2 !important;
+    }
+    input::placeholder, textarea::placeholder {
+      color: #94A3B8 !important;
+    }
+    select option {
+      background-color: #FFFFFF;
+      color: #0F172A;
+    }
+
+    /* Clean Light Icon Button */
     .icon-key {
       width: 40px;
       height: 40px;
       border-radius: 13px;
-      background: #1a1e26;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055);
-      color: #b8c1d1;
+      background: #EEF5FC;
+      border: 1px solid #DCE9F7;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      color: #334155;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -179,41 +310,46 @@
       transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .icon-key:hover {
-      background: #232834;
-      color: #f4f6fa;
-      border-color: rgba(255, 255, 255, 0.16);
+      background: #E0F2FE;
+      color: #0369A1;
+      border-color: #7DD3FC;
     }
     .icon-key:active { transform: scale(0.94); }
 
-    /* 3-Tier Visual Weight Surfaces (Focal / Standard / Quiet Utility) */
+    /* 3-Tier Light Surfaces (Pure White Focal / Soft Sky Well) */
     .ind-card {
-      background: linear-gradient(180deg, #191d25 0%, #151820 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.055), 0 12px 32px rgba(0, 0, 0, 0.3);
+      background: #FFFFFF;
+      border: 1px solid #DCE9F7;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(14, 165, 233, 0.05);
     }
     .ind-card-featured {
-      background: linear-gradient(180deg, #1c212c 0%, #161a23 100%);
-      border: 1px solid rgba(129, 140, 248, 0.24);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 16px 38px rgba(0, 0, 0, 0.36);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
+      border: 1px solid #BAE6FD;
+      box-shadow: 0 8px 28px rgba(14, 165, 233, 0.10), 0 1px 3px rgba(15, 23, 42, 0.04);
     }
     .ind-card-quiet {
-      background: #13161d;
-      border: 1px solid rgba(255, 255, 255, 0.065);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+      background: #FFFFFF;
+      border: 1px solid #DCE9F7;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
     .ind-well {
-      background: #101319;
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.34);
+      background: #EEF5FC;
+      border: 1px solid #DCE9F7;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
     }
     .ind-cta-primary {
-      background: #f4f6fa;
-      color: #0e1014;
-      box-shadow: 0 8px 22px rgba(244, 246, 250, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.92);
-      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid #0284C7;
+      border-bottom: 3.5px solid #0369A1;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.28);
+      transition: transform 0.1s ease, filter 0.15s ease, box-shadow 0.15s ease;
     }
-    .ind-cta-primary:hover { background: #ffffff; }
-    .ind-cta-primary:active { transform: scale(0.985); }
+    .ind-cta-primary:hover { filter: brightness(1.03); }
+    .ind-cta-primary:active {
+      transform: translateY(1.5px);
+      border-bottom-width: 2px;
+    }
 
     .ind-pill-btn {
       min-height: 44px;
@@ -231,16 +367,198 @@
     .ind-pill-btn:active { transform: scale(0.97); }
 
     .ind-step-tile {
-      background: #12151c;
-      border: 1px solid rgba(255, 255, 255, 0.075);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      transition: transform 0.12s ease, border-color 0.18s ease, background-color 0.18s ease;
+      background: #F8FBFF;
+      border: 1px solid #DCE9F7;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+      transition: transform 0.12s ease, border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
     }
     .ind-step-tile:hover {
-      background: #181c25;
-      border-color: rgba(255, 255, 255, 0.16);
+      background: #F0F9FF;
+      border-color: #7DD3FC;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.10);
     }
     .ind-step-tile:active { transform: scale(0.985); }
+
+    /* =======================================================================
+       MODERN SKY-BLUE STEP 2 CONTROLS (Segmented / Toggle / Mode Chips / 3D CTA)
+       ======================================================================= */
+    .sky-segmented {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 13px;
+      background: #EEF5FC;
+      border: 1px solid #DCE9F7;
+    }
+    .sky-seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px 9px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      background: transparent;
+      border: 1px solid transparent;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+    .sky-seg-btn:hover:not(.sky-seg-active) {
+      color: #0369A1;
+      background: rgba(255, 255, 255, 0.7);
+    }
+    .sky-seg-btn.sky-seg-active {
+      background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 100%);
+      color: #FFFFFF !important;
+      font-weight: 800;
+      box-shadow: 0 2px 8px rgba(14, 165, 233, 0.30);
+    }
+    .sky-seg-btn.sky-seg-locked {
+      color: #94A3B8;
+    }
+
+    /* Animated Pill ON/OFF Slider Toggle */
+    .sky-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 5px 4px 8px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 1px solid #DCE9F7;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .sky-toggle-pill.is-on {
+      background: #F0F9FF;
+      border-color: #7DD3FC;
+    }
+    .sky-toggle-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748B;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .sky-toggle-pill.is-on .sky-toggle-label {
+      color: #0369A1;
+      font-weight: 800;
+    }
+    .sky-toggle-track {
+      position: relative;
+      width: 28px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #CBD5E1;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+    .sky-toggle-pill.is-on .sky-toggle-track {
+      background: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+    }
+    .sky-toggle-knob {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sky-toggle-pill.is-on .sky-toggle-knob {
+      transform: translateX(12px);
+    }
+
+    /* Clean 1.8px Line-SVG White Capsule Mode Chips */
+    .sky-mode-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 9px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      border: 1px solid #DCE9F7;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sky-mode-chip:hover {
+      border-color: #7DD3FC;
+      color: #0369A1;
+    }
+    .sky-mode-chip.is-active {
+      background: #E0F2FE;
+      border-color: #0EA5E9;
+      color: #0369A1 !important;
+      font-weight: 800;
+      box-shadow: 0 1px 4px rgba(14, 165, 233, 0.16);
+    }
+
+    /* Tactile 3D-Edge Sky-Blue / White Dock Buttons */
+    .sky-cta-3d {
+      background: linear-gradient(180deg, #38BDF8 0%, #0EA5E9 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid #0284C7;
+      border-bottom: 3.5px solid #0369A1;
+      box-shadow: 0 6px 16px rgba(14, 165, 233, 0.26);
+      transition: transform 0.08s ease, filter 0.15s ease;
+    }
+    .sky-cta-3d:hover { filter: brightness(1.03); }
+    .sky-cta-3d:active {
+      transform: translateY(1.5px);
+      border-bottom-width: 2px;
+    }
+    .sky-cta-3d-rose {
+      background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%) !important;
+      color: #FFFFFF !important;
+      border: 1px solid #BE123C;
+      border-bottom: 3.5px solid #9F1239;
+      box-shadow: 0 6px 16px rgba(225, 29, 72, 0.28);
+    }
+    .sky-btn-3d {
+      background: #FFFFFF !important;
+      color: #0F172A !important;
+      border: 1px solid #DCE9F7;
+      border-bottom: 3px solid #C2D9F0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .sky-btn-3d:hover {
+      background: #F0F9FF !important;
+      border-color: #7DD3FC;
+      border-bottom-color: #38BDF8;
+    }
+    .sky-btn-3d:active {
+      transform: translateY(1px);
+      border-bottom-width: 1.5px;
+    }
+    .sky-btn-3d.is-playing {
+      background: #E0F2FE !important;
+      border-color: #0EA5E9 !important;
+      border-bottom-color: #0284C7 !important;
+      color: #0369A1 !important;
+    }
+    .sky-btn-3d.is-paused {
+      background: #EEF5FC !important;
+      border-color: #94A3B8 !important;
+      border-bottom-color: #64748B !important;
+      color: #334155 !important;
+    }
 
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
@@ -320,8 +638,8 @@
     .diag-bar-track {
       height: 7px;
       border-radius: 9999px;
-      background: #0b0e1a;
-      border: 1px solid rgba(51, 65, 85, 0.8);
+      background: #E2EEF9;
+      border: 1px solid #DCE9F7;
       overflow: hidden;
     }
     .diag-bar-fill {
@@ -339,8 +657,8 @@
       position: absolute;
       inset: 10px 10px -8px 10px;
       border-radius: 1.5rem;
-      background: rgba(19, 24, 41, 0.65);
-      border: 1px solid rgba(51, 65, 85, 0.5);
+      background: rgba(224, 242, 254, 0.72);
+      border: 1px solid #DCE9F7;
       z-index: 0;
       pointer-events: none;
     }
@@ -348,8 +666,8 @@
       position: absolute;
       inset: 18px 20px -15px 20px;
       border-radius: 1.5rem;
-      background: rgba(19, 24, 41, 0.35);
-      border: 1px solid rgba(51, 65, 85, 0.3);
+      background: rgba(224, 242, 254, 0.42);
+      border: 1px solid #E2EEF9;
       z-index: 0;
       pointer-events: none;
     }
@@ -435,8 +753,8 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #0b0e1a; }
-    ::-webkit-scrollbar-thumb { background: #2d3753; border-radius: 9999px; }
+    ::-webkit-scrollbar-track { background: #EEF5FC; }
+    ::-webkit-scrollbar-thumb { background: #BAE6FD; border-radius: 9999px; }
   </style>
 </head>
 <body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
@@ -456,9 +774,9 @@
       <div class="relative z-10 flex items-center gap-3.5">
         <div class="relative w-[88px] h-[88px] shrink-0 flex items-center justify-center">
           <div id="s2-pop-halo" class="score-halo absolute inset-0.5 rounded-full border-2 border-emerald-400/50"></div>
-          <svg class="w-[88px] h-[88px] -rotate-90 drop-shadow-[0_0_10px_rgba(16,185,129,0.35)]" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="#1e293b" stroke-width="9"></circle>
-            <circle id="s2-pop-ring" cx="60" cy="60" r="52" fill="none" stroke="#10b981" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;"></circle>
+          <svg class="w-[88px] h-[88px] -rotate-90 drop-shadow-[0_2px_8px_rgba(14,165,233,0.22)]" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#DCE9F7" stroke-width="9"></circle>
+            <circle id="s2-pop-ring" cx="60" cy="60" r="52" fill="none" stroke="#0EA5E9" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;"></circle>
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
             <div class="flex items-baseline justify-center">
@@ -491,11 +809,11 @@
             <span><span class="inline-block w-2 h-0.5 bg-emerald-400 align-middle mr-1"></span>내 발화 음역·호흡</span>
           </div>
           <svg id="s2-prosody-svg" viewBox="0 0 320 56" class="w-full h-12 overflow-visible">
-            <line x1="0" y1="14" x2="320" y2="14" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-            <line x1="0" y1="28" x2="320" y2="28" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-            <line x1="0" y1="42" x2="320" y2="42" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-            <path id="s2-native-curve" d="M 4 28 Q 80 14, 160 28 T 316 38" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85"></path>
-            <path id="s2-user-curve" d="" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"></path>
+            <line x1="0" y1="14" x2="320" y2="14" stroke="#DCE9F7" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="28" x2="320" y2="28" stroke="#DCE9F7" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="42" x2="320" y2="42" stroke="#DCE9F7" stroke-width="1" stroke-dasharray="3 3"></line>
+            <path id="s2-native-curve" d="M 4 28 Q 80 14, 160 28 T 316 38" fill="none" stroke="#0EA5E9" stroke-width="2.2" stroke-linecap="round" opacity="0.9"></path>
+            <path id="s2-user-curve" d="" fill="none" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"></path>
           </svg>
         </div>
 
@@ -809,31 +1127,52 @@
       </div>
     </section>
 
-    <!-- STEP 2 FIXED TOP CARD DECK CELL (PROGRESSIVE SCAFFOLDING) -->
-    <section id="fixed-control-cell-s2" class="hidden shrink-0 bg-[#131829] border-b border-slate-800/90 px-3 sm:px-4 pt-2.5 pb-3.5 z-20">
+    <!-- STEP 2 FIXED TOP CARD DECK CELL (PROGRESSIVE SCAFFOLDING · WHITE & SKY-BLUE) -->
+    <section id="fixed-control-cell-s2" class="hidden shrink-0 bg-white border-b border-[#DCE9F7] px-3 sm:px-4 pt-2.5 pb-3.5 z-20">
       <div class="max-w-3xl mx-auto space-y-2.5">
-        <!-- Stage Tabs & Mode Toggles -->
+        <!-- Stage Segmented Control & ON/OFF Slider Toggles -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button onclick="selectS2Stage('A')" id="s2-stg-A" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white cursor-pointer shrink-0">Part A (0/4)</button>
-            <button onclick="selectS2Stage('B')" id="s2-stg-B" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-slate-500 border border-slate-800 cursor-pointer shrink-0">🔒 Part B (0/4)</button>
-            <button onclick="selectS2Stage('C')" id="s2-stg-C" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-slate-500 border border-slate-800 cursor-pointer shrink-0">🔒 Part C (0/4)</button>
-            <button onclick="selectS2Stage('FINAL')" id="s2-stg-FINAL" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-slate-500 border border-slate-800 cursor-pointer shrink-0">🔒 원테이크</button>
+          <div class="sky-segmented overflow-x-auto no-scrollbar min-w-0">
+            <button type="button" onclick="selectS2Stage('A')" id="s2-stg-A" class="sky-seg-btn sky-seg-active">Part A (0/4)</button>
+            <button type="button" onclick="selectS2Stage('B')" id="s2-stg-B" class="sky-seg-btn sky-seg-locked"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Part B (0/4)</span></button>
+            <button type="button" onclick="selectS2Stage('C')" id="s2-stg-C" class="sky-seg-btn sky-seg-locked"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>Part C (0/4)</span></button>
+            <button type="button" onclick="selectS2Stage('FINAL')" id="s2-stg-FINAL" class="sky-seg-btn sky-seg-locked"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span>원테이크</span></button>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
-            <button onclick="toggleS2AutoContinue()" id="btn-s2-auto" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 cursor-pointer">🔁 자동</button>
-            <button onclick="toggleS2FreePractice()" id="btn-s2-free" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] border border-slate-700 text-slate-400 hover:text-white cursor-pointer">🔓 자유</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="toggleS2AutoContinue()" id="btn-s2-auto" role="switch" aria-checked="true" class="sky-toggle-pill is-on" title="자동 연속 진행 켜기/끄기">
+              <span class="sky-toggle-label">자동</span>
+              <span class="sky-toggle-track"><span class="sky-toggle-knob"></span></span>
+            </button>
+            <button type="button" onclick="toggleS2FreePractice()" id="btn-s2-free" role="switch" aria-checked="false" class="sky-toggle-pill" title="모든 파트 자유 연습 잠금 해제">
+              <span class="sky-toggle-label">자유</span>
+              <span class="sky-toggle-track"><span class="sky-toggle-knob"></span></span>
+            </button>
           </div>
         </div>
 
-        <!-- Progressive Scaffolding Mode Pills + Card Dots -->
+        <!-- Progressive Scaffolding Mode Chips (1.8px Line SVG) + Card Dots -->
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button onclick="setS2SubMode('both')" id="s2sm-both" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white cursor-pointer shrink-0">👀대본</button>
-            <button onclick="setS2SubMode('cloze')" id="s2sm-cloze" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-sky-300 border border-sky-500/30 cursor-pointer shrink-0">🧩빈칸</button>
-            <button onclick="setS2SubMode('initials')" id="s2sm-initials" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-indigo-300 border border-indigo-500/30 cursor-pointer shrink-0">🔤초성</button>
-            <button onclick="setS2SubMode('recall')" id="s2sm-recall" class="px-2 py-1 rounded-lg text-[11px] font-extrabold bg-[#0b0e1a] text-amber-300 border border-amber-500/30 cursor-pointer shrink-0">🧠백지</button>
-            <button onclick="setS2SubMode('blind')" id="s2sm-blind" class="px-2 py-1 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-slate-400 cursor-pointer shrink-0">🎧소리만</button>
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" onclick="setS2SubMode('both')" id="s2sm-both" class="sky-mode-chip is-active">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>대본</span>
+            </button>
+            <button type="button" onclick="setS2SubMode('cloze')" id="s2sm-cloze" class="sky-mode-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2" stroke-dasharray="4 3"/><path d="M8 12h8"/></svg>
+              <span>빈칸</span>
+            </button>
+            <button type="button" onclick="setS2SubMode('initials')" id="s2sm-initials" class="sky-mode-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19 10 5l6 14"/><path d="M6.5 14h7"/><path d="M18 19h2"/></svg>
+              <span>초성</span>
+            </button>
+            <button type="button" onclick="setS2SubMode('recall')" id="s2sm-recall" class="sky-mode-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-3.5 10.85c.5.37.8.96.8 1.58V16h5.4v-.57c0-.62.3-1.21.8-1.58A6 6 0 0 0 12 3Z"/><path d="M9.5 19h5"/><path d="M10.5 22h3"/></svg>
+              <span>백지</span>
+            </button>
+            <button type="button" onclick="setS2SubMode('blind')" id="s2sm-blind" class="sky-mode-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+              <span>소리만</span>
+            </button>
           </div>
           <div id="s2-card-dots" class="flex items-center gap-1.5 shrink-0"></div>
         </div>
@@ -842,47 +1181,55 @@
         <div class="s2-card-deck pb-2">
           <div class="s2-card-ghost-2"></div>
           <div class="s2-card-ghost-1"></div>
-          <div id="s2-focus-card" class="relative z-10 bg-[#0b0e1a] border border-slate-700/80 rounded-3xl p-3.5 sm:p-4 shadow-xl space-y-2.5">
+          <div id="s2-focus-card" class="relative z-10 bg-white border border-[#DCE9F7] rounded-3xl p-3.5 sm:p-4 shadow-[0_8px_24px_rgba(14,165,233,0.10)] space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
-                <button onclick="s2PrevCard()" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-extrabold cursor-pointer shrink-0">◀</button>
-                <span id="s2-meta-index" class="px-2 py-1 rounded-lg bg-indigo-500/20 text-indigo-200 text-[11px] font-extrabold shrink-0">Part A · 1 / 4</span>
-                <button onclick="s2NextCard()" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-200 text-xs font-extrabold cursor-pointer shrink-0">▶</button>
+                <button type="button" onclick="s2PrevCard()" class="w-8 h-8 rounded-lg bg-[#EEF5FC] hover:bg-[#E0F2FE] border border-[#DCE9F7] text-[#334155] flex items-center justify-center cursor-pointer shrink-0" aria-label="이전 문장">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+                <span id="s2-meta-index" class="px-2.5 py-1 rounded-lg bg-[#E0F2FE] border border-[#BAE6FD] text-[#0369A1] text-[11px] font-extrabold shrink-0">Part A · 1 / 4</span>
+                <button type="button" onclick="s2NextCard()" class="w-8 h-8 rounded-lg bg-[#EEF5FC] hover:bg-[#E0F2FE] border border-[#DCE9F7] text-[#334155] flex items-center justify-center cursor-pointer shrink-0" aria-label="다음 문장">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </button>
               </div>
               <div class="flex items-center gap-1.5 min-w-0">
-                <span id="s2-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-300 truncate">대기 중</span>
-                <button onclick="openSocraticTutorForStep2()" id="btn-s2-tutor" class="w-8 h-8 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/35 text-indigo-200 text-xs cursor-pointer shrink-0" title="AI 소크라테스 튜터 해설">🧠</button>
-                <button onclick="s2PinCurrentToAnki()" id="btn-s2-pin" class="w-8 h-8 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 text-xs cursor-pointer shrink-0" title="오답노트에 담기">📌</button>
+                <span id="s2-status-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#EEF5FC] border border-[#DCE9F7] text-[#475569] truncate">대기 중</span>
+                <button type="button" onclick="openSocraticTutorForStep2()" id="btn-s2-tutor" class="w-8 h-8 rounded-lg bg-[#E0F2FE] hover:bg-[#BAE6FD] border border-[#7DD3FC] text-[#0369A1] flex items-center justify-center cursor-pointer shrink-0" title="AI 소크라테스 튜터 해설" aria-label="튜터 해설">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 4.5-9 4.5-9-4.5L12 3z"/><path d="M6 9.5v5.5c0 1.8 2.7 3.5 6 3.5s6-1.7 6-3.5V9.5"/></svg>
+                </button>
+                <button type="button" onclick="s2PinCurrentToAnki()" id="btn-s2-pin" class="w-8 h-8 rounded-lg bg-[#FEF3C7] hover:bg-[#FDE68A] border border-[#FCD34D] text-[#B45309] flex items-center justify-center cursor-pointer shrink-0" title="오답노트에 담기" aria-label="오답노트에 담기">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+                </button>
               </div>
             </div>
 
-            <div onclick="s2PlayAudioOnly()" role="button" tabindex="0" title="탭하여 원어민 발음 바로 듣기" class="fixed-sentence-box flex flex-col items-center justify-center text-center px-2 py-1.5 space-y-2 rounded-2xl cursor-pointer hover:bg-white/[0.03] active:scale-[0.99] transition">
-              <p id="s2-cell-en" class="text-[18px] sm:text-[21px] font-extrabold text-white leading-[1.45] tracking-tight"></p>
-              <p id="s2-cell-ko" class="text-[14.5px] sm:text-[16px] text-slate-300 leading-[1.55] max-w-xl"></p>
-              <p id="s2-cell-tip" class="text-[13px] font-semibold text-amber-300/90"></p>
+            <div onclick="s2PlayAudioOnly()" role="button" tabindex="0" title="탭하여 원어민 발음 바로 듣기" class="fixed-sentence-box flex flex-col items-center justify-center text-center px-2 py-1.5 space-y-2 rounded-2xl cursor-pointer hover:bg-[#F4F8FC] active:scale-[0.99] transition">
+              <p id="s2-cell-en" class="text-[18px] sm:text-[21px] font-extrabold text-[#0F172A] leading-[1.45] tracking-tight"></p>
+              <p id="s2-cell-ko" class="text-[14.5px] sm:text-[16px] text-[#475569] leading-[1.55] max-w-xl"></p>
+              <p id="s2-cell-tip" class="text-[13px] font-semibold text-[#0284C7]"></p>
             </div>
 
             <!-- Live VU Meter + Transcript + Score Ring -->
-            <div class="fixed-s2-feedback-strip bg-[#131829] border border-slate-800 rounded-xl px-2.5 flex items-center justify-between gap-2">
+            <div class="fixed-s2-feedback-strip bg-[#EEF5FC] border border-[#DCE9F7] rounded-xl px-2.5 flex items-center justify-between gap-2">
               <div id="s2-vu-meter" class="flex items-center gap-0.5 h-6 shrink-0">
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
-                <span class="vu-bar bg-slate-700" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
+                <span class="vu-bar bg-slate-300" style="height:6px"></span>
               </div>
-              <span id="s2-transcript-text" class="text-xs text-slate-400 truncate flex-1 min-w-0 text-left">🎤 문장을 탭하거나 하단 버튼으로 시작하세요.</span>
-              <button type="button" id="btn-s2-score-ring-trigger" onclick="openS2DiagPopup()" title="음역·발음·호흡·박자 그래프 팝업으로 보기" class="flex items-center gap-1.5 shrink-0 rounded-lg px-1 py-0.5 hover:bg-white/[0.06] active:scale-95 transition cursor-pointer">
-                <span id="s2-accuracy-pill" class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-extrabold text-slate-300 shrink-0">대기</span>
+              <span id="s2-transcript-text" class="text-xs text-[#475569] truncate flex-1 min-w-0 text-left">문장을 탭하거나 하단 버튼으로 시작하세요.</span>
+              <button type="button" id="btn-s2-score-ring-trigger" onclick="openS2DiagPopup()" title="음역·발음·호흡·박자 그래프 팝업으로 보기" class="flex items-center gap-1.5 shrink-0 rounded-lg px-1 py-0.5 hover:bg-[#E0F2FE] active:scale-95 transition cursor-pointer">
+                <span id="s2-accuracy-pill" class="px-2 py-0.5 rounded-md bg-white border border-[#DCE9F7] text-[10px] font-extrabold text-[#475569] shrink-0">대기</span>
                 <div class="relative w-8 h-8 flex items-center justify-center">
                   <svg class="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
-                    <circle cx="18" cy="18" r="15" fill="none" stroke="#1e293b" stroke-width="3"></circle>
-                    <circle id="s2-score-ring" cx="18" cy="18" r="15" fill="none" stroke="#6366f1" stroke-width="3" stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round"></circle>
+                    <circle cx="18" cy="18" r="15" fill="none" stroke="#DCE9F7" stroke-width="3"></circle>
+                    <circle id="s2-score-ring" cx="18" cy="18" r="15" fill="none" stroke="#0EA5E9" stroke-width="3" stroke-dasharray="94.2" stroke-dashoffset="94.2" stroke-linecap="round"></circle>
                   </svg>
-                  <span id="s2-score-ring-text" class="absolute text-[9px] font-black text-white">--</span>
+                  <span id="s2-score-ring-text" class="absolute text-[9px] font-black text-[#0F172A]">--</span>
                 </div>
               </button>
             </div>
@@ -911,9 +1258,12 @@
 
         <!-- STEP 2 LOWER: COMPACT PROSODY POPUP TRIGGER + COLLAPSIBLE PART LIST & 9 KEY EXPRESSIONS -->
         <div id="view-step2-lower" class="hidden space-y-3 pb-4">
-          <button type="button" id="btn-s2-open-diag" onclick="openS2DiagPopup()" class="w-full bg-[#131829] hover:bg-[#1a2033] border border-indigo-500/35 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer active:scale-[0.99] transition">
-            <span class="text-xs font-extrabold text-indigo-200 truncate">🧬 음역·발음·호흡·박자 그래프 팝업으로 보기</span>
-            <span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-extrabold shrink-0">팝업 열기 ↗</span>
+          <button type="button" id="btn-s2-open-diag" onclick="openS2DiagPopup()" class="w-full bg-white hover:bg-[#F0F9FF] border border-[#BAE6FD] rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer shadow-[0_2px_10px_rgba(14,165,233,0.08)] active:scale-[0.99] transition">
+            <span class="inline-flex items-center gap-2 text-xs font-extrabold text-[#0369A1] truncate">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0"><path d="M2 12h3l2.5-6 4 12 3-8 2.5 2H22"/></svg>
+              <span class="truncate">음역·발음·호흡·박자 그래프 팝업으로 보기</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-[#E0F2FE] border border-[#7DD3FC] text-[#0369A1] text-[10px] font-extrabold shrink-0">팝업 열기 ↗</span>
           </button>
 
           <details class="bg-[#131829] border border-slate-800 rounded-2xl p-3.5" open>
@@ -1055,33 +1405,48 @@
       </div>
     </footer>
 
-    <!-- STEP 2 BOTTOM THUMB-ZONE DOCK -->
-    <footer id="bottom-thumb-dock-s2" class="hidden thumb-dock shrink-0 bg-[#131829]/95 backdrop-blur-xl border-t border-white/[0.08] px-3 pt-2.5 z-30">
+    <!-- STEP 2 BOTTOM THUMB-ZONE DOCK (WHITE & SKY-BLUE TACTILE 3D-EDGE) -->
+    <footer id="bottom-thumb-dock-s2" class="hidden thumb-dock shrink-0 bg-white/95 backdrop-blur-xl border-t border-[#DCE9F7] px-3 pt-2.5 z-30 shadow-[0_-6px_24px_rgba(15,23,42,0.06)]">
       <div class="max-w-3xl mx-auto">
         <div id="s2-actions-part" class="space-y-2">
-          <button id="btn-s2-main" onclick="handleS2MainButton()" class="touch-cta ind-cta-primary w-full px-4 rounded-2xl font-bold text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2">▶ 원어민 듣고 따라 말하기</button>
+          <button type="button" id="btn-s2-main" onclick="handleS2MainButton()" class="touch-cta sky-cta-3d keep-white w-full px-4 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>원어민 듣고 따라 말하기 (자동 연속)</span>
+          </button>
           <div class="grid grid-cols-5 gap-1.5">
-            <button onclick="s2PlayAudioOnly()" class="touch-std rounded-xl bg-[#0b0e1a] hover:bg-slate-800 border border-slate-700 text-slate-200 text-[11px] font-bold cursor-pointer">🔊 듣기</button>
-            <button id="btn-s2-mic-only" onclick="s2ToggleMicOrStop()" class="touch-std rounded-xl bg-[#0b0e1a] hover:bg-slate-800 border border-slate-700 text-rose-300 text-[11px] font-bold cursor-pointer">🎤 말하기</button>
-            <button onclick="s2PlayUserRecording()" class="touch-std rounded-xl bg-[#0b0e1a] hover:bg-slate-800 border border-slate-700 text-sky-300 text-[11px] font-bold cursor-pointer">🎧 내 발음</button>
-            <button id="btn-s2-speed" onclick="cycleS2Speed()" class="touch-std rounded-xl bg-[#0b0e1a] hover:bg-slate-800 border border-slate-700 text-emerald-300 text-[11px] font-extrabold cursor-pointer">0.9x</button>
-            <button onclick="s2SelfPassCurrent()" class="touch-std rounded-xl bg-[#0b0e1a] hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-[11px] font-bold cursor-pointer">✓ 통과</button>
+            <button type="button" id="btn-s2-listen" onclick="s2PlayAudioOnly()" class="touch-std sky-btn-3d rounded-xl text-[11px] font-extrabold cursor-pointer px-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              <span>듣기</span>
+            </button>
+            <button type="button" id="btn-s2-mic-only" onclick="s2ToggleMicOrStop()" class="touch-std sky-btn-3d rounded-xl text-[11px] font-extrabold cursor-pointer px-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              <span class="text-[#BE123C]">말하기</span>
+            </button>
+            <button type="button" id="btn-s2-my-audio" onclick="s2PlayUserRecording()" class="touch-std sky-btn-3d rounded-xl text-[11px] font-extrabold cursor-pointer px-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+              <span class="text-[#0369A1]">내 발음</span>
+            </button>
+            <button type="button" id="btn-s2-speed" onclick="cycleS2Speed()" class="touch-std sky-btn-3d rounded-xl text-[#0369A1] text-[11px] font-extrabold tabular-nums cursor-pointer px-1">0.9x</button>
+            <button type="button" id="btn-s2-pass" onclick="s2SelfPassCurrent()" class="touch-std sky-btn-3d rounded-xl text-[11px] font-extrabold cursor-pointer px-1">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <span class="text-[#047857]">통과</span>
+            </button>
           </div>
         </div>
 
         <div id="s2-actions-final" class="hidden space-y-2.5">
           <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-slate-300">원테이크 진행률</span>
-            <span id="s2-final-progress-text" class="font-extrabold text-emerald-400">0 / 12 문장</span>
+            <span class="font-bold text-[#334155]">원테이크 진행률</span>
+            <span id="s2-final-progress-text" class="font-extrabold text-[#0284C7]">0 / 12 문장</span>
           </div>
-          <div class="w-full h-2 bg-[#0b0e1a] rounded-full overflow-hidden border border-slate-800">
-            <div id="s2-final-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          <div class="w-full h-2 bg-[#EEF5FC] rounded-full overflow-hidden border border-[#DCE9F7]">
+            <div id="s2-final-progress-bar" class="h-full bg-[#0EA5E9] transition-all duration-300" style="width: 0%"></div>
           </div>
           <div class="flex items-center gap-2 text-xs">
-            <button id="s2gap-400" onclick="setS2FinalGap(400)" class="touch-std px-3 rounded-xl font-bold bg-indigo-600 text-white cursor-pointer">동시 쉐도잉 (0.4초)</button>
-            <button id="s2gap-1500" onclick="setS2FinalGap(1500)" class="touch-std px-3 rounded-xl font-bold bg-[#0b0e1a] text-slate-400 border border-slate-700 cursor-pointer">여유 간격 (1.5초)</button>
+            <button type="button" id="s2gap-400" onclick="setS2FinalGap(400)" class="touch-std px-3 rounded-xl font-bold bg-[#0EA5E9] text-white keep-white cursor-pointer">동시 쉐도잉 (0.4초)</button>
+            <button type="button" id="s2gap-1500" onclick="setS2FinalGap(1500)" class="touch-std sky-btn-3d px-3 rounded-xl font-bold cursor-pointer">여유 간격 (1.5초)</button>
           </div>
-          <button id="btn-s2-final-run" onclick="toggleS2FinalShadowing()" class="touch-cta w-full px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base cursor-pointer shadow-lg shadow-emerald-500/20">🔥 전체 12문장 원테이크 동시 쉐도잉 시작</button>
+          <button type="button" id="btn-s2-final-run" onclick="toggleS2FinalShadowing()" class="touch-cta sky-cta-3d keep-white w-full px-4 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer">전체 12문장 원테이크 동시 쉐도잉 시작</button>
         </div>
       </div>
     </footer>
@@ -2692,11 +3057,11 @@
         if (!container) return;
         const el = document.createElement('div');
         const colors = {
-          success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
-          error: 'bg-rose-950/95 border-rose-500/60 text-rose-100',
-          info: 'bg-slate-900/95 border-indigo-500/50 text-slate-100'
+          success: 'bg-white border-emerald-400 text-[#065F46]',
+          error: 'bg-white border-rose-400 text-[#9F1239]',
+          info: 'bg-white border-[#7DD3FC] text-[#0F172A]'
         };
-        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-2xl border text-xs font-bold shadow-xl backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
+        el.className = `pointer-events-auto px-3.5 py-2.5 rounded-2xl border text-xs font-bold shadow-[0_10px_28px_rgba(15,23,42,0.12)] backdrop-blur-md transition-all duration-300 ${colors[type] || colors.info}`;
         el.textContent = String(msg ?? '');
         container.appendChild(el);
         setTimeout(() => {
@@ -3308,6 +3673,7 @@
       setWavePlaying(false);
       const btn = document.getElementById('btn-cell-play');
       if (btn) btn.textContent = '▶ 원어민 재생';
+      if (typeof setS2PlaybackUiState === 'function') setS2PlaybackUiState('idle');
     }
 
     async function playBlobViaWebAudio(blob, speed, volume, myToken, onEnded) {
@@ -3887,11 +4253,11 @@
         if (!pill) return;
         const acc = isStepAccessible(st);
         if (st === step) {
-          pill.className = 'step-pill touch-std px-3 rounded-xl text-xs font-bold cursor-pointer shrink-0 bg-[#F4F6FA] text-[#0E1014]';
+          pill.className = 'step-pill touch-std px-3 rounded-xl text-xs font-extrabold cursor-pointer shrink-0 bg-[#0EA5E9] text-white keep-white shadow-[0_3px_10px_rgba(14,165,233,0.28)]';
         } else if (acc) {
-          pill.className = 'step-pill touch-std px-3 rounded-xl text-xs font-semibold cursor-pointer shrink-0 bg-[#14171f] text-zinc-300 border border-white/10';
+          pill.className = 'step-pill touch-std px-3 rounded-xl text-xs font-semibold cursor-pointer shrink-0 bg-[#EEF5FC] text-[#334155] border border-[#DCE9F7]';
         } else {
-          pill.className = 'step-pill touch-std px-3 rounded-xl text-xs font-medium cursor-pointer shrink-0 bg-[#101319] text-zinc-600 border border-white/[0.06]';
+          pill.className = 'step-pill touch-std px-3 rounded-xl text-xs font-medium cursor-pointer shrink-0 bg-[#F8FBFF] text-[#94A3B8] border border-[#E2EEF9]';
         }
       });
 
@@ -4361,40 +4727,28 @@
       s2AutoContinue = !s2AutoContinue;
       const btn = document.getElementById('btn-s2-auto');
       if (btn) {
-        btn.textContent = s2AutoContinue ? '🔁 자동' : '✋ 수동';
-        btn.className = s2AutoContinue
-          ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-emerald-500/20 border border-emerald-500/45 text-emerald-300 cursor-pointer'
-          : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] border border-slate-700 text-slate-400 cursor-pointer';
+        btn.classList.toggle('is-on', s2AutoContinue);
+        btn.setAttribute('aria-checked', String(s2AutoContinue));
       }
+      updateS2ActionButtons();
     }
 
     function toggleS2FreePractice() {
       s2FreePractice = !s2FreePractice;
       const btn = document.getElementById('btn-s2-free');
       if (btn) {
-        btn.textContent = s2FreePractice ? '🔓 자유 ON' : '🔓 자유';
-        btn.className = s2FreePractice
-          ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-amber-500/20 border border-amber-500/45 text-amber-300 cursor-pointer'
-          : 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] border border-slate-700 text-slate-400 cursor-pointer';
+        btn.classList.toggle('is-on', s2FreePractice);
+        btn.setAttribute('aria-checked', String(s2FreePractice));
       }
       renderS2StageTabs();
     }
 
     function setS2SubMode(mode) {
       s2SubMode = mode;
-      const styles = {
-        both: 'bg-indigo-600 text-white',
-        cloze: 'bg-sky-600 text-white',
-        initials: 'bg-indigo-500 text-white',
-        recall: 'bg-amber-500 text-slate-950',
-        blind: 'bg-slate-700 text-white'
-      };
       ['both', 'cloze', 'initials', 'recall', 'blind'].forEach((m) => {
         const b = document.getElementById(`s2sm-${m}`);
         if (!b) return;
-        b.className = m === mode
-          ? `px-2 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer shrink-0 ${styles[m]}`
-          : 'px-2 py-1 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-slate-400 border border-slate-800 cursor-pointer shrink-0';
+        b.classList.toggle('is-active', m === mode);
       });
       renderS2TopCell();
     }
@@ -4404,7 +4758,7 @@
       return words.map((w, i) => {
         const clean = w.replace(/[^a-zA-Z]/g, '');
         if (clean.length >= 4 && i % 2 === 1) {
-          return `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 font-mono text-sm">____</span>`;
+          return `<span class="inline-block px-1.5 py-0.5 mx-0.5 rounded bg-[#E0F2FE] border border-[#7DD3FC] text-[#0369A1] font-mono text-sm">____</span>`;
         }
         return escapeHtml(w);
       }).join(' ');
@@ -4415,29 +4769,32 @@
         const m = w.match(/^([^a-zA-Z]*)([a-zA-Z])([a-zA-Z']*)(.*)$/);
         if (!m) return escapeHtml(w);
         const mask = '_'.repeat(Math.min(5, Math.max(1, m[3].length)));
-        return `${escapeHtml(m[1])}<span class="text-indigo-300 font-extrabold">${escapeHtml(m[2])}</span><span class="text-slate-600">${mask}</span>${escapeHtml(m[4])}`;
+        return `${escapeHtml(m[1])}<span class="text-[#0284C7] font-extrabold">${escapeHtml(m[2])}</span><span class="text-[#94A3B8]">${mask}</span>${escapeHtml(m[4])}`;
       }).join(' ');
     }
 
     function renderS2StageTabs() {
       const prog = getDayProg();
+      const lockSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+      const checkSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const zapSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
+
       ['A', 'B', 'C', 'FINAL'].forEach((st) => {
         const btn = document.getElementById(`s2-stg-${st}`);
         if (!btn) return;
         const unlocked = isS2StageUnlocked(st);
         const indices = getStageIndices(st);
         const doneCnt = indices.filter((i) => prog.s2Repeated.includes(i)).length;
-        const label = st === 'FINAL'
-          ? (prog.s2FinalDone ? '✓ 원테이크' : (unlocked ? '🔥 원테이크' : '🔒 원테이크'))
-          : `${unlocked ? '' : '🔒 '}Part ${st} (${doneCnt}/${indices.length})`;
-        btn.textContent = label;
-        if (s2Stage === st) {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-indigo-600 text-white cursor-pointer shrink-0';
-        } else if (unlocked) {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-slate-200 border border-slate-700 cursor-pointer shrink-0';
+        if (st === 'FINAL') {
+          if (prog.s2FinalDone) btn.innerHTML = `${checkSvg}<span>원테이크</span>`;
+          else if (unlocked) btn.innerHTML = `${zapSvg}<span>원테이크</span>`;
+          else btn.innerHTML = `${lockSvg}<span>원테이크</span>`;
         } else {
-          btn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-[#0b0e1a] text-slate-600 border border-slate-800 cursor-pointer shrink-0';
+          btn.innerHTML = `${unlocked ? '' : lockSvg}<span>Part ${st} (${doneCnt}/${indices.length})</span>`;
         }
+        btn.className = s2Stage === st
+          ? 'sky-seg-btn sky-seg-active keep-white'
+          : (unlocked ? 'sky-seg-btn' : 'sky-seg-btn sky-seg-locked');
       });
     }
 
@@ -4505,7 +4862,7 @@
         dots.innerHTML = indices.map((gi) => {
           const isCur = gi === s2ActiveIdx;
           const isPass = prog.s2Repeated.includes(gi);
-          return `<button onclick="selectS2Sentence(${gi})" class="w-2.5 h-2.5 rounded-full cursor-pointer transition ${isCur ? 'bg-indigo-400 scale-125' : isPass ? 'bg-emerald-400' : 'bg-slate-700'}"></button>`;
+          return `<button onclick="selectS2Sentence(${gi})" class="w-2.5 h-2.5 rounded-full cursor-pointer transition ${isCur ? 'bg-[#0EA5E9] scale-125 shadow-[0_0_6px_rgba(14,165,233,0.45)]' : isPass ? 'bg-emerald-500' : 'bg-[#CBD5E1]'}"></button>`;
         }).join('');
       }
 
@@ -4789,6 +5146,35 @@
       }).join('');
     }
 
+    function setS2PlaybackUiState(state = 'idle') {
+      const listenBtn = document.getElementById('btn-s2-listen');
+      const statusBadge = document.getElementById('s2-status-badge');
+      const playSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0EA5E9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+      const waveSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#0284C7" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+      const pauseSvg = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
+      if (listenBtn) {
+        listenBtn.classList.remove('is-playing', 'is-paused');
+        if (state === 'playing') {
+          listenBtn.classList.add('is-playing');
+          listenBtn.innerHTML = `${waveSvg}<span>재생 중</span>`;
+        } else if (state === 'paused') {
+          listenBtn.classList.add('is-paused');
+          listenBtn.innerHTML = `${pauseSvg}<span>멈춤</span>`;
+        } else {
+          listenBtn.innerHTML = `${playSvg}<span>듣기</span>`;
+        }
+      }
+      if (statusBadge && activeStep === 'step2') {
+        if (state === 'playing') {
+          statusBadge.textContent = '🔊 재생 중';
+          statusBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#E0F2FE] border border-[#0EA5E9] text-[#0369A1] truncate';
+        } else if (state === 'paused') {
+          statusBadge.textContent = '⏸ 멈춤';
+          statusBadge.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-[#EEF5FC] border border-[#94A3B8] text-[#334155] truncate';
+        }
+      }
+    }
+
     function updateS2ActionButtons() {
       const partWrap = document.getElementById('s2-actions-part');
       const finalWrap = document.getElementById('s2-actions-final');
@@ -4800,18 +5186,24 @@
 
       const mainBtn = document.getElementById('btn-s2-main');
       const micBtn = document.getElementById('btn-s2-mic-only');
+      const playIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+      const checkIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+      const micIcon = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E11D48" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
+      const stopIcon = '<svg width="12" height="12" viewBox="0 0 24 24" fill="#E11D48"><rect x="5" y="5" width="14" height="14" rx="2.5"/></svg>';
+
       if (s2Listening) {
         if (mainBtn) {
-          mainBtn.textContent = '✅ 말하기 끝 · 실제 발음 채점하기';
-          mainBtn.className = 'touch-cta w-full px-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2 mic-recording';
+          mainBtn.innerHTML = `${checkIcon}<span>말하기 끝 · 실제 발음 채점하기</span>`;
+          mainBtn.className = 'touch-cta sky-cta-3d-rose keep-white w-full px-4 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2 mic-recording';
         }
-        if (micBtn) micBtn.textContent = '⏹ 채점';
+        if (micBtn) micBtn.innerHTML = `${stopIcon}<span class="text-[#BE123C]">채점</span>`;
       } else {
         if (mainBtn) {
-          mainBtn.textContent = s2AutoContinue ? '▶ 원어민 듣고 따라 말하기 (자동 연속)' : '▶ 원어민 듣고 따라 말하기';
-          mainBtn.className = 'touch-cta w-full px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20';
+          const label = s2AutoContinue ? '원어민 듣고 따라 말하기 (자동 연속)' : '원어민 듣고 따라 말하기';
+          mainBtn.innerHTML = `${playIcon}<span>${label}</span>`;
+          mainBtn.className = 'touch-cta sky-cta-3d keep-white w-full px-4 rounded-2xl font-extrabold text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2';
         }
-        if (micBtn) micBtn.textContent = '🎤 말하기';
+        if (micBtn) micBtn.innerHTML = `${micIcon}<span class="text-[#BE123C]">말하기</span>`;
       }
     }
 
@@ -4851,6 +5243,13 @@
     }
 
     function s2PlayAudioOnly() {
+      if (isPlaying && activeStep === 'step2') {
+        stopNativeAudio();
+        setS2PlaybackUiState('paused');
+        const tr = document.getElementById('s2-transcript-text');
+        if (tr) tr.textContent = '⏸ 재생이 일시정지되었습니다. 다시 탭하여 듣기';
+        return;
+      }
       const flat = getFlatSentences();
       const s = flat[s2ActiveIdx];
       if (!s) return;
@@ -4861,9 +5260,12 @@
       unlockIosAudioSync(false, isWarm);
       stopS2SpeechCapture();
       const tr = document.getElementById('s2-transcript-text');
-      if (tr) tr.textContent = hasStatic ? '⚡ 내장 원어민 음성 재생 중...' : '🔊 원어민 음성 재생 중...';
+      if (tr) tr.textContent = hasStatic ? '🔊 내장 원어민 음성 재생 중...' : '🔊 원어민 음성 재생 중...';
+      setS2PlaybackUiState('playing');
       playCustomTextNative(s.en, s2Speed, 1.0, () => {
-        if (tr) tr.textContent = '🎤 이제 🎤 말하기 버튼을 눌러 따라 말해 보세요.';
+        setS2PlaybackUiState('idle');
+        renderS2TopCell();
+        if (tr) tr.textContent = '이제 하단 말하기 버튼을 눌러 따라 말해 보세요.';
       });
     }
 
@@ -4881,8 +5283,10 @@
       const isWarm = hasStatic || audioCache.has(`${voice}::${String(s.en || '').trim()}`);
       unlockIosAudioSync(false, isWarm);
       const tr = document.getElementById('s2-transcript-text');
-      if (tr) tr.textContent = hasStatic ? '⚡ 내장 원어민 음성을 듣고 바로 따라 말하세요...' : '🔊 원어민 음성을 잘 듣고 바로 따라 말하세요...';
+      if (tr) tr.textContent = hasStatic ? '🔊 원어민 음성을 듣고 바로 따라 말하세요...' : '🔊 원어민 음성을 잘 듣고 바로 따라 말하세요...';
+      setS2PlaybackUiState('playing');
       playCustomTextNative(s.en, s2Speed, 1.0, () => {
+        setS2PlaybackUiState('idle');
         if (activeStep === 'step2' && activeScreen === 'learning') {
           startS2SpeechCapture();
         }
@@ -5296,16 +5700,18 @@
       if (nextBtn) {
         if (passed) {
           nextBtn.textContent = '▶ 다음 문장으로 넘어가기';
-          nextBtn.className = 'touch-cta w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer shadow-lg shadow-emerald-500/20';
+          nextBtn.className = 'touch-cta sky-cta-3d keep-white w-full rounded-2xl font-extrabold text-sm cursor-pointer';
           nextBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(true); };
         } else {
           nextBtn.textContent = '🔄 다시 도전하기';
-          nextBtn.className = 'touch-cta w-full rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer shadow-lg shadow-amber-500/20';
+          nextBtn.className = 'touch-cta keep-white w-full rounded-2xl bg-amber-500 hover:bg-amber-400 text-white font-extrabold text-sm cursor-pointer shadow-lg shadow-amber-500/20';
           nextBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(false); };
         }
       }
       if (retryBtn) {
-        retryBtn.classList.toggle('hidden', !passed);
+        retryBtn.className = passed
+          ? 'touch-std sky-btn-3d w-full rounded-xl font-bold text-xs cursor-pointer'
+          : 'hidden touch-std sky-btn-3d w-full rounded-xl font-bold text-xs cursor-pointer';
         retryBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(false); };
       }
       if (hintEl) {
@@ -5435,7 +5841,7 @@
       }
       if (nextBtn) {
         nextBtn.textContent = '✓ 그래프 닫기';
-        nextBtn.className = 'touch-cta w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm cursor-pointer shadow-lg shadow-indigo-500/20';
+        nextBtn.className = 'touch-cta sky-cta-3d keep-white w-full rounded-2xl font-extrabold text-sm cursor-pointer';
         nextBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(false); };
       }
       if (retryBtn) retryBtn.classList.add('hidden');
@@ -6090,8 +6496,8 @@ Questions & Answers: ${JSON.stringify(answers)}`;
           datasets: [{
             label: '스피킹 점수',
             data: scores,
-            borderColor: '#10b981',
-            backgroundColor: 'rgba(16, 185, 129, 0.18)',
+            borderColor: '#0EA5E9',
+            backgroundColor: 'rgba(14, 165, 233, 0.16)',
             fill: true,
             tension: 0.35
           }]
@@ -6101,8 +6507,8 @@ Questions & Answers: ${JSON.stringify(answers)}`;
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { min: 40, max: 100, ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+            y: { min: 40, max: 100, ticks: { color: '#475569' }, grid: { color: '#DCE9F7' } },
+            x: { ticks: { color: '#475569' }, grid: { display: false } }
           }
         }
       });
@@ -6855,17 +7261,17 @@ Questions & Answers: ${JSON.stringify(answers)}`;
           labels: buckets,
           datasets: [
             { label: 'v6 자유이동', data: hist(v6), backgroundColor: 'rgba(148, 163, 184, 0.55)', borderRadius: 4 },
-            { label: 'v7 인지절벽(76.7)', data: hist(v7), backgroundColor: 'rgba(251, 191, 36, 0.75)', borderRadius: 4 },
-            { label: 'v8 스캐폴딩(최종)', data: hist(v8), backgroundColor: 'rgba(16, 185, 129, 0.88)', borderRadius: 4 }
+            { label: 'v7 인지절벽(76.7)', data: hist(v7), backgroundColor: 'rgba(245, 158, 11, 0.78)', borderRadius: 4 },
+            { label: 'v8 스캐폴딩(최종)', data: hist(v8), backgroundColor: 'rgba(14, 165, 233, 0.88)', borderRadius: 4 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { labels: { color: '#cbd5e1', font: { size: 11 } } } },
+          plugins: { legend: { labels: { color: '#334155', font: { size: 11 } } } },
           scales: {
-            y: { ticks: { color: '#94a3b8' }, grid: { color: '#1e293b' } },
-            x: { ticks: { color: '#cbd5e1' }, grid: { display: false } }
+            y: { ticks: { color: '#475569' }, grid: { color: '#DCE9F7' } },
+            x: { ticks: { color: '#334155' }, grid: { display: false } }
           }
         }
       });
@@ -6975,7 +7381,7 @@ Questions & Answers: ${JSON.stringify(answers)}`;
         const card = document.getElementById(`home-card-${n}`);
         if (iconEl) {
           iconEl.textContent = st.done ? '✓' : st.acc ? '●' : '○';
-          iconEl.className = st.done ? 'text-xs font-bold text-emerald-400' : st.acc ? 'text-[10px] text-white' : 'text-[10px] text-zinc-600';
+          iconEl.className = st.done ? 'text-xs font-bold text-[#059669]' : st.acc ? 'text-[10px] text-[#0EA5E9]' : 'text-[10px] text-[#94A3B8]';
         }
         if (subEl) subEl.textContent = st.sub;
         if (card) card.style.opacity = st.acc ? '1' : '0.45';
@@ -7003,8 +7409,8 @@ Questions & Answers: ${JSON.stringify(answers)}`;
           const sc = info?.integrity ?? 100;
           const shortDate = info?.completedAt ? formatShortMonthDay(info.completedAt) : '';
           const cls = has
-            ? (sc >= 100 ? 'bg-emerald-400/15 border-emerald-400/35 text-emerald-300' : 'bg-amber-400/15 border-amber-400/35 text-amber-300')
-            : (d === appState.currentDay ? 'bg-white/[0.1] border-white/40 text-white' : 'bg-[#101319] border-white/[0.06] text-zinc-500');
+            ? (sc >= 100 ? 'bg-[#ECFDF5] border-[#6EE7B7] text-[#047857]' : 'bg-[#FEF3C7] border-[#FCD34D] text-[#B45309]')
+            : (d === appState.currentDay ? 'bg-[#E0F2FE] border-[#0EA5E9] text-[#0369A1] font-extrabold shadow-[0_2px_8px_rgba(14,165,233,0.18)]' : 'bg-[#EEF5FC] border-[#DCE9F7] text-[#475569]');
           const tooltip = has
             ? `Day ${d} · ${info.completedAt || '수료 완료'} (무결성 ${sc}%)`
             : `Day ${d} 미수료`;
