@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=28" />
+  <link rel="manifest" href="./manifest.webmanifest?v=29" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=16" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=16" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=16" />
@@ -1057,8 +1057,8 @@
         </div>
       </div>
 
-      <!-- Phonetic DP Alignment Chips + Korean L1 Articulation Prescription + Gemini 2.5 Deep Audit -->
-      <div id="s2-pron-panel" onclick="event.stopPropagation()" class="relative z-10 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 space-y-2.5">
+      <!-- Phonetic DP Alignment Chips + Korean L1 Articulation Prescription (Silent Background AI Audio Enrichment) -->
+      <div id="s2-pron-panel" onclick="event.stopPropagation()" class="relative z-10 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-1.5">
           <span class="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#1D4ED8]">
             <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
@@ -1073,18 +1073,9 @@
 
         <div id="s2-pron-word-chips" class="flex flex-wrap gap-1.5 py-0.5"></div>
 
-        <!-- Korean L1 Articulation Prescription Box -->
+        <!-- Unified Articulation Prescription Box (Instant Local L1 Tip -> Quietly Enriched by AI Audio When Available) -->
         <div id="s2-pron-tip-box" class="bg-white border border-[#BFDBFE] rounded-lg px-3 py-2 text-[11px] text-[#334155] leading-relaxed">
           <strong class="text-[#1D4ED8]">조음 처방:</strong> 단어를 탭하면 0.75x 저속 발음과 한국인 맞춤 입모양·혀 위치 교정 팁이 표시됩니다.
-        </div>
-
-        <!-- Gemini 2.5 Flash Direct Audio Deep Phoneme Audit -->
-        <div class="space-y-1.5">
-          <button type="button" id="btn-s2-deep-audit" onclick="event.stopPropagation(); runGeminiDeepPhonemeAudit()" class="w-full py-2 px-3 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] text-[11.5px] font-bold cursor-pointer transition inline-flex items-center justify-center gap-1.5">
-            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg>
-            <span>AI 원음 정밀 음소 진단 (모음 길이·강세·연음)</span>
-          </button>
-          <div id="s2-deep-audit-result" class="hidden bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 text-[11px] text-[#1E293B] leading-relaxed space-y-1"></div>
         </div>
       </div>
 
@@ -5539,6 +5530,16 @@
     // =========================================================================
     let s2LastRecordedBlob = null;
     let s2LastPronAssessment = null;
+    let s2PronEnrichToken = 0;
+    let s2PronEnrichAbort = null;
+
+    function cancelPronunciationEnrichment() {
+      s2PronEnrichToken++;
+      if (s2PronEnrichAbort) {
+        try { s2PronEnrichAbort.abort(); } catch (e) {}
+        s2PronEnrichAbort = null;
+      }
+    }
 
     function toPhoneticKey(word) {
       let s = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
@@ -5790,6 +5791,8 @@
     function playSingleWordSlow(word, chipIdx = -1) {
       const cleanWord = String(word || '').replace(/[^a-zA-Z0-9'-]/g, '').trim();
       if (!cleanWord) return;
+      // Prevent any in-flight background AI enrichment from overwriting the user's selected word tip
+      cancelPronunciationEnrichment();
 
       // Update active visual ring & Korean L1 articulation prescription box immediately
       const chipsWrap = document.getElementById('s2-pron-word-chips');
@@ -5848,11 +5851,8 @@
 
       const chipsEl = document.getElementById('s2-pron-word-chips');
       const tipBox = document.getElementById('s2-pron-tip-box');
-      const auditBox = document.getElementById('s2-deep-audit-result');
-      if (auditBox) {
-        auditBox.classList.add('hidden');
-        auditBox.innerHTML = '';
-      }
+      cancelPronunciationEnrichment();
+      const myToken = s2PronEnrichToken;
 
       if (chipsEl) {
         if (!assessment || !assessment.aligned || !assessment.aligned.length) {
@@ -5881,83 +5881,78 @@
         const tip = assessment?.defaultTip || '단어를 탭하면 0.75x 저속 발음과 한국인 맞춤 입모양·혀 위치 교정 팁이 표시됩니다.';
         tipBox.innerHTML = `<strong class="text-[#1D4ED8]">조음 처방:</strong> ${escapeHtml(tip)}`;
       }
+
+      // Silently enrich the same prescription box with Gemini 2.5 Flash raw audio analysis when key & audio exist
+      if (assessment) {
+        enrichPronunciationTipWithAudio(assessment, myToken);
+      }
     }
 
-    async function runGeminiDeepPhonemeAudit() {
-      const btn = document.getElementById('btn-s2-deep-audit');
-      const out = document.getElementById('s2-deep-audit-result');
-      if (!out) return;
-      out.classList.remove('hidden');
-
-      const apiKey = getApiKey();
-      if (!apiKey) {
-        out.innerHTML = `
-          <div class="text-[#B45309] font-semibold">Gemini API 키가 아직 등록되지 않았습니다.</div>
-          <div class="text-[#475569]">설정에서 무료 API 키를 입력하면 녹음된 원음을 AI가 직접 듣고 모음 길이·강세·연음 오류를 2줄로 정밀 진단합니다. <button type="button" onclick="event.stopPropagation(); hideBigScoreAnimation(false); openModal('modal-settings');" class="text-[#2563EB] underline font-bold ml-1 cursor-pointer">설정 열기</button></div>
-        `;
-        return;
-      }
-
-      const blob = s2LastRecordedBlob || (s2AudioChunks.length ? new Blob(s2AudioChunks, { type: 'audio/webm' }) : null);
-      if (!blob || blob.size < 200) {
-        out.innerHTML = '<div class="text-[#475569]">먼저 말하기 버튼으로 문장을 녹음한 뒤 정밀 음소 진단을 실행해 주세요.</div>';
-        return;
-      }
-
-      const flat = getFlatSentences();
-      const targetEn = s2LastDiagnosis?.targetEn || flat[s2ActiveIdx]?.en || '';
-      const sttText = s2LastDiagnosis?.spokenText || s2LiveTranscript || '';
-
-      if (btn) {
-        btn.disabled = true;
-        btn.classList.add('opacity-65');
-      }
-      out.innerHTML = '<div class="text-[#1D4ED8] font-semibold">Gemini 2.5 Flash가 녹음 원음의 모음 길이·강세·연음을 정밀 분석 중입니다...</div>';
-
+    async function enrichPronunciationTipWithAudio(assessment, myToken) {
       try {
-        const base64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
-          reader.readAsDataURL(blob);
-        });
-        const prompt = `You are an ELSA/Speechace-level US English pronunciation coach for a Korean semiconductor engineer.
+        const apiKey = getApiKey();
+        if (!apiKey) return;
+        const blob = s2LastRecordedBlob || (s2AudioChunks.length ? new Blob(s2AudioChunks, { type: 'audio/webm' }) : null);
+        if (!blob || blob.size < 200) return;
+
+        const targetEn = assessment?.targetEn || s2LastDiagnosis?.targetEn || '';
+        const sttText = assessment?.spokenText || s2LastDiagnosis?.spokenText || '';
+        if (!targetEn) return;
+
+        const ctrl = new AbortController();
+        s2PronEnrichAbort = ctrl;
+        const timeoutId = setTimeout(() => {
+          try { ctrl.abort(); } catch (e) {}
+        }, 5000);
+
+        try {
+          const base64 = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+            reader.onerror = () => resolve('');
+            reader.readAsDataURL(blob);
+          });
+          if (!base64 || myToken !== s2PronEnrichToken) return;
+
+          const prompt = `You are an ELSA/Speechace-level US English pronunciation coach for a Korean semiconductor engineer.
 Listen directly to the user's raw audio and compare it against the target sentence.
 Target sentence: "${targetEn}"
-Browser STT transcript (may miss subtle vowel/stress/linking issues): "${sttText}"
-Write EXACTLY 2 short, concrete lines in Korean:
-Line 1: 모음 길이·자음 조음 오류 (구체적 단어 1~2개 짚기)
-Line 2: 강세·연음(Linking) 개선 포인트 1가지
-Do not use markdown bullets or emojis.`;
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const res = await fetch(url, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: prompt },
-                { inlineData: { mimeType: blob.type || 'audio/webm', data: base64 } }
-              ]
-            }]
-          })
-        });
-        if (!res.ok) {
-          throw new Error(`HTTP_${res.status}`);
+Browser STT transcript: "${sttText}"
+Write 1~2 very concise Korean lines diagnosing subtle vowel length, word stress, or linking errors missed by browser STT.
+No markdown bullets, no emojis, plain concise Korean only.`;
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inlineData: { mimeType: blob.type || 'audio/webm', data: base64 } }
+                ]
+              }]
+            })
+          });
+          if (!res.ok || myToken !== s2PronEnrichToken) return;
+          const data = await res.json();
+          if (myToken !== s2PronEnrichToken) return;
+
+          const rawText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 2);
+          if (!lines.length) return;
+
+          const overlay = document.getElementById('s2-score-overlay');
+          const tipBox = document.getElementById('s2-pron-tip-box');
+          if (!tipBox || !overlay || overlay.classList.contains('hidden')) return;
+
+          tipBox.innerHTML = `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[9.5px] font-bold mr-1.5 align-middle">AI 원음</span>${lines.map((l) => escapeHtml(l)).join('<br>')}`;
+        } finally {
+          clearTimeout(timeoutId);
+          if (s2PronEnrichAbort === ctrl) s2PronEnrichAbort = null;
         }
-        const data = await res.json();
-        const rawText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
-        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 2);
-        if (!lines.length) throw new Error('EMPTY_RESPONSE');
-        out.innerHTML = lines.map((line, i) => `
-          <div class="${i === 0 ? 'font-bold text-[#0F172A]' : 'text-[#334155]'}">${escapeHtml(line)}</div>
-        `).join('');
       } catch (e) {
-        out.innerHTML = '<div class="text-[#DC2626] font-semibold">원음 정밀 진단에 실패했습니다. 네트워크 또는 API 키 한도를 확인한 뒤 다시 시도해 주세요.</div>';
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.classList.remove('opacity-65');
-        }
+        // Silent fail: preserve instant local L1 prescription with zero toast or error clutter
       }
     }
 
@@ -7175,6 +7170,7 @@ Do not use markdown bullets or emojis.`;
     }
 
     function hideBigScoreAnimation(runPending = false) {
+      cancelPronunciationEnrichment();
       clearTimeout(s2ScoreOverlayTimer);
       clearTimeout(s2ScoreRingTimer);
       clearInterval(s2ScoreCountInterval);
