@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=30" />
+  <link rel="manifest" href="./manifest.webmanifest?v=31" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=16" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=16" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=16" />
@@ -937,6 +937,15 @@
           <span id="s2-live-hz-badge" class="px-2 py-0.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-bold tabular-nums">-- Hz</span>
           <span id="s2-live-sec-badge" class="px-2 py-0.5 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] text-[11px] font-bold tabular-nums">0.0s</span>
         </div>
+      </div>
+
+      <!-- Mic Ready State Badge (마이크 준비 중... -> 지금 말씀하세요) -->
+      <div class="flex items-center justify-between gap-2">
+        <span id="s2-live-ready-badge" data-ready="false" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569] text-[11.5px] font-bold transition-all">
+          <svg class="ic shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>마이크 준비 중...</span>
+        </span>
+        <span class="text-[10.5px] font-medium text-[#64748B]">음성 입력 즉시 시작</span>
       </div>
 
       <!-- ① Real-Time Pitch Contour SVG + Breath Guides + Mini Volume Bar -->
@@ -6643,10 +6652,31 @@ No markdown bullets, no emojis, plain concise Korean only.`;
       s2LiveMonitorRaf = requestAnimationFrame(renderS2LivePitchFrame);
     }
 
+    let s2ReadyFallbackTimer = null;
+    let s2CaptureSessionId = 0;
+
+    function setS2LiveReadyState(isReady) {
+      const badge = document.getElementById('s2-live-ready-badge');
+      if (!badge) return;
+      if (isReady) {
+        clearTimeout(s2ReadyFallbackTimer);
+        s2ReadyFallbackTimer = null;
+        badge.setAttribute('data-ready', 'true');
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[11.5px] font-bold transition-all';
+        badge.innerHTML = '<svg class="ic shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4a3 3 0 0 0-3 3v4a3 3 0 0 0 6 0V7a3 3 0 0 0-3-3Z"/><path d="M5 10v1a7 7 0 0 0 14 0v-1"/></svg><span>지금 말씀하세요</span>';
+      } else {
+        badge.setAttribute('data-ready', 'false');
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] text-[#475569] text-[11.5px] font-bold transition-all';
+        badge.innerHTML = '<svg class="ic shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>마이크 준비 중...</span>';
+      }
+    }
+
     function openS2LiveSpeechOverlay() {
       const overlay = document.getElementById('s2-live-speech-overlay');
       if (!overlay) return;
       cancelAnimationFrame(s2LiveMonitorRaf);
+      clearTimeout(s2ReadyFallbackTimer);
+      s2ReadyFallbackTimer = null;
       s2LiveVuLevels = new Array(12).fill(0);
       s2LiveLastHz = 0;
       s2LiveMaxCursor = 0;
@@ -6678,6 +6708,7 @@ No markdown bullets, no emojis, plain concise Korean only.`;
       if (hzEl) hzEl.textContent = '-- Hz';
       if (secEl) secEl.textContent = '0.0s';
 
+      setS2LiveReadyState(false);
       updateS2LiveTranscriptUI('');
       overlay.classList.remove('hidden');
       s2LiveMonitorRaf = requestAnimationFrame(renderS2LivePitchFrame);
@@ -6686,6 +6717,8 @@ No markdown bullets, no emojis, plain concise Korean only.`;
     function closeS2LiveSpeechOverlay() {
       cancelAnimationFrame(s2LiveMonitorRaf);
       s2LiveMonitorRaf = null;
+      clearTimeout(s2ReadyFallbackTimer);
+      s2ReadyFallbackTimer = null;
       s2LiveVuLevels = new Array(12).fill(0);
       s2LiveLastHz = 0;
       s2LiveMaxCursor = 0;
@@ -6704,6 +6737,7 @@ No markdown bullets, no emojis, plain concise Korean only.`;
     async function startS2SpeechCapture() {
       if (s2Listening) return;
       s2Listening = true;
+      const sessionId = ++s2CaptureSessionId;
       s2LiveTranscript = '';
       s2AudioChunks = [];
       s2PitchSamples = [];
@@ -6714,39 +6748,29 @@ No markdown bullets, no emojis, plain concise Korean only.`;
       openS2LiveSpeechOverlay();
 
       const tr = document.getElementById('s2-transcript-text');
-      if (tr) tr.textContent = '듣는 중... 끝까지 말한 뒤 아래 채점 버튼을 터치하세요';
+      if (tr) tr.textContent = '마이크 준비 중... 잠시 후 바로 말씀하세요';
 
-      // 1) Microphone stream for VU meter + Pitch/Breath telemetry + MediaRecorder
-      try {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          if (!s2Listening) {
-            stream.getTracks().forEach((t) => t.stop());
-            return;
-          }
-          s2MicStream = stream;
-          startVuMeter(s2MicStream);
-          if (window.MediaRecorder) {
-            s2MediaRecorder = new MediaRecorder(s2MicStream);
-            s2MediaRecorder.ondataavailable = (ev) => {
-              if (ev.data && ev.data.size > 0) s2AudioChunks.push(ev.data);
-            };
-            s2MediaRecorder.start();
-          }
-        }
-      } catch (e) {}
-
-      if (!s2Listening) return;
-
-      // 2) Web Speech API live transcription + word confidence capture
+      // 1) Start Web Speech API FIRST synchronously (eliminates ~2s getUserMedia cold-start delay)
       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SR) {
         try {
-          s2Recog = new SR();
-          s2Recog.lang = 'en-US';
-          s2Recog.interimResults = true;
-          s2Recog.continuous = true;
-          s2Recog.onresult = (event) => {
+          const recog = new SR();
+          s2Recog = recog;
+          recog.lang = 'en-US';
+          recog.interimResults = true;
+          recog.continuous = true;
+          recog.onaudiostart = () => {
+            if (sessionId !== s2CaptureSessionId) return;
+            setS2LiveReadyState(true);
+            if (tr && !s2LiveTranscript) tr.textContent = '지금 말씀하세요 · 끝까지 말한 뒤 아래 채점 버튼을 터치하세요';
+          };
+          recog.onspeechstart = () => {
+            if (sessionId !== s2CaptureSessionId) return;
+            setS2LiveReadyState(true);
+          };
+          recog.onresult = (event) => {
+            if (sessionId !== s2CaptureSessionId) return;
+            setS2LiveReadyState(true);
             let finalText = '';
             let interimText = '';
             const words = [];
@@ -6762,14 +6786,46 @@ No markdown bullets, no emojis, plain concise Korean only.`;
               }
             }
             const combined = [finalText, interimText].filter(Boolean).join(' ').trim();
-            s2FinalWords = words;
-            s2LiveTranscript = combined;
-            if (tr && s2LiveTranscript) tr.textContent = `"${s2LiveTranscript}"`;
-            updateS2LiveTranscriptUI(s2LiveTranscript);
+            if (words.length) s2FinalWords = words;
+            // Never overwrite already-collected speech with an empty trailing event
+            if (combined) {
+              s2LiveTranscript = combined;
+              if (tr) tr.textContent = `"${s2LiveTranscript}"`;
+              updateS2LiveTranscriptUI(s2LiveTranscript);
+            }
           };
-          s2Recog.onerror = () => {};
-          s2Recog.start();
+          recog.onerror = () => {};
+          recog.start();
         } catch (e) {}
+      }
+
+      // 650ms fallback so user always sees '지금 말씀하세요' even on browsers that skip onaudiostart
+      s2ReadyFallbackTimer = setTimeout(() => {
+        if (s2Listening && sessionId === s2CaptureSessionId) {
+          setS2LiveReadyState(true);
+          if (tr && !s2LiveTranscript) tr.textContent = '지금 말씀하세요 · 끝까지 말한 뒤 아래 채점 버튼을 터치하세요';
+        }
+      }, 650);
+
+      // 2) Connect getUserMedia / MediaRecorder / VU meter IN PARALLEL (non-blocking)
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ audio: true })
+          .then((stream) => {
+            if (!s2Listening || sessionId !== s2CaptureSessionId) {
+              stream.getTracks().forEach((t) => t.stop());
+              return;
+            }
+            s2MicStream = stream;
+            startVuMeter(s2MicStream);
+            if (window.MediaRecorder) {
+              s2MediaRecorder = new MediaRecorder(s2MicStream);
+              s2MediaRecorder.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) s2AudioChunks.push(ev.data);
+              };
+              s2MediaRecorder.start();
+            }
+          })
+          .catch(() => {});
       }
     }
 
@@ -6823,8 +6879,22 @@ No markdown bullets, no emojis, plain concise Korean only.`;
 
     function stopS2SpeechCapture() {
       s2Listening = false;
+      s2CaptureSessionId++;
+      clearTimeout(s2ReadyFallbackTimer);
+      s2ReadyFallbackTimer = null;
       closeS2LiveSpeechOverlay();
-      if (s2Recog) { try { s2Recog.onresult = null; s2Recog.stop(); } catch (e) {} s2Recog = null; }
+      if (s2Recog) {
+        const rec = s2Recog;
+        s2Recog = null;
+        try {
+          rec.onresult = null;
+          rec.onend = null;
+          rec.onaudiostart = null;
+          rec.onspeechstart = null;
+          rec.onerror = null;
+          rec.stop();
+        } catch (e) {}
+      }
       if (s2MediaRecorder && s2MediaRecorder.state !== 'inactive') {
         try { s2MediaRecorder.stop(); } catch (e) {}
       }
@@ -6859,25 +6929,58 @@ No markdown bullets, no emojis, plain concise Korean only.`;
       const captureDay = appState.currentDay;
       const elapsedSec = Math.max(0.5, (Date.now() - s2SpeechStartedAt) / 1000);
       s2Listening = false;
+      clearTimeout(s2ReadyFallbackTimer);
+      s2ReadyFallbackTimer = null;
       closeS2LiveSpeechOverlay();
-      if (s2Recog) { try { s2Recog.onresult = null; s2Recog.stop(); } catch (e) {} s2Recog = null; }
 
-      let recordedBlob = null;
-      if (s2MediaRecorder && s2MediaRecorder.state !== 'inactive') {
-        const rec = s2MediaRecorder;
-        recordedBlob = await new Promise((resolve) => {
-          let settled = false;
-          const finish = (val) => {
-            if (settled) return;
-            settled = true;
-            clearTimeout(safety);
-            resolve(val);
-          };
-          const safety = setTimeout(() => finish(s2AudioChunks.length ? new Blob(s2AudioChunks, { type: rec.mimeType || 'audio/webm' }) : null), 1500);
-          rec.onstop = () => finish(new Blob(s2AudioChunks, { type: rec.mimeType || 'audio/webm' }));
-          try { rec.stop(); } catch (e) { finish(null); }
-        });
-      }
+      // Flush trailing SpeechRecognition onresult packets until onend (up to 650ms) BEFORE detaching handlers!
+      const recogToFlush = s2Recog;
+      s2Recog = null;
+      const recogFlushPromise = recogToFlush
+        ? new Promise((resolve) => {
+            let settled = false;
+            const cleanupAndDone = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(flushTimer);
+              try {
+                recogToFlush.onresult = null;
+                recogToFlush.onend = null;
+                recogToFlush.onaudiostart = null;
+                recogToFlush.onspeechstart = null;
+                recogToFlush.onerror = null;
+              } catch (e) {}
+              resolve();
+            };
+            const flushTimer = setTimeout(cleanupAndDone, 650);
+            recogToFlush.onend = cleanupAndDone;
+            recogToFlush.onerror = cleanupAndDone;
+            try {
+              recogToFlush.stop();
+            } catch (e) {
+              cleanupAndDone();
+            }
+          })
+        : Promise.resolve();
+
+      const recorderFlushPromise = (s2MediaRecorder && s2MediaRecorder.state !== 'inactive')
+        ? new Promise((resolve) => {
+            const rec = s2MediaRecorder;
+            let settled = false;
+            const finish = (val) => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(safety);
+              resolve(val);
+            };
+            const safety = setTimeout(() => finish(s2AudioChunks.length ? new Blob(s2AudioChunks, { type: rec.mimeType || 'audio/webm' }) : null), 1500);
+            rec.onstop = () => finish(new Blob(s2AudioChunks, { type: rec.mimeType || 'audio/webm' }));
+            try { rec.stop(); } catch (e) { finish(null); }
+          })
+        : Promise.resolve(null);
+
+      const [, recordedBlob] = await Promise.all([recogFlushPromise, recorderFlushPromise]);
+      s2CaptureSessionId++;
       stopVuMeter();
       updateS2ActionButtons();
 
