@@ -1230,7 +1230,7 @@
   <!-- MODAL 3: ⚙️ 설정 · Gemini API 키 · 데이터 백업/복원                      -->
   <!-- ======================================================================= -->
   <div id="modal-settings" class="safe-modal-pad hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#131829] border border-slate-700 rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-[#131829] border border-slate-700 rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">⚙️ 설정 · API 키 · 데이터 백업</h3>
         <button onclick="closeModal('modal-settings')" class="w-9 h-9 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer">✕</button>
@@ -1268,6 +1268,8 @@
           <button onclick="resetDailyTtsUsage()" class="touch-std rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 font-extrabold text-[11px] cursor-pointer">🔄 오늘 카운터 초기화</button>
           <button onclick="clearAllAudioCache()" class="touch-std rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-rose-300 font-extrabold text-[11px] cursor-pointer">🗑️ 오디오 캐시 비우기</button>
         </div>
+        <button type="button" id="btn-audit-audio-cache" onclick="auditAndRepairStoredAudio()" class="touch-std w-full rounded-xl bg-indigo-600/25 hover:bg-indigo-600/35 border border-indigo-400/45 text-indigo-200 font-extrabold text-[11px] cursor-pointer">🩺 저장된 오디오 전체 점검 &amp; 손상 자동 복구</button>
+        <div id="audio-audit-report" class="hidden p-2.5 rounded-xl bg-[#0b0e1a] border border-slate-700 text-[11px] leading-relaxed text-slate-300 space-y-1"></div>
       </div>
 
       <div class="pt-3 border-t border-slate-800 grid grid-cols-2 gap-2">
@@ -2261,26 +2263,245 @@
       return audioDbPromise;
     }
 
+    async function deleteDiskAudioBlob(key) {
+      const oldUrl = audioCache.get(key);
+      if (oldUrl && String(oldUrl).startsWith('blob:')) {
+        try { URL.revokeObjectURL(oldUrl); } catch (e) {}
+      }
+      audioCache.delete(key);
+      audioBlobCache.delete(key);
+      try {
+        const db = await openAudioDb();
+        if (!db) return;
+        await new Promise((resolve) => {
+          const tx = db.transaction(AUDIO_STORE_NAME, 'readwrite');
+          const req = tx.objectStore(AUDIO_STORE_NAME).delete(key);
+          req.onsuccess = () => resolve();
+          req.onerror = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    function detectAudioHeaderFormat(bytes) {
+      if (!bytes || bytes.length < 12) return null;
+      // WAV: "RIFF" ... "WAVE"
+      if (
+        bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+        bytes[8] === 0x57 && bytes[9] === 0x41 && bytes[10] === 0x56 && bytes[11] === 0x45
+      ) {
+        return 'WAV';
+      }
+      // MP3: "ID3" tag or MPEG frame sync (0xFF 0xE0..0xFF)
+      if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+        return 'MP3_ID3';
+      }
+      if (bytes[0] === 0xFF && (bytes[1] & 0xE0) === 0xE0) {
+        return 'MP3_SYNC';
+      }
+      // OGG: "OggS"
+      if (bytes[0] === 0x4F && bytes[1] === 0x67 && bytes[2] === 0x67 && bytes[3] === 0x53) {
+        return 'OGG';
+      }
+      return null;
+    }
+
+    async function decodeAudioBufferSafe(arrBuf) {
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let ctx = null;
+      if (OfflineCtx) {
+        try { ctx = new OfflineCtx(1, 1, 24000); } catch (e) {}
+      }
+      if (!ctx && AudioCtx) {
+        if (!sharedAudioCtx) sharedAudioCtx = new AudioCtx();
+        ctx = sharedAudioCtx;
+      }
+      if (!ctx) throw new Error('AUDIO_DECODE_CTX_UNAVAILABLE');
+      return await new Promise((resolve, reject) => {
+        let settled = false;
+        const ok = (buf) => { if (!settled) { settled = true; resolve(buf); } };
+        const fail = (err) => { if (!settled) { settled = true; reject(err || new Error('DECODE_ERROR')); } };
+        try {
+          const p = ctx.decodeAudioData(arrBuf.slice(0), ok, fail);
+          if (p && typeof p.then === 'function') p.then(ok, fail);
+        } catch (e) {
+          fail(e);
+        }
+      });
+    }
+
+    /**
+     * 5-Point Audio Integrity Validator (Download / Generation / Cache Load)
+     * 1) Size >= 2,048 bytes
+     * 2) Valid audio header (WAV RIFF / MP3 ID3 or Sync / OGG)
+     * 3) Real OfflineAudioContext / AudioContext decode succeeds
+     * 4) Duration in [0.35s, 45s]
+     * 5) PCM sample scan: rejects silence (peak < 0.01) & long leading silence (> 1.5s)
+     */
+    async function validateAudioBlob(blob) {
+      if (!(blob instanceof Blob)) {
+        return { ok: false, reason: 'NOT_A_BLOB', size: 0 };
+      }
+      // 1) Minimum size check
+      if (blob.size < 2048) {
+        return { ok: false, reason: 'FILE_TOO_SMALL', size: blob.size };
+      }
+      let arrBuf;
+      try {
+        arrBuf = await blobToArrayBuffer(blob);
+      } catch (e) {
+        return { ok: false, reason: 'READ_FAILED', size: blob.size };
+      }
+      const bytes = new Uint8Array(arrBuf);
+      // 2) Valid audio header check
+      const format = detectAudioHeaderFormat(bytes);
+      if (!format) {
+        return { ok: false, reason: 'INVALID_AUDIO_HEADER', size: blob.size };
+      }
+      // 3) Actual audio decode check
+      let decoded;
+      try {
+        decoded = await decodeAudioBufferSafe(arrBuf);
+      } catch (e) {
+        return { ok: false, reason: 'DECODE_FAILED', format, size: blob.size };
+      }
+      // 4) Duration range check (0.35s ~ 45s)
+      const duration = decoded?.duration || 0;
+      if (!Number.isFinite(duration) || duration < 0.35 || duration > 45) {
+        return {
+          ok: false,
+          reason: duration < 0.35 ? 'DURATION_TOO_SHORT' : 'DURATION_TOO_LONG',
+          format,
+          size: blob.size,
+          duration: Number(duration.toFixed(3))
+        };
+      }
+      // 5) PCM sample scan: peak >= 0.01 & leading silence <= 1.5s
+      const sr = decoded.sampleRate || 24000;
+      const len = decoded.length || 0;
+      const numCh = Math.max(1, decoded.numberOfChannels || 1);
+      const channels = [];
+      for (let c = 0; c < numCh; c++) channels.push(decoded.getChannelData(c));
+
+      let peak = 0;
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < numCh; c++) {
+          const a = Math.abs(channels[c][i]);
+          if (a > peak) peak = a;
+        }
+      }
+      if (peak < 0.01) {
+        return {
+          ok: false,
+          reason: 'SILENT_AUDIO',
+          format,
+          size: blob.size,
+          duration: Number(duration.toFixed(3)),
+          peak: Number(peak.toFixed(4))
+        };
+      }
+
+      const win = Math.max(1, Math.floor(sr * 0.01)); // 10ms RMS window
+      let firstSoundSample = len;
+      for (let start = 0; start < len; start += win) {
+        const end = Math.min(len, start + win);
+        let sumSq = 0;
+        let winPeak = 0;
+        for (let i = start; i < end; i++) {
+          let s = 0;
+          for (let c = 0; c < numCh; c++) {
+            const v = Math.abs(channels[c][i]);
+            if (v > s) s = v;
+          }
+          sumSq += s * s;
+          if (s > winPeak) winPeak = s;
+        }
+        const rms = Math.sqrt(sumSq / Math.max(1, end - start));
+        if (rms >= 0.008 || winPeak >= 0.015) {
+          firstSoundSample = start;
+          break;
+        }
+      }
+      const leadingSilenceSec = firstSoundSample / sr;
+      if (leadingSilenceSec > 1.5) {
+        return {
+          ok: false,
+          reason: 'LEADING_SILENCE_TOO_LONG',
+          format,
+          size: blob.size,
+          duration: Number(duration.toFixed(3)),
+          peak: Number(peak.toFixed(4)),
+          leadingSilenceSec: Number(leadingSilenceSec.toFixed(3))
+        };
+      }
+
+      return {
+        ok: true,
+        format,
+        size: blob.size,
+        duration: Number(duration.toFixed(3)),
+        peak: Number(peak.toFixed(4)),
+        leadingSilenceSec: Number(leadingSilenceSec.toFixed(3))
+      };
+    }
+
+    async function fetchValidatedStaticBlob(staticUrl, timeoutMs = 3000) {
+      const cached = staticAudioBlobCache.get(staticUrl);
+      if (cached instanceof Blob) return cached;
+
+      let lastFail = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const fetchUrl = attempt === 0 ? staticUrl : `${staticUrl}${staticUrl.includes('?') ? '&' : '?'}retry=${Date.now()}`;
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(fetchUrl, {
+            signal: ctrl.signal,
+            cache: attempt === 0 ? 'default' : 'no-store'
+          });
+          if (!res.ok) {
+            lastFail = { ok: false, reason: `HTTP_${res.status}` };
+            continue;
+          }
+          const b = await res.blob();
+          const check = await validateAudioBlob(b);
+          if (check.ok) {
+            staticAudioBlobCache.set(staticUrl, b);
+            staticAudioUnavailable.delete(staticUrl);
+            return b;
+          }
+          lastFail = check;
+        } catch (e) {
+          lastFail = { ok: false, reason: e?.name === 'AbortError' ? 'STATIC_FETCH_TIMEOUT' : 'STATIC_FETCH_ERR' };
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      staticAudioBlobCache.delete(staticUrl);
+      staticAudioUnavailable.add(staticUrl);
+      return null;
+    }
+
     async function getDiskAudioUrl(key) {
       try {
         const db = await openAudioDb();
         if (!db) return null;
-        return await new Promise((resolve) => {
+        const blob = await new Promise((resolve) => {
           const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
           const req = tx.objectStore(AUDIO_STORE_NAME).get(key);
-          req.onsuccess = () => {
-            const blob = req.result;
-            if (blob instanceof Blob) {
-              const url = URL.createObjectURL(blob);
-              audioCache.set(key, url);
-              audioBlobCache.set(key, blob);
-              resolve(url);
-            } else {
-              resolve(null);
-            }
-          };
+          req.onsuccess = () => resolve(req.result instanceof Blob ? req.result : null);
           req.onerror = () => resolve(null);
         });
+        if (!blob) return null;
+        const check = await validateAudioBlob(blob);
+        if (!check.ok) {
+          await deleteDiskAudioBlob(key);
+          return null;
+        }
+        const url = URL.createObjectURL(blob);
+        audioCache.set(key, url);
+        audioBlobCache.set(key, blob);
+        return url;
       } catch (e) {
         return null;
       }
@@ -2299,28 +2520,157 @@
       try {
         const db = await openAudioDb();
         if (!db) return;
-        await new Promise((resolve) => {
+        const entries = await new Promise((resolve) => {
+          const list = [];
           const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
           const store = tx.objectStore(AUDIO_STORE_NAME);
-          if (typeof store.openCursor !== 'function') { resolve(); return; }
+          if (typeof store.openCursor !== 'function') { resolve(list); return; }
           const req = store.openCursor();
           req.onsuccess = (ev) => {
             const cursor = ev.target.result;
-            if (!cursor) { resolve(); return; }
-            const k = cursor.key;
-            const blob = cursor.value;
-            if (typeof k === 'string' && blob instanceof Blob && !audioCache.has(k)) {
-              audioCache.set(k, URL.createObjectURL(blob));
-              audioBlobCache.set(k, blob);
+            if (!cursor) { resolve(list); return; }
+            if (typeof cursor.key === 'string') {
+              list.push({ key: cursor.key, blob: cursor.value });
             }
             cursor.continue();
           };
-          req.onerror = () => resolve();
+          req.onerror = () => resolve(list);
         });
+
+        let cleaned = 0;
+        for (const item of entries) {
+          if (audioCache.has(item.key)) continue;
+          const check = await validateAudioBlob(item.blob);
+          if (check.ok) {
+            audioCache.set(item.key, URL.createObjectURL(item.blob));
+            audioBlobCache.set(item.key, item.blob);
+          } else {
+            await deleteDiskAudioBlob(item.key);
+            cleaned++;
+          }
+        }
+        if (cleaned > 0) renderTtsQuotaAndCachePanel();
         if (activeStep === 'step1' && activeScreen === 'learning') {
           renderSentenceCards();
         }
       } catch (e) {}
+    }
+
+    async function auditAndRepairStoredAudio() {
+      const btn = document.getElementById('btn-audit-audio-cache');
+      const reportEl = document.getElementById('audio-audit-report');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '🔍 전체 오디오 무결성 검사 중...';
+      }
+      if (reportEl) {
+        reportEl.classList.remove('hidden');
+        reportEl.innerHTML = '<div class="text-sky-300 font-bold">🔍 내장 정적 MP3 24개 및 IndexedDB(wav_blobs) 전체를 정밀 스캔 중입니다...</div>';
+      }
+
+      const staticUrls = [...new Set(STATIC_AUDIO_MAP.values())];
+      let staticOk = 0;
+      let staticBad = 0;
+      const staticIssues = [];
+
+      // 1) Audit bundled static MP3 files (./audio/day1_0.mp3 ~ day2_11.mp3)
+      for (const url of staticUrls) {
+        staticAudioBlobCache.delete(url);
+        const validBlob = await fetchValidatedStaticBlob(url, 4000);
+        if (validBlob) {
+          staticOk++;
+        } else {
+          staticBad++;
+          staticIssues.push(url);
+          // Purge potentially corrupted entry from SW CacheStorage
+          try {
+            if ('caches' in window) {
+              const cacheKeys = await caches.keys();
+              for (const ck of cacheKeys) {
+                const c = await caches.open(ck);
+                await c.delete(url);
+              }
+            }
+          } catch (e) {}
+        }
+      }
+
+      // 2) Audit & auto-repair IndexedDB (wav_blobs)
+      let idbTotal = 0;
+      let idbOk = 0;
+      let idbRepaired = 0;
+      const idbIssues = [];
+      try {
+        const db = await openAudioDb();
+        if (db) {
+          const entries = await new Promise((resolve) => {
+            const list = [];
+            const tx = db.transaction(AUDIO_STORE_NAME, 'readonly');
+            const store = tx.objectStore(AUDIO_STORE_NAME);
+            if (typeof store.openCursor !== 'function') { resolve(list); return; }
+            const req = store.openCursor();
+            req.onsuccess = (ev) => {
+              const cursor = ev.target.result;
+              if (!cursor) { resolve(list); return; }
+              list.push({ key: cursor.key, blob: cursor.value });
+              cursor.continue();
+            };
+            req.onerror = () => resolve(list);
+          });
+          idbTotal = entries.length;
+          for (const item of entries) {
+            const v = await validateAudioBlob(item.blob);
+            if (v.ok) {
+              idbOk++;
+            } else {
+              idbRepaired++;
+              idbIssues.push({ key: item.key, reason: v.reason });
+              await deleteDiskAudioBlob(item.key);
+            }
+          }
+        }
+      } catch (e) {}
+
+      await renderTtsQuotaAndCachePanel();
+      if (activeStep === 'step1' && activeScreen === 'learning') renderSentenceCards();
+
+      const totalIssues = staticBad + idbRepaired;
+      if (reportEl) {
+        const summaryHeader = totalIssues === 0
+          ? '<div class="font-extrabold text-emerald-300">✅ 모든 오디오 정상 (손상·무음·지연 파일 0개)</div>'
+          : `<div class="font-extrabold text-amber-300">🛠️ 점검 완료 · 손상 ${totalIssues}개 자동 정리/격리됨</div>`;
+        const issueNote = totalIssues > 0
+          ? `<div class="text-[10px] text-amber-200/90 pt-0.5">손상된 캐시는 자동 삭제되었으며, 재생 시 안전 폴백 또는 자동 재생성됩니다.</div>`
+          : '';
+        reportEl.innerHTML = `
+          ${summaryHeader}
+          <div class="text-slate-300">• 내장 MP3: <strong class="text-emerald-300">${staticOk}/${staticUrls.length}개 정상</strong>${staticBad > 0 ? ` · <strong class="text-rose-300">${staticBad}개 이상 격리</strong>` : ''}</div>
+          <div class="text-slate-300">• IndexedDB 캐시: <strong class="text-sky-300">${idbOk}개 정상</strong> · <strong class="${idbRepaired > 0 ? 'text-amber-300' : 'text-slate-400'}">손상 자동 정리 ${idbRepaired}개</strong></div>
+          ${issueNote}
+        `;
+      }
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '🩺 저장된 오디오 전체 점검 & 손상 자동 복구';
+      }
+
+      showToast(
+        totalIssues === 0
+          ? `✅ 오디오 전체 정상 (내장 MP3 ${staticOk}/${staticUrls.length}, 캐시 ${idbOk}개)`
+          : `🛠️ 오디오 점검 완료: 손상 ${totalIssues}개 자동 정리됨`,
+        totalIssues === 0 ? 'success' : 'info'
+      );
+
+      return {
+        staticTotal: staticUrls.length,
+        staticOk,
+        staticBad,
+        staticIssues,
+        idbTotal,
+        idbOk,
+        idbRepaired,
+        idbIssues
+      };
     }
 
     function escapeHtml(str) {
@@ -2716,26 +3066,54 @@
       if (partBatchInFlight.has(partKey)) return partBatchInFlight.get(partKey);
       const batchPromise = (async () => {
         try {
-          // Pure English sentences separated by long paragraph pauses (zero instruction prefix!)
-          const combinedText = nonStaticTexts.join('\n\n\n');
-          const combinedBlob = await requestStudioTtsBlobCascade(combinedText, voiceName);
-          const arrBuf = await blobToArrayBuffer(combinedBlob);
-          const pcm = extractPcmInt16FromWav(arrBuf);
-          if (!pcm) return false;
-          const splitBlobs = splitPcmBySilence(pcm.samples, pcm.sampleRate, nonStaticTexts.length, nonStaticTexts);
-          if (!splitBlobs || splitBlobs.length !== nonStaticTexts.length) return false;
+          // Up to 2 attempts (initial + 1 automatic retry if integrity validation fails)
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const combinedText = nonStaticTexts.join('\n\n\n');
+            const combinedBlob = await requestStudioTtsBlobCascade(combinedText, voiceName);
+            const combinedCheck = await validateAudioBlob(combinedBlob);
+            if (!combinedCheck.ok) {
+              if (attempt === 0) continue;
+              return false;
+            }
+            const arrBuf = await blobToArrayBuffer(combinedBlob);
+            const pcm = extractPcmInt16FromWav(arrBuf);
+            if (!pcm) {
+              if (attempt === 0) continue;
+              return false;
+            }
+            const splitBlobs = splitPcmBySilence(pcm.samples, pcm.sampleRate, nonStaticTexts.length, nonStaticTexts);
+            if (!splitBlobs || splitBlobs.length !== nonStaticTexts.length) {
+              if (attempt === 0) continue;
+              return false;
+            }
 
-          for (let i = 0; i < nonStaticTexts.length; i++) {
-            const k = `${voiceName}::${nonStaticTexts[i]}`;
-            const b = splitBlobs[i];
-            const url = URL.createObjectURL(b);
-            audioCache.set(k, url);
-            audioBlobCache.set(k, b);
-            saveDiskAudioBlob(k, b);
+            const validations = [];
+            for (let i = 0; i < nonStaticTexts.length; i++) {
+              validations.push(await validateAudioBlob(splitBlobs[i]));
+            }
+            const allValid = validations.every((v) => v.ok);
+            if (!allValid && attempt === 0) {
+              continue; // 1 auto retry before accepting partial or falling back
+            }
+
+            let savedAny = false;
+            for (let i = 0; i < nonStaticTexts.length; i++) {
+              if (!validations[i].ok) continue; // NEVER cache invalid blobs
+              const k = `${voiceName}::${nonStaticTexts[i]}`;
+              const b = splitBlobs[i];
+              const url = URL.createObjectURL(b);
+              audioCache.set(k, url);
+              audioBlobCache.set(k, b);
+              saveDiskAudioBlob(k, b);
+              savedAny = true;
+            }
+            if (savedAny) {
+              if (activeStep === 'step1' && activeScreen === 'learning') renderSentenceCards();
+              renderTtsQuotaAndCachePanel();
+            }
+            return savedAny;
           }
-          if (activeStep === 'step1' && activeScreen === 'learning') renderSentenceCards();
-          renderTtsQuotaAndCachePanel();
-          return true;
+          return false;
         } catch (err) {
           throw err;
         } finally {
@@ -2758,7 +3136,7 @@
       // 1) RAM 캐시 히트 (0ms, 0 API calls)
       if (audioCache.has(key)) return audioCache.get(key);
 
-      // 2) IndexedDB 디스크 캐시 히트 (~5ms, 0 API calls)
+      // 2) IndexedDB 디스크 캐시 히트 (~5ms, 0 API calls, 손상 시 자동 삭제)
       const diskUrl = await getDiskAudioUrl(key);
       if (diskUrl) return diskUrl;
 
@@ -2773,16 +3151,29 @@
         }
       }
 
-      // 4) 단건 요청 중복 방지 & 폴백
+      // 4) 단건 요청 중복 방지 + 5항목 무결성 검증(실패 시 1회 자동 재시도 후 안전 폴백)
       if (audioInFlight.has(key)) return audioInFlight.get(key);
 
       const fetchPromise = (async () => {
         try {
-          const blob = await requestStudioTtsBlobCascade(cleanText, voiceName);
-          const wavUrl = URL.createObjectURL(blob);
+          let validBlob = null;
+          let lastCheck = null;
+          for (let attempt = 0; attempt < 2; attempt++) {
+            const candidate = await requestStudioTtsBlobCascade(cleanText, voiceName);
+            const check = await validateAudioBlob(candidate);
+            if (check.ok) {
+              validBlob = candidate;
+              break;
+            }
+            lastCheck = check;
+          }
+          if (!validBlob) {
+            throw new Error(`AUDIO_VALIDATION_FAILED: ${lastCheck?.reason || 'CORRUPT_AUDIO'}`);
+          }
+          const wavUrl = URL.createObjectURL(validBlob);
           audioCache.set(key, wavUrl);
-          audioBlobCache.set(key, blob);
-          saveDiskAudioBlob(key, blob);
+          audioBlobCache.set(key, validBlob);
+          saveDiskAudioBlob(key, validBlob);
           renderTtsQuotaAndCachePanel();
           return wavUrl;
         } finally {
@@ -3007,25 +3398,9 @@
             if (audioEl) {
               try { audioEl.pause(); } catch (e) {}
             }
-            // Fast Recovery 1: AudioContext decoded playback (playBlobViaWebAudio) with 3s fetch guard
+            // Fast Recovery 1: Validated fetch (5-point integrity check + 1 retry) -> AudioContext decoded playback
             try {
-              let blob = staticAudioBlobCache.get(bundledStaticUrl) || null;
-              if (!blob) {
-                const ctrl = new AbortController();
-                const fetchGuard = setTimeout(() => ctrl.abort(), STATIC_STALL_MS);
-                try {
-                  const res = await fetch(bundledStaticUrl, { signal: ctrl.signal });
-                  if (res.ok) {
-                    const b = await res.blob();
-                    if (b && b.size > 0) {
-                      blob = b;
-                      staticAudioBlobCache.set(bundledStaticUrl, b);
-                    }
-                  }
-                } finally {
-                  clearTimeout(fetchGuard);
-                }
-              }
+              const blob = await fetchValidatedStaticBlob(bundledStaticUrl, STATIC_STALL_MS);
               if (myToken !== audioRequestToken) return;
               if (blob) {
                 if (st) st.textContent = '⚡ 내장 원어민 즉시 재생 (WebAudio)';
@@ -3039,10 +3414,25 @@
             playFallbackUsSpeech(cleanText, speed, volume, myToken, onEnded, reason);
           };
 
-          // If this static URL previously hit a WebAudio cache blob or audioEl is missing, play via WebAudio immediately
+          // If this static URL previously hit an integrity issue or audioEl is missing, go through validated recovery
           if (!audioEl || staticAudioUnavailable.has(bundledStaticUrl)) {
             await recoverStaticPlayback('STATIC_WEBAUDIO_DIRECT');
             return;
+          }
+
+          // Background download-time integrity verification on first use of a static MP3:
+          // catches silent or long-leading-silence MP3s even if <audio> doesn't throw onerror!
+          if (!staticAudioBlobCache.has(bundledStaticUrl)) {
+            fetchValidatedStaticBlob(bundledStaticUrl, STATIC_STALL_MS).then((verifiedBlob) => {
+              if (!verifiedBlob && !staticSettled && myToken === audioRequestToken) {
+                staticSettled = true;
+                clearStaticListeners();
+                if (audioEl) {
+                  try { audioEl.pause(); } catch (e) {}
+                }
+                playFallbackUsSpeech(cleanText, speed, volume, myToken, onEnded, 'STATIC_AUDIO_INVALID');
+              }
+            }).catch(() => {});
           }
 
           const armStallTimer = (reason) => {
