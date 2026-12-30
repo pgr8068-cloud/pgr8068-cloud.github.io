@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'semi-eng-pwa-v19';
+const CACHE_VERSION = 'semi-eng-pwa-v20';
 const APP_SHELL_ASSETS = [
   './',
   './index.html',
@@ -74,13 +74,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static bundled native audio (/audio/*.mp3): Cache-first for instant offline playback
+  // Static bundled native audio (/audio/*.mp3):
+  // Pass iOS Safari Range requests directly to network (prevents 206 vs cached 200 audio stall),
+  // and Cache-first full 200 responses for instant WebAudio / offline playback.
   if (url.origin === self.location.origin && (url.pathname.includes('/audio/') || url.pathname.endsWith('.mp3') || url.pathname.endsWith('.wav'))) {
+    if (req.headers && req.headers.has('range')) {
+      return;
+    }
     event.respondWith(
       caches.match(req).then((cached) => {
         if (cached) return cached;
         return fetch(req).then((res) => {
-          if (res && res.ok) {
+          if (res && res.status === 200) {
             const copy = res.clone();
             caches.open(CACHE_VERSION).then((c) => c.put(req, copy)).catch(() => {});
           }

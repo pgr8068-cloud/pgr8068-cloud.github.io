@@ -1667,6 +1667,18 @@
     // 1st-priority static pre-generated US Neural MP3 map (Day 1~2, 24 sentences -> 0 API calls)
     const STATIC_AUDIO_MAP = new Map();
     const staticAudioUnavailable = new Set();
+    const staticAudioBlobCache = new Map();
+
+    function normalizeAudioLookupText(text) {
+      return String(text || '')
+        .replace(/[\u2018\u2019\u201A\u201B\u2032]/g, "'")
+        .replace(/[\u201C\u201D\u201E\u201F\u2033]/g, '"')
+        .replace(/[\u2013\u2014\u2015\u2212]/g, '-')
+        .replace(/\u00A0/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
     (function buildStaticAudioMap() {
       Object.keys(BASE_EPISODES).forEach((dayKey) => {
         const ep = BASE_EPISODES[dayKey];
@@ -1674,7 +1686,7 @@
         let idx = 0;
         ep.parts.forEach((part) => {
           (part.sentences || []).forEach((s) => {
-            const norm = String(s?.en || '').trim();
+            const norm = normalizeAudioLookupText(s?.en || '');
             if (norm) STATIC_AUDIO_MAP.set(norm, `./audio/day${ep.day}_${idx}.mp3`);
             idx++;
           });
@@ -1682,8 +1694,13 @@
       });
     })();
 
+    function isBundledStaticAudioText(text) {
+      const norm = normalizeAudioLookupText(text);
+      return Boolean(norm && STATIC_AUDIO_MAP.has(norm));
+    }
+
     function getStaticAudioUrlForText(text) {
-      const norm = String(text || '').trim();
+      const norm = normalizeAudioLookupText(text);
       const url = STATIC_AUDIO_MAP.get(norm) || null;
       if (!url || staticAudioUnavailable.has(url)) return null;
       return url;
@@ -2145,6 +2162,7 @@
     let iosSpeechUnlocked = false;
     let sharedAudioCtx = null;
     let activeWebAudioSource = null;
+    let activeStaticStallTimer = null;
 
     // 10-sample valid 8kHz 16-bit mono silent PCM WAV for iOS Safari user-gesture unlock
     const SILENT_WAV_DATA_URI = 'data:audio/wav;base64,UklGRjgAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YRQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==';
@@ -2546,9 +2564,11 @@
       return base.filter((m) => !deadStudioTtsModels.has(m) && (studioModelCooldownUntil.get(m) || 0) <= now);
     }
 
+    const STUDIO_TTS_TIMEOUT_MS = 6000;
+
     async function requestStudioTtsFromModel(modelId, text, voiceName, apiKey) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 12000);
+      const timeoutId = setTimeout(() => controller.abort(), STUDIO_TTS_TIMEOUT_MS);
       try {
         const base = `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent`;
         const url = apiKey ? `${base}?key=${encodeURIComponent(apiKey)}` : `${base}?key=`;
@@ -2596,6 +2616,14 @@
           blob = pcmBase64ToWavBlob(inline.data, Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 24000);
         }
         return { blob, modelId };
+      } catch (err) {
+        if (err?.name === 'AbortError') {
+          const timeoutErr = new Error('TTS_TIMEOUT_6S: AI 원어민 음성 응답이 6초를 초과했습니다.');
+          timeoutErr.name = 'AbortError';
+          timeoutErr.isTimeout = true;
+          throw timeoutErr;
+        }
+        throw err;
       } finally {
         clearTimeout(timeoutId);
       }
@@ -2646,7 +2674,12 @@
             studioTtsNeedsKey = true;
             throw err;
           }
-          if (st !== 404 && st !== 429 && st !== 503 && st !== 400 && err?.name !== 'AbortError') {
+          // On 6s network timeout, fail fast immediately instead of waiting on more models
+          if (err?.name === 'AbortError' || err?.isTimeout) {
+            lastStudioTtsError = err.message || 'TTS_TIMEOUT_6S';
+            throw err;
+          }
+          if (st !== 404 && st !== 429 && st !== 503 && st !== 400) {
             throw err;
           }
         }
@@ -2659,13 +2692,15 @@
     }
 
     function findPartUncachedSentences(targetText, voiceName) {
-      const normTarget = String(targetText || '').trim();
+      const normTarget = normalizeAudioLookupText(targetText);
+      // Day 1~2 sentences with bundled static MP3 must NEVER trigger Part-batch Gemini TTS
+      if (!normTarget || isBundledStaticAudioText(normTarget)) return null;
       const ep = getEpisode();
       if (!ep || !Array.isArray(ep.parts)) return null;
       for (const part of ep.parts) {
         const list = (part.sentences || []).map((s) => String(s?.en || '').trim()).filter(Boolean);
-        if (!list.includes(normTarget)) continue;
-        const uncached = list.filter((t) => !getStaticAudioUrlForText(t) && !audioCache.has(`${voiceName}::${t}`));
+        if (!list.some((t) => normalizeAudioLookupText(t) === normTarget)) continue;
+        const uncached = list.filter((t) => !isBundledStaticAudioText(t) && !audioCache.has(`${voiceName}::${t}`));
         if (uncached.length >= 2) {
           return { partKey: `${ep.day}_${part.id}_${voiceName}`, texts: uncached };
         }
@@ -2675,20 +2710,23 @@
     }
 
     async function fetchPartStudioAudios(partKey, texts, voiceName) {
+      // Hard guard: never send bundled Day 1~2 static MP3 sentences to Gemini Part-batch TTS
+      const nonStaticTexts = (Array.isArray(texts) ? texts : []).filter((t) => !isBundledStaticAudioText(t));
+      if (!nonStaticTexts.length) return false;
       if (partBatchInFlight.has(partKey)) return partBatchInFlight.get(partKey);
       const batchPromise = (async () => {
         try {
           // Pure English sentences separated by long paragraph pauses (zero instruction prefix!)
-          const combinedText = texts.join('\n\n\n');
+          const combinedText = nonStaticTexts.join('\n\n\n');
           const combinedBlob = await requestStudioTtsBlobCascade(combinedText, voiceName);
           const arrBuf = await blobToArrayBuffer(combinedBlob);
           const pcm = extractPcmInt16FromWav(arrBuf);
           if (!pcm) return false;
-          const splitBlobs = splitPcmBySilence(pcm.samples, pcm.sampleRate, texts.length, texts);
-          if (!splitBlobs || splitBlobs.length !== texts.length) return false;
+          const splitBlobs = splitPcmBySilence(pcm.samples, pcm.sampleRate, nonStaticTexts.length, nonStaticTexts);
+          if (!splitBlobs || splitBlobs.length !== nonStaticTexts.length) return false;
 
-          for (let i = 0; i < texts.length; i++) {
-            const k = `${voiceName}::${texts[i]}`;
+          for (let i = 0; i < nonStaticTexts.length; i++) {
+            const k = `${voiceName}::${nonStaticTexts[i]}`;
             const b = splitBlobs[i];
             const url = URL.createObjectURL(b);
             audioCache.set(k, url);
@@ -2710,6 +2748,11 @@
 
     async function fetchStudioAudioUrl(text, voiceName = 'Fenrir', allowPartBatch = true) {
       const cleanText = String(text || '').trim();
+      const normClean = normalizeAudioLookupText(cleanText);
+      // Hard guard: Day 1~2 bundled static MP3 sentences NEVER call Gemini TTS API
+      if (STATIC_AUDIO_MAP.has(normClean)) {
+        return STATIC_AUDIO_MAP.get(normClean);
+      }
       const key = `${voiceName}::${cleanText}`;
 
       // 1) RAM 캐시 히트 (0ms, 0 API calls)
@@ -2762,7 +2805,7 @@
       for (let offset = 0; offset < safeCount; offset++) {
         const targetIdx = (startIdx + offset) % flat.length;
         const text = flat[targetIdx]?.en;
-        if (!text) continue;
+        if (!text || isBundledStaticAudioText(text)) continue;
         const key = `${voice}::${text}`;
         if (audioCache.has(key) || audioInFlight.has(key)) continue;
         fetchStudioAudioUrl(text, voice)
@@ -2842,6 +2885,8 @@
       audioRequestToken++;
       clearTimeout(gapTimer);
       gapTimer = null;
+      clearTimeout(activeStaticStallTimer);
+      activeStaticStallTimer = null;
       if (activeWebAudioSource) {
         try {
           activeWebAudioSource.onended = null;
@@ -2854,6 +2899,10 @@
           audioEl.onended = null;
           audioEl.onerror = null;
           audioEl.onloadedmetadata = null;
+          audioEl.onplaying = null;
+          audioEl.ontimeupdate = null;
+          audioEl.onwaiting = null;
+          audioEl.onstalled = null;
           audioEl.pause();
           if (audioEl.readyState > 0) audioEl.currentTime = 0;
         } catch (e) {}
@@ -2922,73 +2971,158 @@
         if (btn && activeStep === 'step1') btn.textContent = '⏸ 일시정지';
 
         const cleanText = String(text || '').trim();
+        const normClean = normalizeAudioLookupText(cleanText);
         const voice = appState.selectedVoice || 'Fenrir';
         const key = `${voice}::${cleanText}`;
-        const staticUrl = getStaticAudioUrlForText(cleanText);
+        const bundledStaticUrl = STATIC_AUDIO_MAP.get(normClean) || null;
         const isWarm = audioCache.has(key);
         const st = document.getElementById('cell-status-text');
 
         // 1st Priority: Pre-bundled static US Neural MP3 (./audio/day{day}_{idx}.mp3 -> 0 API calls!)
-        if (staticUrl && audioEl) {
+        // Hard guard: Day 1~2 bundled sentences NEVER fall through to fetchPartStudioAudios or Gemini TTS API!
+        if (bundledStaticUrl) {
           unlockIosAudioSync(false, true);
-          let staticFailed = false;
-          const fallbackFromStatic = async () => {
-            if (staticFailed || myToken !== audioRequestToken) return;
-            staticFailed = true;
-            staticAudioUnavailable.add(staticUrl);
-            audioEl.onended = null;
-            audioEl.onerror = null;
-            audioEl.onloadedmetadata = null;
-            await playCustomTextNative(cleanText, speed, volume, onEnded);
+          const STATIC_STALL_MS = 3000;
+          let staticSettled = false;
+          let staticProgressed = false;
+
+          const clearStaticListeners = () => {
+            clearTimeout(activeStaticStallTimer);
+            activeStaticStallTimer = null;
+            if (audioEl) {
+              audioEl.onended = null;
+              audioEl.onerror = null;
+              audioEl.onloadedmetadata = null;
+              audioEl.onplaying = null;
+              audioEl.ontimeupdate = null;
+              audioEl.onwaiting = null;
+              audioEl.onstalled = null;
+            }
           };
-          audioEl.onended = null;
-          audioEl.onerror = null;
-          audioEl.onloadedmetadata = null;
-          audioEl.src = staticUrl;
+
+          const recoverStaticPlayback = async (reason = 'STATIC_STALL_3S') => {
+            if (staticSettled || myToken !== audioRequestToken) return;
+            staticSettled = true;
+            clearStaticListeners();
+            if (audioEl) {
+              try { audioEl.pause(); } catch (e) {}
+            }
+            // Fast Recovery 1: AudioContext decoded playback (playBlobViaWebAudio) with 3s fetch guard
+            try {
+              let blob = staticAudioBlobCache.get(bundledStaticUrl) || null;
+              if (!blob) {
+                const ctrl = new AbortController();
+                const fetchGuard = setTimeout(() => ctrl.abort(), STATIC_STALL_MS);
+                try {
+                  const res = await fetch(bundledStaticUrl, { signal: ctrl.signal });
+                  if (res.ok) {
+                    const b = await res.blob();
+                    if (b && b.size > 0) {
+                      blob = b;
+                      staticAudioBlobCache.set(bundledStaticUrl, b);
+                    }
+                  }
+                } finally {
+                  clearTimeout(fetchGuard);
+                }
+              }
+              if (myToken !== audioRequestToken) return;
+              if (blob) {
+                if (st) st.textContent = '⚡ 내장 원어민 즉시 재생 (WebAudio)';
+                await playBlobViaWebAudio(blob, speed, volume, myToken, onEnded);
+                return;
+              }
+            } catch (we) {}
+
+            if (myToken !== audioRequestToken) return;
+            // Fast Recovery 2: Instant US English browser speech (NEVER Gemini TTS / fetchPartStudioAudios!)
+            playFallbackUsSpeech(cleanText, speed, volume, myToken, onEnded, reason);
+          };
+
+          // If this static URL previously hit a WebAudio cache blob or audioEl is missing, play via WebAudio immediately
+          if (!audioEl || staticAudioUnavailable.has(bundledStaticUrl)) {
+            await recoverStaticPlayback('STATIC_WEBAUDIO_DIRECT');
+            return;
+          }
+
+          const armStallTimer = (reason) => {
+            if (staticSettled || myToken !== audioRequestToken) return;
+            clearTimeout(activeStaticStallTimer);
+            activeStaticStallTimer = setTimeout(() => {
+              recoverStaticPlayback(reason).catch(() => {});
+            }, STATIC_STALL_MS);
+          };
+
+          clearStaticListeners();
+          audioEl.src = bundledStaticUrl;
           audioEl.muted = false;
           audioEl.volume = Math.max(0.05, Math.min(1, volume));
           audioEl.playbackRate = speed;
           audioEl.preservesPitch = true;
           audioEl.webkitPreservesPitch = true;
+
           audioEl.onloadedmetadata = () => {
             if (myToken !== audioRequestToken) return;
             audioEl.playbackRate = speed;
             audioEl.preservesPitch = true;
             audioEl.webkitPreservesPitch = true;
           };
-          if (st) st.textContent = '⚡ 내장 원어민 즉시 재생';
+          audioEl.onplaying = () => {
+            if (myToken !== audioRequestToken || staticSettled) return;
+            if (audioEl.currentTime > 0.05) {
+              staticProgressed = true;
+              clearTimeout(activeStaticStallTimer);
+              activeStaticStallTimer = null;
+            }
+          };
+          audioEl.ontimeupdate = () => {
+            if (myToken !== audioRequestToken || staticSettled) return;
+            if (audioEl.currentTime > 0.05) {
+              staticProgressed = true;
+              clearTimeout(activeStaticStallTimer);
+              activeStaticStallTimer = null;
+            }
+          };
+          audioEl.onwaiting = () => {
+            if (myToken !== audioRequestToken || staticSettled) return;
+            armStallTimer('STATIC_WAITING_3S');
+          };
+          audioEl.onstalled = () => {
+            if (myToken !== audioRequestToken || staticSettled) return;
+            armStallTimer('STATIC_STALLED_3S');
+          };
           audioEl.onended = () => {
-            if (myToken !== audioRequestToken) return;
+            if (myToken !== audioRequestToken || staticSettled) return;
+            staticSettled = true;
+            clearStaticListeners();
             isPlaying = false;
             setWavePlaying(false);
             if (btn && activeStep === 'step1') btn.textContent = '▶ 원어민 재생';
             if (typeof onEnded === 'function') onEnded();
           };
           audioEl.onerror = () => {
-            fallbackFromStatic().catch(() => {});
+            recoverStaticPlayback('STATIC_MEDIA_ERR').catch(() => {});
           };
+
+          if (st) st.textContent = '⚡ 내장 원어민 즉시 재생';
+          armStallTimer('STATIC_PLAY_STALL_3S');
+
           try {
             await audioEl.play();
             iosAudioUnlocked = true;
-            if (myToken === audioRequestToken) {
+            if (myToken === audioRequestToken && !staticSettled) {
               audioEl.playbackRate = speed;
               audioEl.preservesPitch = true;
               audioEl.webkitPreservesPitch = true;
+              if (staticProgressed) {
+                clearTimeout(activeStaticStallTimer);
+                activeStaticStallTimer = null;
+              }
             }
             return;
           } catch (staticPlayErr) {
             if (myToken !== audioRequestToken) return;
-            // On iOS Safari if direct static play threw NotAllowedError, try fetching blob & Web Audio before giving up on static
-            try {
-              const r = await fetch(staticUrl);
-              if (r.ok) {
-                const b = await r.blob();
-                if (myToken !== audioRequestToken) return;
-                await playBlobViaWebAudio(b, speed, volume, myToken, onEnded);
-                return;
-              }
-            } catch (we) {}
-            await fallbackFromStatic();
+            await recoverStaticPlayback(staticPlayErr?.message || 'STATIC_PLAY_ERR');
             return;
           }
         }
@@ -3091,7 +3225,10 @@
     function playFallbackUsSpeech(text, speed, volume, myToken, onEnded, reason = '') {
       const st = document.getElementById('cell-status-text');
       const btn = document.getElementById('btn-cell-play');
-      if (!studioFallbackNotified) {
+      const isTimeoutReason = /TTS_TIMEOUT|TIMEOUT|6초|STALL|WAITING/i.test(String(reason || ''));
+      if (isTimeoutReason) {
+        showToast('⏱️ 음성 응답이 지연되어 브라우저 미국 영어 음성으로 즉시 전환합니다.', 'info');
+      } else if (!studioFallbackNotified) {
         studioFallbackNotified = true;
         if (!getApiKey()) {
           showToast('🎙️ 스튜디오 원어민 음성(Fenrir 등)을 쓰려면 홈 ⚙️ 설정에 Gemini API 키를 입력해 주세요. (현재 브라우저 음성으로 재생 중)', 'info');
@@ -3125,7 +3262,9 @@
           if (!getApiKey()) {
             st.innerHTML = `<button onclick="openModal('modal-settings')" class="text-amber-300 hover:text-amber-200 underline cursor-pointer font-bold">🔑 원어민 음성(Fenrir) 켜기 · 현재 ${escapeHtml(shortName)}</button>`;
           } else if (reason) {
-            const label = /429|quota|한도/i.test(reason) ? 'TTS 한도 대기' : '스튜디오 오류';
+            const label = /TTS_TIMEOUT|TIMEOUT|6초|STALL|WAITING/i.test(reason)
+              ? '응답 지연 · 빠른 전환'
+              : (/429|quota|한도/i.test(reason) ? 'TTS 한도 대기' : '스튜디오 오류');
             st.innerHTML = `<button onclick="openModal('modal-settings')" class="text-amber-300 hover:text-amber-200 underline cursor-pointer font-bold">🔊 ${escapeHtml(shortName)} (${label} · ⚙️확인)</button>`;
           } else {
             st.textContent = `🔊 ${shortName}`;
