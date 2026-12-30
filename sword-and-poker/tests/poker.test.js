@@ -49,19 +49,19 @@ const ZERO_TIMING = {
 };
 
 async function run() {
-  console.log('\n=== 1. evaluatePokerHand — 10 Canonical Hands & Edge Cases ===');
+  console.log('\n=== 1. evaluatePokerHand — 10개 족보 & 엣지케이스 ===');
 
   const pokerCases = [
     { label: '로열 플러시 (10-J-Q-K-A, ♠)', cards: [card(10, 'S'), card('J', 'S'), card('Q', 'S'), card('K', 'S'), card('A', 'S')], id: 'ROYAL_FLUSH', dmg: 120, high: 14, wheel: false },
     { label: '로열 플러시 비정렬 (A-10-K-J-Q, ♥)', cards: [card('A', 'H'), card(10, 'H'), card('K', 'H'), card('J', 'H'), card('Q', 'H')], id: 'ROYAL_FLUSH', dmg: 120, high: 14, wheel: false },
     { label: '스트레이트 플러시 일반 (5-6-7-8-9, ♦)', cards: [card(5, 'D'), card(6, 'D'), card(7, 'D'), card(8, 'D'), card(9, 'D')], id: 'STRAIGHT_FLUSH', dmg: 90, high: 9, wheel: false },
-    { label: '스트레이트 플러시 백스트레이트 (A-2-3-4-5, ♣)', cards: [card('A', 'C'), card(2, 'C'), card(3, 'C'), card(4, 'C'), card(5, 'C')], id: 'STRAIGHT_FLUSH', dmg: 90, high: 5, wheel: true },
+    { label: '백스트레이트 플러시 (A-2-3-4-5, ♣)', cards: [card('A', 'C'), card(2, 'C'), card(3, 'C'), card(4, 'C'), card(5, 'C')], id: 'STRAIGHT_FLUSH', dmg: 90, high: 5, wheel: true },
     { label: '포카드 (9-9-9-9-K)', cards: [card(9, 'S'), card(9, 'H'), card(9, 'D'), card(9, 'C'), card('K', 'S')], id: 'FOUR_OF_A_KIND', dmg: 60, high: 9, wheel: false },
     { label: '풀하우스 (Q-Q-Q-7-7)', cards: [card('Q', 'S'), card('Q', 'H'), card('Q', 'D'), card(7, 'C'), card(7, 'S')], id: 'FULL_HOUSE', dmg: 40, high: 12, wheel: false },
     { label: '플러시 (2-5-9-J-K, ♥)', cards: [card(2, 'H'), card(5, 'H'), card(9, 'H'), card('J', 'H'), card('K', 'H')], id: 'FLUSH', dmg: 30, high: 13, wheel: false },
-    { label: '스트레이트 브로드웨이 (10-J-Q-K-A)', cards: [card(10, 'S'), card('J', 'H'), card('Q', 'D'), card('K', 'C'), card('A', 'S')], id: 'STRAIGHT', dmg: 25, high: 14, wheel: false },
-    { label: '스트레이트 백스트레이트 (A-2-3-4-5)', cards: [card('A', 'S'), card(2, 'H'), card(3, 'D'), card(4, 'C'), card(5, 'S')], id: 'STRAIGHT', dmg: 25, high: 5, wheel: true },
-    { label: '스트레이트 일반 (6-7-8-9-10)', cards: [card(6, 'S'), card(7, 'H'), card(8, 'D'), card(9, 'C'), card(10, 'S')], id: 'STRAIGHT', dmg: 25, high: 10, wheel: false },
+    { label: '로열 스트레이트 비동일무늬 (10-J-Q-K-A)', cards: [card(10, 'S'), card('J', 'H'), card('Q', 'D'), card('K', 'C'), card('A', 'S')], id: 'STRAIGHT', dmg: 25, high: 14, wheel: false },
+    { label: '백스트레이트 (A-2-3-4-5)', cards: [card('A', 'S'), card(2, 'H'), card(3, 'D'), card(4, 'C'), card(5, 'S')], id: 'STRAIGHT', dmg: 25, high: 5, wheel: true },
+    { label: '일반 스트레이트 (6-7-8-9-10)', cards: [card(6, 'S'), card(7, 'H'), card(8, 'D'), card(9, 'C'), card(10, 'S')], id: 'STRAIGHT', dmg: 25, high: 10, wheel: false },
     { label: '랩어라운드 비스트레이트 (Q-K-A-2-3) -> 하이카드', cards: [card('Q', 'S'), card('K', 'H'), card('A', 'D'), card(2, 'C'), card(3, 'S')], id: 'HIGH_CARD', dmg: 2, high: 14, wheel: false },
     { label: '랩어라운드 동일무늬 (Q-K-A-2-3, ♠) -> 플러시', cards: [card('Q', 'S'), card('K', 'S'), card('A', 'S'), card(2, 'S'), card(3, 'S')], id: 'FLUSH', dmg: 30, high: 14, wheel: false },
     { label: '트리플 (8-8-8-3-K)', cards: [card(8, 'S'), card(8, 'H'), card(8, 'D'), card(3, 'C'), card('K', 'S')], id: 'THREE_OF_A_KIND', dmg: 15, high: 8, wheel: false },
@@ -84,15 +84,26 @@ async function run() {
     assert.throws(() => Poker.evaluatePokerHand([card(2, 'S'), card(3, 'S'), card(4, 'S'), card(5, 'S')]));
   });
 
-  console.log('\n=== 2. Weapon Damage Tables & AI Tactical Search ===');
+  console.log('\n=== 2. 멀티라인 콤보 & AI 2장 배치 탐색 ===');
 
-  test('무기별 고유 10족보 피해표 비교 (철검 vs 전투 도끼 vs 레이피어)', () => {
-    const sword = Data.getWeaponById('IRON_SWORD');
-    const axe = Data.getWeaponById('BATTLE_AXE');
-    const rapier = Data.getWeaponById('FLUSH_RAPIER');
-    assert.strictEqual(Data.getWeaponLineDamage(sword, Poker.POKER_HANDS.ONE_PAIR), 6);
-    assert.strictEqual(Data.getWeaponLineDamage(axe, Poker.POKER_HANDS.ONE_PAIR), 10);
-    assert.strictEqual(Data.getWeaponLineDamage(rapier, Poker.POKER_HANDS.FLUSH), 52);
+  test('멀티라인 2줄 동시 완성(가로 + 대각선) 콤보 판정', () => {
+    const board = Array.from({ length: 5 }, () => Array(5).fill(null));
+    // Pre-fill row 0 cols 1..4 and diag D0 cells (1,1)..(4,4) leaving (0,0) empty
+    board[0][1] = card(10, 'S');
+    board[0][2] = card('J', 'S');
+    board[0][3] = card('Q', 'S');
+    board[0][4] = card('K', 'S');
+    board[1][1] = card('A', 'H');
+    board[2][2] = card('A', 'D');
+    board[3][3] = card('A', 'C');
+    board[4][4] = card(5, 'D');
+    // Place A♠ at (0,0) -> completes BOTH Row 0 (Royal Flush!) AND Diag D0 (Four of a Kind!)
+    board[0][0] = card('A', 'S');
+
+    const lines = Poker.findNewlyCompletedLines(board, new Set());
+    assert.strictEqual(lines.length, 2);
+    const ids = lines.map((l) => l.evaluation.id).sort();
+    assert.deepStrictEqual(ids, ['FOUR_OF_A_KIND', 'ROYAL_FLUSH']);
   });
 
   test('AI가 5장 로열 플러시 완성 자리를 정확히 탐색하여 선택', () => {
@@ -114,111 +125,73 @@ async function run() {
     assert.strictEqual(move.completedLines[0].evaluation.id, 'ROYAL_FLUSH');
   });
 
-  console.log('\n=== 3. Classic Mechanics: 2-Card Preview, Live Weapon Swap, Board-Swap Magic & Dungeon Map ===');
+  console.log('\n=== 3. 마을↔던전(B1F~) · 횟수 제한 마법 · 실시간 무기 스왑 ===');
 
-  await testAsync('2장 배치 실시간 미리보기 + 전투 중 무기 스왑 + 공격 확정 + MP/코인 획득', async () => {
+  await testAsync('2장 배치 미리보기 중 무기 스왑 시 예상 피해 즉시 갱신 + 공격 확정', async () => {
     const engine = new GameEngine({ timing: ZERO_TIMING });
     engine.startNewRun();
-    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.DUNGEON_MAP);
+    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.TOWN);
+    assert.strictEqual(engine.enterDungeonFloor(0), true);
+    assert.strictEqual(engine.getSnapshot().floor.code, 'B1F');
 
-    // Enter 1-1 Slime battle
-    assert.strictEqual(engine.enterDungeonNode('1-1'), true);
-    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.PLAYER_TURN);
-
-    // Force deterministic Row 1 -> One Pair (A-A-2-5-9)
+    // Deterministic Row 1 -> One Pair
     engine.state.board[1][1] = card('A', 'S');
     engine.state.board[1][2] = card(2, 'D');
     engine.state.board[1][3] = card(5, 'C');
     engine.state.playerHand = [card('A', 'H'), card(9, 'S'), card(3, 'D'), card(4, 'C')];
 
-    // Stage 2 cards -> MUST stay in PLAYER_TURN with live preview!
     engine.selectHandCard(0);
     engine.handleBoardCellTap(1, 0);
     engine.selectHandCard(0);
     engine.handleBoardCellTap(1, 4);
 
-    let snap = engine.getSnapshot();
-    assert.strictEqual(snap.phase, Data.PHASES.PLAYER_TURN, 'Should stay in PLAYER_TURN for attack confirm');
-    assert.ok(snap.preview, 'Preview must be populated');
-    assert.strictEqual(snap.preview.lines[0].evaluation.id, 'ONE_PAIR');
-    assert.strictEqual(snap.preview.finalDamage, 6, 'Iron Sword One Pair = 6 DMG');
+    assert.strictEqual(engine.getSnapshot().preview.finalDamage, 6, '브로드소드 원페어 = 6');
+    assert.strictEqual(engine.switchActiveWeapon('HAND_AXE'), true);
+    assert.strictEqual(engine.getSnapshot().preview.finalDamage, 10, '배틀 액스 원페어 = 10 즉시 갱신');
 
-    // Switch weapon mid-preview to Battle Axe -> preview updates live to 10 DMG!
-    assert.strictEqual(engine.switchActiveWeapon('BATTLE_AXE'), true);
-    snap = engine.getSnapshot();
-    assert.strictEqual(snap.preview.finalDamage, 10, 'Battle Axe One Pair = 10 DMG');
-
-    const mpBefore = snap.playerMp;
-    const goldBefore = snap.gold;
-
-    // Confirm attack!
     assert.strictEqual(engine.confirmPlayerAttack(), true);
     await new Promise((r) => setTimeout(r, 30));
-
-    const after = engine.getSnapshot();
-    assert.ok(after.monsterHp <= after.monster.maxHp - 10, 'Monster took 10 DMG from Battle Axe');
-    assert.ok(after.playerMp > mpBefore, 'MP should charge on poker hand completion');
-    assert.ok(after.gold > goldBefore, 'Coins should drop on poker hand completion');
+    assert.ok(engine.getSnapshot().monsterHp <= engine.getSnapshot().monster.maxHp - 10);
   });
 
-  test('보드 교체 마법(SWAP_BOARD): 보드 위 2장 위치 맞바꾸기 + MP 차감', () => {
+  test('전투당 횟수 제한 마법(MP 없음) & 마을 상점·여관·층 해금 루프', () => {
     const engine = new GameEngine({ timing: ZERO_TIMING });
     engine.startNewRun();
-    engine.enterDungeonNode('1-1');
-    engine.state.playerMp = 40;
+    engine.state.gold = 300;
+    // Buy & equip SWAP_BOARD and LIGHTNING spells
+    assert.strictEqual(engine.buyOrEquipSpell('SWAP_BOARD'), true);
+    assert.strictEqual(engine.buyOrEquipSpell('LIGHTNING'), true);
+    assert.strictEqual(engine.buyOrEquipShield('IRON_SHIELD'), true);
 
-    const c1Before = engine.state.board[1][1];
-    const c2Before = engine.state.board[2][2];
+    assert.strictEqual(engine.enterDungeonFloor(0), true);
+    assert.strictEqual(engine.getSnapshot().spellUsesLeft.LIGHTNING, 1);
 
-    assert.strictEqual(engine.castMagic('SWAP_BOARD'), true);
-    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.SWAP_SELECT);
-    assert.strictEqual(engine.handleBoardCellTap(1, 1), true);
-    assert.strictEqual(engine.handleBoardCellTap(2, 2), true);
+    // Cast LIGHTNING (uses 1 -> 0, cannot cast again in same battle)
+    const hpBefore = engine.getSnapshot().monsterHp;
+    assert.strictEqual(engine.castSpell('LIGHTNING'), true);
+    assert.strictEqual(engine.getSnapshot().monsterHp, hpBefore - 28);
+    assert.strictEqual(engine.getSnapshot().spellUsesLeft.LIGHTNING, 0);
+    assert.strictEqual(engine.castSpell('LIGHTNING'), false);
 
-    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.PLAYER_TURN);
-    assert.strictEqual(engine.state.board[1][1].id, c2Before.id);
-    assert.strictEqual(engine.state.board[2][2].id, c1Before.id);
-    assert.strictEqual(engine.getSnapshot().playerMp, 15);
-  });
-
-  test('던전 맵 분기 탐색(전투 -> 보물상자 -> 대장간 상점 무기 3슬롯 장착 -> 보스 -> 2층)', () => {
-    const engine = new GameEngine({ timing: ZERO_TIMING });
-    engine.startNewRun();
-    engine.enterDungeonNode('1-1');
-    // Win 1-1 via Lightning
+    // Clear B1F encounters (0 -> 1 -> 2 boss) -> unlocks B2F!
+    engine.state.encounterIndex = 2;
+    engine.startCurrentEncounter();
     engine.state.monsterHp = 10;
-    engine.state.playerMp = 50;
-    assert.strictEqual(engine.castMagic('LIGHTNING'), true);
+    assert.strictEqual(engine.castSpell('LIGHTNING'), true);
     assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.BATTLE_VICTORY);
-    assert.strictEqual(engine.proceedAfterBattleVictory(), true);
-    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.DUNGEON_MAP);
+    assert.strictEqual(engine.getSnapshot().maxUnlockedFloor, 1, 'B2F 해금됨');
 
-    // Choose Chest branch 1-2b
-    assert.strictEqual(engine.enterDungeonNode('1-2b'), true);
-    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.EVENT);
-    assert.strictEqual(engine.closeEventOrShop(), true);
-
-    // Enter Forge Shop 1-3, buy 3rd weapon (FLUSH_RAPIER)
-    engine.state.gold = 200;
-    assert.strictEqual(engine.enterDungeonNode('1-3'), true);
-    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.SHOP);
-    assert.strictEqual(engine.buyOrToggleWeapon('FLUSH_RAPIER'), true);
-    assert.strictEqual(engine.getSnapshot().equippedWeapons.length, 3, 'Should carry 3 weapons');
-    assert.strictEqual(engine.closeEventOrShop(), true);
-
-    // Fight 1F Boss 1-4 and advance to 2F
-    assert.strictEqual(engine.enterDungeonNode('1-4'), true);
-    engine.state.monsterHp = 10;
-    engine.state.playerMp = 50;
-    engine.castMagic('LIGHTNING');
-    assert.strictEqual(engine.proceedAfterBattleVictory(), true);
-    assert.strictEqual(engine.getSnapshot().floorIndex, 1, 'Should advance to Floor 2');
+    // Return to town & rest at Inn
+    engine.state.playerHp = 50;
+    assert.strictEqual(engine.returnToTown(), true);
+    assert.strictEqual(engine.restAtInn(), true);
+    assert.strictEqual(engine.getSnapshot().playerHp, engine.getSnapshot().playerMaxHp);
   });
 
   await testAsync('25칸 보드 완성 시 자동 보드 리셋(52장 무중복 유지)', async () => {
     const engine = new GameEngine({ timing: ZERO_TIMING });
     engine.startNewRun();
-    engine.enterDungeonNode('1-1');
+    engine.enterDungeonFloor(0);
     engine.state.monsterHp = 9999;
     engine.state.playerHp = 9999;
     engine.state.playerMaxHp = 9999;

@@ -11,49 +11,43 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
   <link rel="apple-touch-icon" href="./icons/icon.svg" />
-  <title>소드 앤 포커 — 정통 5×5 포커 던전 RPG</title>
+  <title>소드 앤 포커 — 5×5 클래식 던전 RPG</title>
   <link rel="stylesheet" href="./css/style.css" />
 </head>
 <body>
   <main class="app-shell">
-    <!-- 상단 상태 바 -->
+    <!-- 상단: 층수 · 덱 · 최소 유틸리티 + 몬스터 전투창 -->
     <header class="top-bar">
       <div class="stage-cluster">
-        <span class="pill pill-stage" id="stage-pill">1F/4F</span>
-        <span class="pill pill-gold" id="gold-pill">🪙 20G</span>
-        <span class="pill pill-mp" id="mp-pill">💧 35MP</span>
+        <span class="pill pill-stage" id="stage-pill">B1F · 1/3</span>
         <span class="pill" id="deck-pill">덱 35</span>
       </div>
       <div class="top-actions">
-        <button type="button" class="icon-btn" id="btn-help" aria-label="현재 무기 족보 피해표">?</button>
-        <button type="button" class="icon-btn" id="btn-mute" aria-label="효과음 켜기/끄기">🔊</button>
-        <button type="button" class="icon-btn" id="btn-restart" aria-label="타이틀로 이동">↺</button>
+        <button type="button" class="icon-btn" id="btn-help" aria-label="무기 족보 피해표">?</button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="효과음 토글">🔊</button>
+        <button type="button" class="icon-btn" id="btn-town" aria-label="마을로 귀환">🏘️</button>
       </div>
     </header>
 
-    <!-- 몬스터 HUD -->
     <section class="monster-panel" id="monster-panel" aria-label="몬스터 상태">
       <div class="monster-avatar" id="monster-avatar"></div>
       <div class="monster-info">
         <div class="monster-header">
           <div class="monster-name-wrap">
-            <span class="monster-name" id="monster-name">에메랄드 슬라임</span>
+            <span class="monster-name" id="monster-name">그린 슬라임</span>
             <span class="status-pills" id="monster-status"></span>
           </div>
-          <div class="monster-badges">
-            <span class="armor-badge hidden" id="monster-armor">방어 0</span>
-            <span class="atk-badge" id="monster-atk">공격 x0.65</span>
-          </div>
+          <span class="atk-badge" id="monster-atk">ATK x0.65</span>
         </div>
         <div class="hp-bar-wrap">
           <div class="hp-bar-fill monster-hp" id="monster-hp-fill" style="width: 100%"></div>
-          <div class="hp-bar-text" id="monster-hp-text">체력 68 / 68</div>
+          <div class="hp-bar-text" id="monster-hp-text">60 / 60</div>
         </div>
-        <div class="status-banner" id="status-banner">손패 2장을 보드 빈 칸에 배치하세요</div>
+        <div class="status-banner" id="status-banner">손패에서 카드 2장을 배치하세요</div>
       </div>
     </section>
 
-    <!-- 중앙 5x5 포커 보드 + 검격 SVG 빔 레이어 -->
+    <!-- 중단: 5x5 포커 보드 -->
     <section class="board-stage" aria-label="5x5 포커 보드">
       <div class="board-frame">
         <div class="board-grid" id="board-grid"></div>
@@ -62,66 +56,45 @@
       </div>
     </section>
 
-    <!-- 하단 플레이어 도크 (3슬롯 무기 교체 · 방패 · 체력 · 마법/공격확정 · 손패 4장) -->
-    <section class="player-dock" id="player-dock" aria-label="플레이어 장비 및 손패">
-      <div class="weapon-bar">
-        <div class="weapon-slots" id="weapon-slots" aria-label="전투 중 무기 교체 슬롯"></div>
-        <div class="shield-status-wrap">
-          <span class="equip-chip equip-shield" id="shield-chip">🪵 방2</span>
-          <span class="status-pills" id="player-status"></span>
-        </div>
-      </div>
-
-      <!-- 일반 조작 행 (체력바 + MP 마법 4종) -->
-      <div class="player-top-row" id="normal-action-row">
+    <!-- 하단: 플레이어 HP·골드 · 무기 스왑 · 횟수 제한 마법 · 손패 4장 -->
+    <section class="player-dock" id="player-dock" aria-label="플레이어 조작부">
+      <div class="player-status-row">
         <div class="player-hp-block">
           <div class="hp-bar-wrap">
             <div class="hp-bar-fill player-hp" id="player-hp-fill" style="width: 100%"></div>
-            <div class="hp-bar-text" id="player-hp-text">체력 120 / 120</div>
+            <div class="hp-bar-text" id="player-hp-text">HP 120 / 120</div>
           </div>
         </div>
-        <div class="skills-row">
-          <button type="button" class="skill-btn skill-swap" id="btn-swap" aria-label="보드 카드 교체 마법">
-            <span class="skill-label">🔀교체</span>
-            <span class="skill-cd">25MP</span>
-          </button>
-          <button type="button" class="skill-btn" id="btn-redraw" aria-label="손패 교체 마법">
-            <span class="skill-label">🔄뽑기</span>
-            <span class="skill-cd">20MP</span>
-          </button>
-          <button type="button" class="skill-btn skill-heal" id="btn-heal" aria-label="치유 마법">
-            <span class="skill-label">💚치유</span>
-            <span class="skill-cd">30MP</span>
-          </button>
-          <button type="button" class="skill-btn skill-fire" id="btn-lightning" aria-label="번개 마법">
-            <span class="skill-label">⚡번개</span>
-            <span class="skill-cd">35MP</span>
-          </button>
-        </div>
+        <span class="pill pill-gold" id="gold-pill">🪙 25G</span>
+        <span class="equip-chip equip-shield" id="shield-chip">🪵 방2</span>
+        <span class="status-pills" id="player-status"></span>
       </div>
 
-      <!-- 2장 배치 시 공격 미리보기 & 확정 행 -->
+      <!-- 무기 스왑 슬롯 (미리보기 중에도 항상 전환 가능) + 마법 / 확정 영역 -->
+      <div class="weapon-magic-row">
+        <div class="weapon-slots" id="weapon-slots" aria-label="무기 교체 슬롯"></div>
+        <div class="magic-slots" id="magic-slots" aria-label="전투당 횟수 제한 마법"></div>
+      </div>
+
+      <!-- 2장 배치 시 공격 미리보기 & 확정 바 (손패 바로 위) -->
       <div class="confirm-bar hidden" id="confirm-action-row">
         <button type="button" class="undo-wide-btn" id="btn-undo">↩ 취소</button>
-        <button type="button" class="attack-confirm-btn" id="btn-confirm-attack">⚔️ 공격 확정!</button>
+        <button type="button" class="attack-confirm-btn" id="btn-confirm-attack">⚔️ 공격 확정</button>
       </div>
 
-      <div class="hand-tray" id="hand-tray" aria-label="내 손패 4장"></div>
+      <div class="hand-tray" id="hand-tray" aria-label="손패 4장"></div>
     </section>
 
-    <!-- 게임 단계 모달 (타이틀 / 던전 지도 / 대장간 상점 / 이벤트 / 전투 승리 / 엔딩) -->
+    <!-- 모달 (타이틀 / 마을 / 전투 승리 / 엔딩 / 게임 오버) -->
     <div class="overlay" id="overlay-modal" role="dialog" aria-modal="true">
       <div class="modal-card" id="modal-card"></div>
     </div>
 
-    <!-- 현재 무기 기준 포커 족보 피해표 모달 -->
-    <div class="overlay hidden" id="paytable-overlay" role="dialog" aria-modal="true" aria-label="무기별 포커 족보 피해표">
+    <!-- 현재 무기 족보 피해표 모달 -->
+    <div class="overlay hidden" id="paytable-overlay" role="dialog" aria-modal="true" aria-label="무기 족보 피해표">
       <div class="modal-card">
         <div class="modal-title" id="paytable-title">🃏 무기 족보 피해표</div>
-        <div class="modal-sub" id="paytable-sub">
-          매 턴 <strong>2장 배치</strong> 후 족보·피해를 미리 보고<br/>
-          <strong>무기를 바꿔가며</strong> 최적의 피해로 공격 확정하세요!
-        </div>
+        <div class="modal-sub">2장 배치 후 하단 무기를 바꾸면 예상 피해가 즉시 바뀝니다.</div>
         <div class="paytable-list" id="paytable-list"></div>
         <button type="button" class="secondary-btn" id="btn-close-paytable">닫기</button>
       </div>
