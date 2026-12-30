@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=29" />
+  <link rel="manifest" href="./manifest.webmanifest?v=30" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=16" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=16" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=16" />
@@ -1188,8 +1188,8 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openModal('modal-sim')" class="icon-key" title="성장 시뮬레이션" aria-label="성장 시뮬레이션">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16l4-5 4 3 5-7"/></svg>
+          <button onclick="openModal('modal-sim')" class="icon-key" title="나의 성장 리포트" aria-label="나의 성장 리포트">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9H6m9.5 2a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5ZM6 6h3m9 12-4.5-3-2.5 2L6 13"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
           </button>
           <button onclick="openModal('modal-sleep')" class="icon-key" title="취침 전 슬립 복습" aria-label="취침 전 슬립 복습">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -2041,143 +2041,225 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL 4: 프로그램 소개(11편 논문·5대 에이전트) & 1,000회 시뮬레이션        -->
+  <!-- MODAL 4: 나의 성장 리포트 (내 성장 현황 · 학습 시스템 · 효과 검증)         -->
   <!-- ======================================================================= -->
   <div id="modal-sim" class="safe-modal-pad hidden fixed inset-0 z-40 bg-[#0F172A]/45 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="ind-card rounded-[12px] max-w-2xl w-full p-5 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <div class="ind-card rounded-[12px] max-w-2xl w-full p-4 sm:p-6 space-y-4 shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 space-y-0.5">
-          <div class="type-eyebrow text-[#2563EB]">30DHGC · V10 SCIENTIFIC ARCHITECTURE</div>
-          <h3 class="text-[18px] sm:text-[19px] font-bold text-[#0F172A] tracking-[-0.02em]">5대 전담 AI 과외 &amp; 1,000회 시뮬레이션</h3>
+          <div class="type-eyebrow text-[#2563EB]">30DHGC · PERSONAL GROWTH REPORT</div>
+          <h3 class="text-[18px] sm:text-[19px] font-bold text-[#0F172A] tracking-[-0.02em] inline-flex items-center gap-2">
+            <svg class="ic text-[#2563EB]" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 9H6m9.5 2a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5ZM6 6h3m9 12-4.5-3-2.5 2L6 13"/><rect x="3" y="3" width="18" height="18" rx="2"/></svg>
+            <span>나의 성장 리포트</span>
+          </h3>
         </div>
-        <button onclick="closeModal('modal-sim')" class="w-10 h-10 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569] flex items-center justify-center cursor-pointer shrink-0" aria-label="닫기"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.758 17.243 12.001 12m5.243-5.243L12 12m0 0L6.758 6.757M12.001 12l5.243 5.243"/></svg></button>
+        <button onclick="closeModal('modal-sim')" class="w-9 h-9 rounded-lg bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#475569] flex items-center justify-center cursor-pointer shrink-0" aria-label="닫기">
+          <svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.758 17.243 12.001 12m5.243-5.243L12 12m0 0L6.758 6.757M12.001 12l5.243 5.243"/></svg>
+        </button>
       </div>
 
-      <!-- 2-Tab Switcher -->
-      <div class="ind-well p-1 rounded-[10px] grid grid-cols-2 gap-1">
-        <button id="sim-tab-intro" onclick="switchSimTab('intro')" class="py-2.5 px-3 rounded-lg text-[13px] font-bold bg-[#2563EB] text-white keep-white cursor-pointer transition">프로그램 소개 · 논문 근거</button>
-        <button id="sim-tab-data" onclick="switchSimTab('sim')" class="py-2.5 px-3 rounded-lg text-[13px] font-semibold bg-transparent text-[#475569] hover:text-[#1D4ED8] cursor-pointer transition">1,000회 시뮬레이션 실측 데이터</button>
+      <!-- 3-Tab Segmented Control -->
+      <div class="ind-well p-1 rounded-[10px] grid grid-cols-3 gap-1">
+        <button type="button" id="sim-tab-overview" onclick="switchSimTab('overview')" class="py-2 px-2 rounded-lg text-[12.5px] font-bold bg-[#2563EB] text-white keep-white cursor-pointer transition">내 성장 현황</button>
+        <button type="button" id="sim-tab-system" onclick="switchSimTab('system')" class="py-2 px-2 rounded-lg text-[12.5px] font-semibold bg-transparent text-[#475569] hover:text-[#1D4ED8] cursor-pointer transition">학습 시스템</button>
+        <button type="button" id="sim-tab-evidence" onclick="switchSimTab('evidence')" class="py-2 px-2 rounded-lg text-[12.5px] font-semibold bg-transparent text-[#475569] hover:text-[#1D4ED8] cursor-pointer transition">효과 검증</button>
       </div>
 
-      <!-- TAB 1: 프로그램 소개 · 11편 논문 · 5대 에이전트 -->
-      <div id="sim-panel-intro" class="space-y-4">
-        <!-- 1) Hero Banner -->
-        <div class="p-4 sm:p-5 rounded-[10px] bg-[#EFF6FF] border border-[#BFDBFE] space-y-2">
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg bg-white border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-bold">11 SLA &amp; COGNITIVE SCIENCE PAPERS · V10</span>
-          <h4 class="text-[16.5px] sm:text-[18px] font-bold text-[#0F172A] leading-[1.45] tracking-[-0.02em]">단순 영어 앱은 끝. 11편의 언어학·인지과학 논문으로 설계된 미국계 반도체 전담 AI 과외 팀 (v10)</h4>
-          <p class="text-[13.5px] text-[#334155] leading-[1.65]">정해진 문장만 반복해 읽는 앱이 아니라, 학습자의 약점 패턴을 장기 추적해 매일 커리큘럼·발화 교정·실전 미국 회의 롤플레이까지 설계하는 폐쇄 루프 시스템입니다.</p>
-        </div>
-
-        <!-- 2) Core Comparison Strip -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="ind-well p-4 rounded-[10px] space-y-1.5">
-            <div class="text-[12px] font-bold text-[#64748B]">기존 일반 영어 앱 · AI 활용 10%</div>
-            <div class="text-[15px] font-bold text-[#0F172A]">단순 듣기 · 받아쓰기 반복</div>
-            <p class="text-[13px] text-[#475569] leading-[1.58]">대본을 덮으면 백지가 되는 인지 절벽과 회의 현장 말문 막힘을 해결하지 못합니다.</p>
+      <!-- TAB 1: 내 성장 현황 (기본 활성화 · 100% 로컬 appState 집계 · API 호출 0회) -->
+      <div id="sim-panel-overview" class="space-y-3.5">
+        <!-- ① Top 3 KPI Cards -->
+        <div class="grid grid-cols-3 gap-2">
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 text-center space-y-0.5">
+            <div class="text-[11px] font-semibold text-[#64748B]">누적 출석</div>
+            <div id="rep-kpi-attendance" class="text-[18px] font-extrabold text-[#2563EB] tabular-nums leading-tight">0 / 30일</div>
+            <div id="rep-kpi-att-sub" class="text-[10px] font-medium text-[#64748B]">달성률 0%</div>
           </div>
-          <div class="p-4 rounded-[10px] bg-[#ECFDF5] border border-[#A7F3D0] space-y-1.5">
-            <div class="text-[12px] font-bold text-[#059669]">본 트레이너 v10 · AI 활용 100%</div>
-            <div class="text-[15px] font-bold text-[#0F172A]">5대 전담 AI 과외 에이전트</div>
-            <p class="text-[13px] text-[#334155] leading-[1.58]">약점 DNA 추적 · 소크라테스 해설 · 실시간 리캐스트 롤플레이 · 변형 교차 복습을 하나로 결합했습니다.</p>
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 text-center space-y-0.5">
+            <div class="text-[11px] font-semibold text-[#64748B]">평균 무결성</div>
+            <div id="rep-kpi-integrity" class="text-[18px] font-extrabold text-[#059669] tabular-nums leading-tight">100%</div>
+            <div class="text-[10px] font-medium text-[#64748B]">순차 몰입도</div>
+          </div>
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 text-center space-y-0.5">
+            <div class="text-[11px] font-semibold text-[#64748B]">최근 Step 4</div>
+            <div id="rep-kpi-s4" class="text-[18px] font-extrabold text-[#0F172A] tabular-nums leading-tight">--</div>
+            <div id="rep-kpi-cefr" class="text-[10px] font-bold text-[#1D4ED8]">A2+ / B1-</div>
           </div>
         </div>
 
-        <!-- 3) 5 AI Agents & Paper Evidence Cards -->
+        <!-- ② 나의 학습 DNA 요약 카드 -->
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#0F172A]">
+              <svg class="ic text-[#2563EB]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M6 6h12M6 18h12"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>나의 학습 DNA 요약</span>
+            </span>
+            <span id="rep-dna-mastered-badge" class="px-2 py-0.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[11px] font-bold tabular-nums">숙달 청크 0개</span>
+          </div>
+
+          <!-- Top 3 Weak Patterns -->
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-[#475569]">반복 취약 패턴 TOP 3</div>
+            <div id="rep-dna-weak-list" class="space-y-1.5 text-[12px] text-[#334155]"></div>
+          </div>
+
+          <!-- Recent Step 2 4-Axis Pronunciation KPIs -->
+          <div class="pt-2.5 border-t border-[#E2E8F0] space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold text-[#475569]">최근 Step 2 4대 발음 지표</span>
+              <span id="rep-pron-status" class="text-[10.5px] font-semibold text-[#64748B]">측정 대기</span>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <div class="bg-white border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+                <div class="text-[10px] font-medium text-[#64748B]">정확도</div>
+                <div id="rep-pron-acc" class="text-[13px] font-extrabold text-[#64748B] tabular-nums mt-0.5">--</div>
+              </div>
+              <div class="bg-white border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+                <div class="text-[10px] font-medium text-[#64748B]">완성도</div>
+                <div id="rep-pron-comp" class="text-[13px] font-extrabold text-[#64748B] tabular-nums mt-0.5">--</div>
+              </div>
+              <div class="bg-white border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+                <div class="text-[10px] font-medium text-[#64748B]">유창성</div>
+                <div id="rep-pron-flu" class="text-[13px] font-extrabold text-[#64748B] tabular-nums mt-0.5">--</div>
+              </div>
+              <div class="bg-white border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+                <div class="text-[10px] font-medium text-[#64748B]">억양</div>
+                <div id="rep-pron-pros" class="text-[13px] font-extrabold text-[#64748B] tabular-nums mt-0.5">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ③ 실제 AI 테스트 성장 추이 라인 차트 -->
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-[#0F172A]">
+              <svg class="ic text-[#2563EB]" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 2 5-6"/></svg>
+              <span>실제 AI 테스트 성장 추이</span>
+            </span>
+            <span id="rep-chart-count" class="text-[11px] font-bold text-[#1D4ED8] tabular-nums">누적 0회</span>
+          </div>
+          <div class="relative h-44 w-full bg-white border border-[#E2E8F0] rounded-lg p-2">
+            <canvas id="reportGrowthChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: 학습 시스템 (현재 앱 적용 최신 기능 4단계 한눈에 보기) -->
+      <div id="sim-panel-system" class="hidden space-y-3">
+        <div class="p-3.5 rounded-[10px] bg-[#EFF6FF] border border-[#BFDBFE] space-y-1">
+          <div class="text-[11px] font-bold text-[#1D4ED8] uppercase tracking-wider">4-STEP CLOSED-LOOP ARCHITECTURE</div>
+          <p class="text-[12.5px] text-[#334155] leading-relaxed">리스닝·쉐도잉·간격 인출·엄격 대화 테스트가 하나의 루프로 연결되어 매일 약점을 자동 교정합니다.</p>
+        </div>
+
         <div class="space-y-2.5">
-          <div class="type-eyebrow text-[#64748B]">5 CORE AI TUTOR AGENTS · SCIENTIFIC BASIS</div>
-
-          <div class="ind-well p-4 rounded-[10px] space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[14.5px] font-bold text-[#0F172A]">1. 장기 약점 DNA 프로파일러</span>
-              <span class="px-2 py-0.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-[11px] font-semibold">Learner Model Agent</span>
+          <!-- Step 1 -->
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#0F172A]">
+                <svg class="ic text-[#2563EB]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+                <span>Step 1 · 출근 원어민 리스닝</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-[10.5px] font-bold">0.85x → 1.15x</span>
             </div>
-            <p class="text-[13px] text-[#475569] leading-[1.6]">반복 문법 오류·약점 청크·발화 반응속도를 영구 추적해 모든 에이전트가 학습자 맞춤 난이도(i+1)로 지도합니다.</p>
-            <div class="text-[12px] text-[#059669] font-medium">근거 논문: Selinker (1972) 오류 화석화 · Vygotsky (1978) ZPD · Krashen (1982) 입력 가설(i+1)</div>
+            <p class="text-[12.5px] text-[#475569] leading-relaxed">정적 내장 MP3(API 호출 0회) + 다운로드 시점 5항목 오디오 자가 복구 + 사이클 완료 시 0.85x→1.15x 자동 가속 및 단어 따라 읽기 싱크를 제공합니다.</p>
           </div>
 
-          <div class="ind-well p-4 rounded-[10px] space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[14.5px] font-bold text-[#0F172A]">2. 소크라테스식 뉘앙스 튜터</span>
-              <span class="px-2 py-0.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-[11px] font-semibold">Socratic Comprehension</span>
+          <!-- Step 2 -->
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#0F172A]">
+                <svg class="ic text-[#059669]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h3l3-7 5 14 3-7h4"/></svg>
+                <span>Step 2 · 3-Part 정밀 쉐도잉</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669] text-[10.5px] font-bold">호흡·음소 교정</span>
             </div>
-            <p class="text-[13px] text-[#475569] leading-[1.6]">단순 번역 암기 대신 원어민 사고 논리·청크 구조·콩글리시 대조·즉석 1문장 응용 퀴즈로 뉘앙스를 체화합니다.</p>
-            <div class="text-[12px] text-[#059669] font-medium">근거 논문: Pressley et al. (1987) 정교화 질문 · Swain (1985) 출력 가설</div>
+            <p class="text-[12.5px] text-[#475569] leading-relaxed">점진 가림(대본→빈칸→초성→백지) + 호흡 단위(Breath Group) 실시간 씽크 모니터 + 음소 DP 정렬·한국인 L1 발음 간섭 처방 및 단어별 0.75x 교정을 지원합니다.</p>
           </div>
 
-          <div class="ind-well p-4 rounded-[10px] space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[14.5px] font-bold text-[#0F172A]">3. 실시간 미국 회의 롤플레이 &amp; 리캐스트</span>
-              <span class="px-2 py-0.5 rounded-lg bg-[#ECFDF5] text-[#059669] text-[11px] font-semibold">Interactive Roleplay</span>
+          <!-- Step 3 -->
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#0F172A]">
+                <svg class="ic text-[#D97706]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+                <span>Step 3 · 퇴근길 Anki SM-2 인출</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[10.5px] font-bold">사다리 힌트</span>
             </div>
-            <p class="text-[13px] text-[#475569] leading-[1.6]">산호세 FPE 리드·고객사 매니저와 3~5턴 멀티턴 회의를 진행하며 턴마다 원어민 리캐스트(Recast) 교정을 제공합니다.</p>
-            <div class="text-[12px] text-[#059669] font-medium">근거 논문: Long (1996) 상호작용 가설 · Morris et al. (1977) 전이 적합 처리(TAP)</div>
+            <p class="text-[12.5px] text-[#475569] leading-relaxed">3단계 진행 가이드(떠올리기→정답 확인→난이도 선택) + 사다리 힌트(키워드·초성·앞 4단어)·청크 조립 + 변형 상황 응용 드릴로 인지 절벽을 돌파합니다.</p>
           </div>
 
-          <div class="ind-well p-4 rounded-[10px] space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[14.5px] font-bold text-[#0F172A]">4. 변형 인출 &amp; 교차 복습 설계자</span>
-              <span class="px-2 py-0.5 rounded-lg bg-[#FFFBEB] text-[#B45309] text-[11px] font-semibold">Retrieval &amp; Interleaving</span>
+          <!-- Step 4 -->
+          <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[14px] font-bold text-[#0F172A]">
+                <svg class="ic text-[#DC2626]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-9 9c-1.5 0-2.9-.36-4.13-1L3 21l1-4.87A9 9 0 1 1 21 12Z"/></svg>
+                <span>Step 4 · 대화형 10회 엄격 AI 테스트</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-[10.5px] font-bold">3회 압축 재검증</span>
             </div>
-            <p class="text-[13px] text-[#475569] leading-[1.6]">쉐도잉 점진 가림(대본→빈칸→초성→백지)과 Anki 3단계 사다리 힌트·변형 상황 응용 테스트로 인지 절벽을 돌파합니다.</p>
-            <div class="text-[12px] text-[#059669] font-medium">근거 논문: Roediger &amp; Karpicke (2006) 인출 효과 · Bjork (1994) 바람직한 어려움 · Rohrer &amp; Taylor (2007) 교차 학습 · Glisky 점진적 단서 소거</div>
-          </div>
-
-          <div class="ind-well p-4 rounded-[10px] space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <span class="text-[14.5px] font-bold text-[#0F172A]">5. 메타인지 데일리 코치 &amp; 폐쇄 루프 Day N+1</span>
-              <span class="px-2 py-0.5 rounded-lg bg-[#EFF6FF] text-[#1D4ED8] text-[11px] font-semibold">Metacognitive Coach</span>
-            </div>
-            <p class="text-[13px] text-[#475569] leading-[1.6]">매일 학습 DNA를 요약 브리핑하고, 다음 날(Day N+1) 커리큘럼 생성 시 화석 오류와 약점 청크를 자동 주입합니다.</p>
-            <div class="text-[12px] text-[#059669] font-medium">근거 논문: Zimmerman (2002) 자기조절학습(SRL: 계획 → 수행 → 성찰)</div>
+            <p class="text-[12.5px] text-[#475569] leading-relaxed">10회 영문 문답·엄격 채점·질문 의도 이탈 역질문으로 실전 대응력을 검증하며, 미달 시 취약 문장만 바로 복습한 뒤 3회 압축 재테스트 루프로 자동 전환됩니다.</p>
           </div>
         </div>
-
-        <!-- 4) Bottom CTA to Simulation Tab -->
-        <button onclick="switchSimTab('sim')" class="touch-cta ind-cta-primary keep-white w-full rounded-[10px] font-bold text-[15px] cursor-pointer">1,000회 시뮬레이션 검증 결과 보기 →</button>
       </div>
 
-      <!-- TAB 2: 1,000회 시뮬레이션 실측 데이터 -->
-      <div id="sim-panel-data" class="hidden space-y-4">
+      <!-- TAB 3: 효과 검증 (1,000회 시뮬레이션 재정비 + 핵심 인지과학 근거 4개) -->
+      <div id="sim-panel-evidence" class="hidden space-y-3.5">
         <div class="space-y-0.5">
-          <div class="text-[11px] font-bold text-[#2563EB] uppercase tracking-wider">CALIBRATED MONTE CARLO · N=1,000 RUNS (인포그래픽 100% 동기화)</div>
-          <h4 class="text-base sm:text-lg font-bold text-[#0F172A]">v6(자유이동) vs v7(인지절벽 76.7점) vs v8(스캐폴딩·사다리힌트)</h4>
+          <div class="text-[11px] font-bold text-[#2563EB] uppercase tracking-wider">CALIBRATED MONTE CARLO · N=1,000 RUNS</div>
+          <h4 class="text-[15.5px] font-bold text-[#0F172A]">학습 설계 방식별 30일 후 실전 스피킹 점수 비교</h4>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <div class="p-3.5 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
-            <div class="text-[11px] font-bold text-[#64748B]">v6 (자유이동 · 스킵 허용)</div>
-            <div id="sim-v6-score" class="text-xl font-black text-[#334155] mt-1">73.2점 <span class="text-xs font-bold text-[#64748B]">(+15.2)</span></div>
-            <div id="sim-v6-cefr" class="text-[11px] text-[#64748B] font-semibold mt-0.5">순서 이탈·스킵 손실</div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="p-3 rounded-[10px] bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div class="text-[11px] font-bold text-[#64748B]">일반 자율 학습</div>
+            <div id="sim-v6-score" class="text-[19px] font-black text-[#334155] tabular-nums mt-0.5">73.2점 <span class="text-xs font-bold text-[#64748B]">(+15.2)</span></div>
+            <div id="sim-v6-cefr" class="text-[10.5px] text-[#64748B] font-medium mt-0.5">순서 이탈 · 스킵 손실</div>
           </div>
-          <div class="p-3.5 rounded-[10px] bg-[#FFFBEB] border border-[#FDE68A]">
-            <div class="text-[11px] font-bold text-[#B45309]">v7 (순차잠금 · 인지절벽)</div>
-            <div id="sim-v7-score" class="text-xl font-black text-[#B45309] mt-1">76.7점 <span class="text-xs font-bold text-[#D97706]">(+18.7)</span></div>
-            <div id="sim-v7-cefr" class="text-[11px] text-[#B45309] font-semibold mt-0.5">Anki 백지 막힘으로 -5.7점 정체</div>
+          <div class="p-3 rounded-[10px] bg-[#FFFBEB] border border-[#FDE68A]">
+            <div class="text-[11px] font-bold text-[#B45309]">단순 순차 학습</div>
+            <div id="sim-v7-score" class="text-[19px] font-black text-[#B45309] tabular-nums mt-0.5">76.7점 <span class="text-xs font-bold text-[#D97706]">(+18.7)</span></div>
+            <div id="sim-v7-cefr" class="text-[10.5px] text-[#B45309] font-medium mt-0.5">백지 인출 절벽 정체</div>
           </div>
-          <div class="p-3.5 rounded-[10px] bg-[#ECFDF5] border border-[#A7F3D0]">
-            <div class="text-[11px] font-bold text-[#059669]">v8 최종 (스캐폴딩 · 힌트)</div>
-            <div id="sim-v8-score" class="text-xl font-black text-[#059669] mt-1">82.4점 <span class="text-xs font-bold text-[#047857]">(+24.4)</span></div>
-            <div id="sim-v8-cefr" class="text-[11px] text-[#1D4ED8] font-semibold mt-0.5">B2 도달 68% · P90 88.1점</div>
+          <div class="p-3 rounded-[10px] bg-[#ECFDF5] border border-[#A7F3D0]">
+            <div class="text-[11px] font-bold text-[#059669]">30DHGC 통합 루프</div>
+            <div id="sim-v8-score" class="text-[19px] font-black text-[#059669] tabular-nums mt-0.5">82.4점 <span class="text-xs font-bold text-[#047857]">(+24.4)</span></div>
+            <div id="sim-v8-cefr" class="text-[10.5px] text-[#1D4ED8] font-bold mt-0.5">B2 도달 68% · P90 88.1점</div>
           </div>
         </div>
 
         <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-2">
-          <div class="flex items-center justify-between text-xs">
-            <span class="font-bold text-[#0F172A]">1,000회 실측 30일 후 점수 분포 (인포그래픽과 동일 수식)</span>
-            <button onclick="runMonteCarlo1000()" class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-bold cursor-pointer">1,000회 다시 돌리기</button>
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-bold text-[#0F172A]">1,000회 분포 비교 (기준점 58점 대비)</span>
+            <button type="button" onclick="runMonteCarlo1000()" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] text-[11px] font-bold cursor-pointer shrink-0">
+              <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span>다시 계산</span>
+            </button>
           </div>
-          <div class="relative h-48 w-full">
+          <div class="relative h-44 w-full bg-white border border-[#E2E8F0] rounded-lg p-2">
             <canvas id="simChart"></canvas>
           </div>
         </div>
 
-        <!-- Post-Mortem Audit: Why v7 Missed the Shadowing -> Anki Cliff -->
-        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3.5 space-y-2 text-xs">
-          <div class="font-bold text-[#DC2626]">왜 v7 1,000회 시뮬레이션은 'Anki 진행 막힘'을 놓치고 76.7점에 머물렀는가?</div>
-          <div class="space-y-1.5 text-[11px] text-[#475569] leading-relaxed">
-            <p><strong class="text-[#B45309]">1. 모델 가정 오류 (재인 ≠ 회상):</strong> 기존 v7 시뮬레이션은 "대본 보고 쉐도잉(재인) 완료 = 문장 암기 완료"로 가정했습니다. 실제로는 외우지 못한 채 Step 3(Anki 통문장 백지 회상)로 넘어가면서 <strong class="text-[#DC2626]">인지 절벽(Cognitive Cliff, 실패율 72%)</strong>이 발생해 진행이 막혔습니다.</p>
-            <p><strong class="text-[#1D4ED8]">2. v8 해결 ① Step 2 점진적 가림(Vanishing Cues):</strong> 대본 → <strong class="text-[#1D4ED8]">빈칸(40%)</strong> → <strong class="text-[#1D4ED8]">초성(첫글자)</strong> → 백지로 사다리를 놓아 쉐도잉 중에 자연스럽게 암기가 일어나도록 설계했습니다.</p>
-            <p><strong class="text-[#059669]">3. v8 해결 ② Step 3 Anki 3단계 사다리 힌트 + 청크 조립:</strong> 안 외운 카드가 나와도 <strong class="text-[#059669]">키워드 → 초성 → 앞부분 귀띔 → 청크(어순) 조립</strong>으로 막힘없이 기억을 끌어내며 진행할 수 있습니다. (결과: 76.7점 → <strong class="text-[#059669]">82.4점, +5.7점 돌파</strong>)</p>
+        <!-- 4 Core Cognitive Science Evidence Cards -->
+        <div class="space-y-2">
+          <div class="text-[11px] font-bold text-[#64748B] uppercase tracking-wider">CORE COGNITIVE SCIENCE BASIS</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 space-y-1">
+              <div class="text-[12.5px] font-bold text-[#0F172A]">점진적 단서 소거 (Vanishing Cues)</div>
+              <p class="text-[11.5px] text-[#475569] leading-relaxed">대본→빈칸→초성→백지 단계별 단서 축소로 쉐도잉 중 자연스러운 장기 기억 전이를 유도합니다. (Glisky)</p>
+            </div>
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 space-y-1">
+              <div class="text-[12.5px] font-bold text-[#0F172A]">능동 인출 효과 (Retrieval Practice)</div>
+              <p class="text-[11.5px] text-[#475569] leading-relaxed">단순 재독 대신 스스로 꺼내 말하는 SM-2 간격 인출과 청크 조립으로 기억 유지율을 극대화합니다. (Roediger &amp; Karpicke)</p>
+            </div>
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 space-y-1">
+              <div class="text-[12.5px] font-bold text-[#0F172A]">상호작용 리캐스트 (Recast Feedback)</div>
+              <p class="text-[11.5px] text-[#475569] leading-relaxed">실제 발화 직후 오류 지적·원어민 교정·역질문을 제공해 화석 오류를 즉시 교정합니다. (Long · Lyster &amp; Ranta)</p>
+            </div>
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 space-y-1">
+              <div class="text-[12.5px] font-bold text-[#0F172A]">교차 학습 &amp; 바람직한 어려움</div>
+              <p class="text-[11.5px] text-[#475569] leading-relaxed">약점 문장 중심 재테스트와 변형 응용 드릴로 실전 회의 전이력을 높입니다. (Bjork · Rohrer &amp; Taylor)</p>
+            </div>
           </div>
         </div>
       </div>
@@ -2587,6 +2669,7 @@
         masteredChunks: [],
         avgLatencySec: 0,
         latencySamples: 0,
+        lastPronKpis: null,
         dailyBriefingCache: null,
         tutorCache: {}
       };
@@ -2664,6 +2747,14 @@
           : [],
         avgLatencySec: Number.isFinite(Number(rawLp.avgLatencySec)) && Number(rawLp.avgLatencySec) >= 0 ? Number(rawLp.avgLatencySec) : 0,
         latencySamples: Number.isFinite(Number(rawLp.latencySamples)) && Number(rawLp.latencySamples) >= 0 ? Number(rawLp.latencySamples) : 0,
+        lastPronKpis: rawLp.lastPronKpis && typeof rawLp.lastPronKpis === 'object'
+          ? {
+              accuracy: Number.isFinite(Number(rawLp.lastPronKpis.accuracy)) ? Number(rawLp.lastPronKpis.accuracy) : null,
+              completeness: Number.isFinite(Number(rawLp.lastPronKpis.completeness)) ? Number(rawLp.lastPronKpis.completeness) : null,
+              fluency: Number.isFinite(Number(rawLp.lastPronKpis.fluency)) ? Number(rawLp.lastPronKpis.fluency) : null,
+              prosody: Number.isFinite(Number(rawLp.lastPronKpis.prosody)) ? Number(rawLp.lastPronKpis.prosody) : null
+            }
+          : null,
         dailyBriefingCache: rawLp.dailyBriefingCache && typeof rawLp.dailyBriefingCache === 'object' && typeof rawLp.dailyBriefingCache.date === 'string'
           ? {
               date: rawLp.dailyBriefingCache.date,
@@ -4517,28 +4608,35 @@
     // =========================================================================
     // 3. MODAL, RESET, GUIDE BAR & 2-SCREEN NAVIGATION CONTROLLER
     // =========================================================================
-    function switchSimTab(tab = 'intro') {
-      const isSim = tab === 'sim';
-      const introPanel = document.getElementById('sim-panel-intro');
-      const dataPanel = document.getElementById('sim-panel-data');
-      const tabIntro = document.getElementById('sim-tab-intro');
-      const tabData = document.getElementById('sim-tab-data');
+    function switchSimTab(tab = 'overview') {
+      const normalized = tab === 'sim' || tab === 'evidence'
+        ? 'evidence'
+        : (tab === 'intro' || tab === 'system' ? 'system' : 'overview');
 
-      if (introPanel) introPanel.classList.toggle('hidden', isSim);
-      if (dataPanel) dataPanel.classList.toggle('hidden', !isSim);
+      const panels = {
+        overview: document.getElementById('sim-panel-overview'),
+        system: document.getElementById('sim-panel-system'),
+        evidence: document.getElementById('sim-panel-evidence')
+      };
+      const tabs = {
+        overview: document.getElementById('sim-tab-overview'),
+        system: document.getElementById('sim-tab-system'),
+        evidence: document.getElementById('sim-tab-evidence')
+      };
 
-      if (tabIntro) {
-        tabIntro.className = !isSim
-          ? 'py-2.5 px-3 rounded-xl text-[13.5px] font-bold bg-[#F4F6FA] text-[#0E1014] cursor-pointer transition'
-          : 'py-2.5 px-3 rounded-xl text-[13.5px] font-semibold bg-transparent text-zinc-400 hover:text-white cursor-pointer transition';
-      }
-      if (tabData) {
-        tabData.className = isSim
-          ? 'py-2.5 px-3 rounded-xl text-[13.5px] font-bold bg-[#F4F6FA] text-[#0E1014] cursor-pointer transition'
-          : 'py-2.5 px-3 rounded-xl text-[13.5px] font-semibold bg-transparent text-zinc-400 hover:text-white cursor-pointer transition';
-      }
+      Object.entries(panels).forEach(([key, el]) => {
+        if (el) el.classList.toggle('hidden', key !== normalized);
+      });
+      Object.entries(tabs).forEach(([key, btn]) => {
+        if (!btn) return;
+        btn.className = key === normalized
+          ? 'py-2 px-2 rounded-lg text-[12.5px] font-bold bg-[#2563EB] text-white keep-white cursor-pointer transition shadow-xs'
+          : 'py-2 px-2 rounded-lg text-[12.5px] font-semibold bg-transparent text-[#475569] hover:text-[#1D4ED8] cursor-pointer transition';
+      });
 
-      if (isSim) {
+      if (normalized === 'overview') {
+        renderPersonalGrowthReport();
+      } else if (normalized === 'evidence') {
         setTimeout(runMonteCarlo1000, 40);
       }
     }
@@ -4548,7 +4646,7 @@
       if (!el) return;
       el.classList.remove('hidden');
       if (id === 'modal-sim') {
-        switchSimTab('intro');
+        switchSimTab('overview');
       } else if (id === 'modal-settings') {
         const inp = document.getElementById('user-api-key-input');
         if (inp) inp.value = getApiKey();
@@ -5506,6 +5604,9 @@
         breathScore,
         tempoScore
       });
+      if (appState.learnerProfile && pronAssessment?.kpis) {
+        appState.learnerProfile.lastPronKpis = { ...pronAssessment.kpis };
+      }
       const diagnosis = {
         sentenceIdx,
         targetEn,
@@ -9125,6 +9226,135 @@ Return ONLY JSON:
     // 9. 1,000-RUN CALIBRATED MONTE CARLO SIMULATOR (MATCHES SVG 100%)
     // =========================================================================
     let simChartInstance = null;
+    let reportGrowthChartInstance = null;
+
+    function renderPersonalGrowthReport() {
+      // 100% local appState computation — 0 Gemini API calls
+      const completedDays = Array.isArray(appState.daysCompleted) ? appState.daysCompleted : [];
+      const uniqueDays = new Set(completedDays.map((x) => (typeof x === 'object' ? Number(x.day) : Number(x))).filter(Number.isFinite));
+      const attCount = uniqueDays.size;
+      const attPct = Math.min(100, Math.round((attCount / 30) * 100));
+
+      const attEl = document.getElementById('rep-kpi-attendance');
+      const attSubEl = document.getElementById('rep-kpi-att-sub');
+      if (attEl) attEl.textContent = `${attCount} / 30일`;
+      if (attSubEl) attSubEl.textContent = `달성률 ${attPct}%`;
+
+      const progEntries = Object.values(appState.dayProgress || {}).filter((p) => p && typeof p === 'object');
+      const integScores = progEntries
+        .map((p) => (Number.isFinite(Number(p.integrityScore)) ? Number(p.integrityScore) : 100));
+      const avgInteg = integScores.length
+        ? Math.round(integScores.reduce((a, b) => a + b, 0) / integScores.length)
+        : 100;
+      const integEl = document.getElementById('rep-kpi-integrity');
+      if (integEl) {
+        integEl.textContent = `${avgInteg}%`;
+        integEl.className = `text-[18px] font-extrabold tabular-nums leading-tight ${avgInteg >= 90 ? 'text-[#059669]' : avgInteg >= 75 ? 'text-[#D97706]' : 'text-[#DC2626]'}`;
+      }
+
+      const hist = Array.isArray(appState.testHistory) ? appState.testHistory : [];
+      const latestTest = hist.length ? hist[hist.length - 1] : null;
+      const s4El = document.getElementById('rep-kpi-s4');
+      const cefrEl = document.getElementById('rep-kpi-cefr');
+      const lp = appState.learnerProfile || getDefaultLearnerProfile();
+      if (s4El) {
+        if (latestTest && Number.isFinite(Number(latestTest.score))) {
+          const sc = Math.round(Number(latestTest.score));
+          s4El.textContent = `${sc}점`;
+          s4El.className = `text-[18px] font-extrabold tabular-nums leading-tight ${sc >= 80 ? 'text-[#059669]' : sc >= 75 ? 'text-[#2563EB]' : 'text-[#D97706]'}`;
+        } else {
+          s4El.textContent = '--';
+          s4El.className = 'text-[18px] font-extrabold text-[#64748B] tabular-nums leading-tight';
+        }
+      }
+      if (cefrEl) cefrEl.textContent = lp.cefrLevel || appState.estimatedLevel || 'A2+ / B1-';
+
+      // DNA Summary: Mastered chunks + Top 3 fossilized weak patterns
+      const masteredCount = Array.isArray(lp.masteredChunks) ? lp.masteredChunks.length : 0;
+      const mBadge = document.getElementById('rep-dna-mastered-badge');
+      if (mBadge) mBadge.textContent = `숙달 청크 ${masteredCount}개`;
+
+      const weakEl = document.getElementById('rep-dna-weak-list');
+      if (weakEl) {
+        const errs = [...(lp.fossilizedErrors || [])]
+          .sort((a, b) => (b.count || 1) - (a.count || 1))
+          .slice(0, 3);
+        if (!errs.length) {
+          weakEl.innerHTML = '<div class="px-2.5 py-2 rounded-lg bg-white border border-[#E2E8F0] text-[11.5px] text-[#64748B]">아직 기록된 반복 취약 패턴이 없습니다. Step 2·4를 진행하면 자동으로 분석됩니다.</div>';
+        } else {
+          weakEl.innerHTML = errs.map((e, idx) => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-[#E2E8F0]">
+              <span class="font-semibold text-[#0F172A] truncate">${idx + 1}. ${escapeHtml(e.pattern)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] text-[10px] font-bold tabular-nums shrink-0">${e.count || 1}회</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      // Recent Step 2 4-Axis Pronunciation KPIs
+      const kpis = s2LastDiagnosis?.pronAssessment?.kpis || lp.lastPronKpis || null;
+      const pronStatusEl = document.getElementById('rep-pron-status');
+      if (pronStatusEl) pronStatusEl.textContent = kpis ? '최근 쉐도잉 실측' : 'Step 2 측정 대기';
+      const pronMap = [
+        ['rep-pron-acc', kpis?.accuracy],
+        ['rep-pron-comp', kpis?.completeness],
+        ['rep-pron-flu', kpis?.fluency],
+        ['rep-pron-pros', kpis?.prosody]
+      ];
+      pronMap.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (val === undefined || val === null || !Number.isFinite(Number(val))) {
+          el.textContent = '--';
+          el.className = 'text-[13px] font-extrabold text-[#64748B] tabular-nums mt-0.5';
+        } else {
+          const n = Math.round(Number(val));
+          el.textContent = `${n}%`;
+          const col = n >= 80 ? 'text-[#059669]' : n >= 62 ? 'text-[#2563EB]' : 'text-[#D97706]';
+          el.className = `text-[13px] font-extrabold ${col} tabular-nums mt-0.5`;
+        }
+      });
+
+      // Actual AI Test Growth Line Chart (Chart.js, Light Blue/Slate)
+      const countEl = document.getElementById('rep-chart-count');
+      if (countEl) countEl.textContent = `누적 ${hist.length}회`;
+      const canvas = document.getElementById('reportGrowthChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+      if (reportGrowthChartInstance) reportGrowthChartInstance.destroy();
+
+      const labels = ['기준점', ...hist.map((h, i) => `D${h.day || (i + 1)}`)];
+      const dataPts = [58, ...hist.map((h) => Math.max(0, Math.min(100, Math.round(Number(h.score) || 0))))];
+      reportGrowthChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'AI 테스트 점수',
+            data: dataPts,
+            borderColor: '#2563EB',
+            backgroundColor: 'rgba(37, 99, 235, 0.12)',
+            pointBackgroundColor: '#2563EB',
+            pointBorderColor: '#FFFFFF',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            borderWidth: 2.2,
+            fill: true,
+            tension: 0.32
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: { min: 40, max: 100, ticks: { color: '#64748B', font: { size: 10.5 } }, grid: { color: '#E2E8F0' } },
+            x: { ticks: { color: '#334155', font: { size: 10.5 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
 
     function randn() {
       let u = 0, v = 0;
@@ -9150,9 +9380,9 @@ Return ONLY JSON:
       const s7 = document.getElementById('sim-v7-score');
       const s8 = document.getElementById('sim-v8-score');
       const c8 = document.getElementById('sim-v8-cefr');
-      if (s6) s6.innerHTML = `${m6.toFixed(1)}점 <span class="text-xs font-bold text-slate-500">(+${(m6 - 58).toFixed(1)})</span>`;
-      if (s7) s7.innerHTML = `${m7.toFixed(1)}점 <span class="text-xs font-bold text-amber-300">(+${(m7 - 58).toFixed(1)})</span>`;
-      if (s8) s8.innerHTML = `${m8.toFixed(1)}점 <span class="text-xs font-bold text-emerald-200">(+${(m8 - 58).toFixed(1)})</span>`;
+      if (s6) s6.innerHTML = `${m6.toFixed(1)}점 <span class="text-xs font-bold text-[#64748B]">(+${(m6 - 58).toFixed(1)})</span>`;
+      if (s7) s7.innerHTML = `${m7.toFixed(1)}점 <span class="text-xs font-bold text-[#D97706]">(+${(m7 - 58).toFixed(1)})</span>`;
+      if (s8) s8.innerHTML = `${m8.toFixed(1)}점 <span class="text-xs font-bold text-[#047857]">(+${(m8 - 58).toFixed(1)})</span>`;
       if (c8) c8.textContent = `B2 도달 ${b2Rate}% · P90 ${p90(v8).toFixed(1)}점`;
 
       const buckets = ['60-64', '65-69', '70-74', '75-79', '80-84', '85-89', '90+'];
@@ -9173,9 +9403,9 @@ Return ONLY JSON:
         data: {
           labels: buckets,
           datasets: [
-            { label: 'v6 자유이동', data: hist(v6), backgroundColor: 'rgba(148, 163, 184, 0.55)', borderRadius: 4 },
-            { label: 'v7 인지절벽(76.7)', data: hist(v7), backgroundColor: 'rgba(217, 119, 6, 0.72)', borderRadius: 4 },
-            { label: 'v8 스캐폴딩(최종)', data: hist(v8), backgroundColor: 'rgba(37, 99, 235, 0.88)', borderRadius: 4 }
+            { label: '일반 자율 학습', data: hist(v6), backgroundColor: 'rgba(148, 163, 184, 0.55)', borderRadius: 4 },
+            { label: '단순 순차 학습', data: hist(v7), backgroundColor: 'rgba(217, 119, 6, 0.72)', borderRadius: 4 },
+            { label: '30DHGC 통합 루프', data: hist(v8), backgroundColor: 'rgba(37, 99, 235, 0.88)', borderRadius: 4 }
           ]
         },
         options: {
@@ -9277,7 +9507,7 @@ Return ONLY JSON:
       if (mDescEl) mDescEl.textContent = doneSteps === 4 ? `오늘의 모든 몰입 루틴을 마쳤습니다. (몰입 무결성 ${integ}%)` : m.desc;
       const ctaBtn = document.getElementById('home-cta-btn');
       if (ctaBtn) {
-        ctaBtn.textContent = doneSteps === 4 ? '1,000회 성장 시뮬레이션 보기' : m.cta;
+        ctaBtn.textContent = doneSteps === 4 ? '나의 성장 리포트 보기' : m.cta;
         ctaBtn.onclick = () => (doneSteps === 4 ? openModal('modal-sim') : enterLearning(rec));
       }
 
