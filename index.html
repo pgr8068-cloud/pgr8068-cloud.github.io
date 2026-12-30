@@ -366,8 +366,8 @@
 
     /* Big Animated Score Popup */
     @keyframes scorePopIn {
-      0% { opacity: 0; transform: scale(0.55) translateY(18px); }
-      65% { opacity: 1; transform: scale(1.06) translateY(-2px); }
+      0% { opacity: 0; transform: scale(0.88) translateY(14px); }
+      65% { opacity: 1; transform: scale(1.015) translateY(-1px); }
       100% { opacity: 1; transform: scale(1) translateY(0); }
     }
     @keyframes haloBurst {
@@ -447,27 +447,89 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="safe-toast-top fixed top-3 right-3 z-50 flex flex-col gap-2 max-w-xs w-[calc(100%-1.5rem)] pointer-events-none"></div>
 
-  <!-- BIG ANIMATED SCORE OVERLAY (Step 2 Shadowing Result) -->
-  <div id="s2-score-overlay" onclick="hideBigScoreAnimation(true)" class="hidden fixed inset-0 z-50 bg-[#0b0e1a]/75 backdrop-blur-md flex items-center justify-center p-5 cursor-pointer">
-    <div id="s2-score-pop-box" class="score-pop-card relative bg-[#131829] border-2 border-emerald-500/60 rounded-3xl px-7 py-7 max-w-xs w-full text-center shadow-[0_0_50px_rgba(16,185,129,0.28)] overflow-visible">
-      <div id="s2-confetti-layer" class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-visible"></div>
-      <div class="relative w-36 h-36 mx-auto flex items-center justify-center">
-        <div id="s2-pop-halo" class="score-halo absolute inset-1 rounded-full border-2 border-emerald-400/50"></div>
-        <svg class="w-36 h-36 -rotate-90 drop-shadow-[0_0_12px_rgba(16,185,129,0.4)]" viewBox="0 0 120 120">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="#1e293b" stroke-width="9"></circle>
-          <circle id="s2-pop-ring" cx="60" cy="60" r="52" fill="none" stroke="#10b981" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;"></circle>
-        </svg>
-        <div class="absolute inset-0 flex flex-col items-center justify-center">
-          <span id="s2-pop-grade" class="text-xs font-extrabold tracking-widest uppercase px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 mb-0.5">S GRADE</span>
-          <div class="flex items-baseline justify-center">
-            <span id="s2-pop-number" class="text-5xl font-black text-white tabular-nums leading-none">0</span>
-            <span class="text-base font-extrabold text-slate-400 ml-0.5">점</span>
+  <!-- BIG ANIMATED SCORE & v9 PROSODY DIAGNOSIS OVERLAY (Step 2 Shadowing Result) -->
+  <div id="s2-score-overlay" onclick="hideBigScoreAnimation(true)" class="hidden fixed inset-0 z-50 bg-[#0b0e1a]/80 backdrop-blur-md flex items-center justify-center p-3.5 sm:p-5 overflow-y-auto safe-modal-pad cursor-pointer">
+    <div id="s2-score-pop-box" class="score-pop-card relative bg-[#131829] border-2 border-emerald-500/60 rounded-3xl px-4 py-4 max-w-[374px] w-full max-h-[90dvh] overflow-y-auto text-left shadow-[0_0_50px_rgba(16,185,129,0.28)] space-y-3">
+      <div id="s2-confetti-layer" class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden rounded-3xl"></div>
+
+      <!-- Compact Score Ring + Summary Header -->
+      <div class="relative z-10 flex items-center gap-3.5">
+        <div class="relative w-[88px] h-[88px] shrink-0 flex items-center justify-center">
+          <div id="s2-pop-halo" class="score-halo absolute inset-0.5 rounded-full border-2 border-emerald-400/50"></div>
+          <svg class="w-[88px] h-[88px] -rotate-90 drop-shadow-[0_0_10px_rgba(16,185,129,0.35)]" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#1e293b" stroke-width="9"></circle>
+            <circle id="s2-pop-ring" cx="60" cy="60" r="52" fill="none" stroke="#10b981" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;"></circle>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="flex items-baseline justify-center">
+              <span id="s2-pop-number" class="text-[26px] font-black text-white tabular-nums leading-none">0</span>
+              <span id="s2-pop-unit" class="text-[11px] font-extrabold text-slate-400 ml-0.5">점</span>
+            </div>
           </div>
         </div>
+        <div class="min-w-0 flex-1 space-y-1">
+          <span id="s2-pop-grade" class="inline-block text-[10px] font-extrabold tracking-widest uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">S GRADE</span>
+          <h3 id="s2-pop-title" class="text-[15px] font-extrabold text-emerald-300 leading-snug">완벽한 원어민 리듬! 🎉</h3>
+          <p id="s2-pop-sub" class="text-xs text-slate-300 leading-snug">아래 4축 분석·처방을 확인한 뒤 다음 문장으로 넘어가세요.</p>
+        </div>
       </div>
-      <h3 id="s2-pop-title" class="text-lg font-extrabold text-emerald-300 mt-4">완벽한 원어민 리듬! 🎉</h3>
-      <p id="s2-pop-sub" class="text-xs text-slate-300 mt-1.5 leading-relaxed">다음 카드로 자동 이동합니다...</p>
-      <div class="text-[10px] text-slate-500 mt-3">화면을 탭하면 바로 닫힙니다</div>
+
+      <!-- v9 Multi-Agent Pitch/Rhythm Graph & 4-Axis Diagnosis Panel (Integrated into Popup) -->
+      <div id="s2-diag-panel" class="relative z-10 bg-[#0b0e1a] border border-slate-800/90 rounded-2xl p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-extrabold shrink-0">🧬 v9 음역·발음·호흡·박자 코치</span>
+            <span id="s2-diag-bottleneck" class="text-[10px] font-bold text-amber-300 truncate">원어민 곡선 대기 중</span>
+          </div>
+          <span id="s2-diag-transfer" class="text-[10px] font-extrabold text-emerald-300 shrink-0">Step3·4 전이 예측 --%</span>
+        </div>
+
+        <!-- Native vs User Pitch & Rhythm Contour SVG -->
+        <div class="bg-[#131829] border border-slate-800/80 rounded-xl px-2.5 py-2">
+          <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+            <span><span class="inline-block w-2 h-0.5 bg-sky-400 align-middle mr-1"></span>원어민 억양·박자(1.0x)</span>
+            <span><span class="inline-block w-2 h-0.5 bg-emerald-400 align-middle mr-1"></span>내 발화 음역·호흡</span>
+          </div>
+          <svg id="s2-prosody-svg" viewBox="0 0 320 56" class="w-full h-12 overflow-visible">
+            <line x1="0" y1="14" x2="320" y2="14" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="28" x2="320" y2="28" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
+            <line x1="0" y1="42" x2="320" y2="42" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
+            <path id="s2-native-curve" d="M 4 28 Q 80 14, 160 28 T 316 38" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85"></path>
+            <path id="s2-user-curve" d="" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+
+        <!-- 4-Axis Diagnosis Bars -->
+        <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px]">
+          <div>
+            <div class="flex justify-between text-slate-300 mb-0.5"><span>🎵 음역(Pitch)</span><span id="diag-pitch-val" class="font-bold text-sky-300">--</span></div>
+            <div class="diag-bar-track"><div id="diag-pitch-bar" class="diag-bar-fill bg-sky-400" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-0.5"><span>🗣️ 발음(Phonemes)</span><span id="diag-phon-val" class="font-bold text-emerald-300">--</span></div>
+            <div class="diag-bar-track"><div id="diag-phon-bar" class="diag-bar-fill bg-emerald-400" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-0.5"><span>🫁 호흡(Breath)</span><span id="diag-breath-val" class="font-bold text-indigo-300">--</span></div>
+            <div class="diag-bar-track"><div id="diag-breath-bar" class="diag-bar-fill bg-indigo-400" style="width:0%"></div></div>
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-0.5"><span>🥁 박자(Tempo)</span><span id="diag-tempo-val" class="font-bold text-amber-300">--</span></div>
+            <div class="diag-bar-track"><div id="diag-tempo-bar" class="diag-bar-fill bg-amber-400" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div id="s2-diag-prescription" class="text-[11px] text-slate-300 bg-[#131829] border border-slate-800/80 rounded-xl px-3 py-2 leading-snug">
+          💡 <strong>처방:</strong> 문장을 탭하거나 하단 🔊 듣기로 원어민 강세 곡선을 확인한 뒤 따라 말해 보세요.
+        </div>
+      </div>
+
+      <!-- Popup Action Controls -->
+      <div id="s2-pop-actions" class="relative z-10 space-y-2 pt-0.5">
+        <button type="button" id="s2-pop-next-btn" onclick="event.stopPropagation(); hideBigScoreAnimation(true)" class="touch-cta w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer shadow-lg shadow-emerald-500/20">▶ 다음 문장으로 넘어가기</button>
+        <button type="button" id="s2-pop-retry-btn" onclick="event.stopPropagation(); hideBigScoreAnimation(false)" class="hidden touch-std w-full rounded-xl bg-[#0b0e1a] hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs cursor-pointer">🔄 다시 하기</button>
+        <div id="s2-pop-hint" class="text-[10px] text-slate-400 text-center">그래프 확인 후 화면을 탭하거나 버튼을 눌러주세요</div>
+      </div>
     </div>
   </div>
 
@@ -813,7 +875,7 @@
                 <span class="vu-bar bg-slate-700" style="height:6px"></span>
               </div>
               <span id="s2-transcript-text" class="text-xs text-slate-400 truncate flex-1 min-w-0 text-left">🎤 문장을 탭하거나 하단 버튼으로 시작하세요.</span>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" id="btn-s2-score-ring-trigger" onclick="openS2DiagPopup()" title="음역·발음·호흡·박자 그래프 팝업으로 보기" class="flex items-center gap-1.5 shrink-0 rounded-lg px-1 py-0.5 hover:bg-white/[0.06] active:scale-95 transition cursor-pointer">
                 <span id="s2-accuracy-pill" class="px-2 py-0.5 rounded-md bg-slate-800 text-[10px] font-extrabold text-slate-300 shrink-0">대기</span>
                 <div class="relative w-8 h-8 flex items-center justify-center">
                   <svg class="w-8 h-8 -rotate-90" viewBox="0 0 36 36">
@@ -822,7 +884,7 @@
                   </svg>
                   <span id="s2-score-ring-text" class="absolute text-[9px] font-black text-white">--</span>
                 </div>
-              </div>
+              </button>
             </div>
           </div>
         </div>
@@ -847,57 +909,12 @@
           <div id="sentence-cards-list" class="space-y-2.5"></div>
         </div>
 
-        <!-- STEP 2 LOWER: v9 4-AXIS PROSODY COACH + COLLAPSIBLE PART LIST & 9 KEY EXPRESSIONS -->
+        <!-- STEP 2 LOWER: COMPACT PROSODY POPUP TRIGGER + COLLAPSIBLE PART LIST & 9 KEY EXPRESSIONS -->
         <div id="view-step2-lower" class="hidden space-y-3 pb-4">
-          <!-- v9 Multi-Agent Pitch/Rhythm Graph & 4-Axis Diagnosis Panel (Moved to scrollable lower pane so bottom thumb dock is always 100% visible on iPhone) -->
-          <div id="s2-diag-panel" class="bg-[#131829] border border-slate-800/90 rounded-2xl p-3 space-y-2.5">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="px-2 py-0.5 rounded bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-extrabold shrink-0">🧬 v9 음역·발음·호흡·박자 코치</span>
-                <span id="s2-diag-bottleneck" class="text-[10px] font-bold text-amber-300 truncate">원어민 곡선 대기 중</span>
-              </div>
-              <span id="s2-diag-transfer" class="text-[10px] font-extrabold text-emerald-300 shrink-0">Step3·4 전이 예측 --%</span>
-            </div>
-
-            <!-- Native vs User Pitch & Rhythm Contour SVG -->
-            <div class="bg-[#0b0e1a] border border-slate-800/80 rounded-xl px-2.5 py-2">
-              <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
-                <span><span class="inline-block w-2 h-0.5 bg-sky-400 align-middle mr-1"></span>원어민 억양·박자(1.0x)</span>
-                <span><span class="inline-block w-2 h-0.5 bg-emerald-400 align-middle mr-1"></span>내 발화 음역·호흡</span>
-              </div>
-              <svg id="s2-prosody-svg" viewBox="0 0 320 56" class="w-full h-12 overflow-visible">
-                <line x1="0" y1="14" x2="320" y2="14" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-                <line x1="0" y1="28" x2="320" y2="28" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-                <line x1="0" y1="42" x2="320" y2="42" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"></line>
-                <path id="s2-native-curve" d="M 4 28 Q 80 14, 160 28 T 316 38" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.85"></path>
-                <path id="s2-user-curve" d="" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round"></path>
-              </svg>
-            </div>
-
-            <!-- 4-Axis Diagnosis Bars -->
-            <div class="grid grid-cols-2 gap-x-3 gap-y-2 text-[10px]">
-              <div>
-                <div class="flex justify-between text-slate-300 mb-0.5"><span>🎵 음역(Pitch)</span><span id="diag-pitch-val" class="font-bold text-sky-300">--</span></div>
-                <div class="diag-bar-track"><div id="diag-pitch-bar" class="diag-bar-fill bg-sky-400" style="width:0%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-slate-300 mb-0.5"><span>🗣️ 발음(Phonemes)</span><span id="diag-phon-val" class="font-bold text-emerald-300">--</span></div>
-                <div class="diag-bar-track"><div id="diag-phon-bar" class="diag-bar-fill bg-emerald-400" style="width:0%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-slate-300 mb-0.5"><span>🫁 호흡(Breath)</span><span id="diag-breath-val" class="font-bold text-indigo-300">--</span></div>
-                <div class="diag-bar-track"><div id="diag-breath-bar" class="diag-bar-fill bg-indigo-400" style="width:0%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between text-slate-300 mb-0.5"><span>🥁 박자(Tempo)</span><span id="diag-tempo-val" class="font-bold text-amber-300">--</span></div>
-                <div class="diag-bar-track"><div id="diag-tempo-bar" class="diag-bar-fill bg-amber-400" style="width:0%"></div></div>
-              </div>
-            </div>
-
-            <div id="s2-diag-prescription" class="text-[11px] text-slate-300 bg-[#0b0e1a] border border-slate-800/80 rounded-xl px-3 py-2 leading-snug">
-              💡 <strong>처방:</strong> 문장을 탭하거나 하단 🔊 듣기로 원어민 강세 곡선을 확인한 뒤 따라 말해 보세요.
-            </div>
-          </div>
+          <button type="button" id="btn-s2-open-diag" onclick="openS2DiagPopup()" class="w-full bg-[#131829] hover:bg-[#1a2033] border border-indigo-500/35 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer active:scale-[0.99] transition">
+            <span class="text-xs font-extrabold text-indigo-200 truncate">🧬 음역·발음·호흡·박자 그래프 팝업으로 보기</span>
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-500/20 border border-indigo-400/35 text-indigo-200 text-[10px] font-extrabold shrink-0">팝업 열기 ↗</span>
+          </button>
 
           <details class="bg-[#131829] border border-slate-800 rounded-2xl p-3.5" open>
             <summary class="flex items-center justify-between cursor-pointer list-none text-xs font-extrabold text-white">
@@ -4107,8 +4124,8 @@
       const tempoScore = Math.max(35, Math.min(98, Math.round(100 - Math.abs(tempoRatio - 1.0) * 68)));
 
       // Draw User Pitch Contour SVG
-      const userEl = document.getElementById('s2-user-curve');
-      if (userEl && validHz.length >= 2) {
+      let userCurveD = '';
+      if (validHz.length >= 2) {
         const minH = Math.min(...validHz);
         const maxH = Math.max(...validHz, minH + 20);
         const pts = validHz.slice(0, 36).map((hz, i, arr) => {
@@ -4117,8 +4134,10 @@
           const y = 44 - norm * 34;
           return `${i === 0 ? 'M' : 'L'} ${(4 + t * 312).toFixed(1)} ${y.toFixed(1)}`;
         });
-        userEl.setAttribute('d', pts.join(' '));
+        userCurveD = pts.join(' ');
       }
+      const userEl = document.getElementById('s2-user-curve');
+      if (userEl) userEl.setAttribute('d', userCurveD);
 
       const axes = [
         { key: 'pitch', label: '음역(억양 폭)', score: pitchScore, tip: '질문·강세 단어에서 음높이를 25~35% 더 올려보세요.' },
@@ -4144,7 +4163,8 @@
         tempoScore,
         weakest,
         transferPct,
-        graded
+        graded,
+        userCurveD
       };
       s2LastDiagnosis = diagnosis;
       renderProsodyDiagnosis(diagnosis);
@@ -4152,6 +4172,10 @@
     }
 
     function renderProsodyDiagnosis(diag) {
+      const userEl = document.getElementById('s2-user-curve');
+      if (userEl && typeof diag.userCurveD === 'string') {
+        userEl.setAttribute('d', diag.userCurveD);
+      }
       const map = {
         pitch: diag.pitchScore,
         phon: diag.phonemeScore,
@@ -4567,12 +4591,12 @@
       updateGuideBar();
 
       showBigScoreAnimation(result.score, result.missing, () => {
-        if (result.score >= 65 && s2AutoContinue && activeStep === 'step2' && activeScreen === 'learning') {
+        if (result.score >= 65 && activeStep === 'step2' && activeScreen === 'learning') {
           const indices = getStageIndices(s2Stage);
           const pos = indices.indexOf(s2ActiveIdx);
           if (pos + 1 < indices.length) {
             selectS2Sentence(indices[pos + 1], 'next');
-            setTimeout(() => handleS2MainButton(), 350);
+            if (s2AutoContinue) setTimeout(() => handleS2MainButton(), 350);
           } else {
             const nextStageMap = { A: 'B', B: 'C', C: 'FINAL' };
             const nxt = nextStageMap[s2Stage];
@@ -4674,29 +4698,91 @@
     }
     function showBigScoreAnimation(score, missing = [], onDone = null, diag = null) {
       const overlay = document.getElementById('s2-score-overlay');
+      const box = document.getElementById('s2-score-pop-box');
+      const halo = document.getElementById('s2-pop-halo');
       const ring = document.getElementById('s2-pop-ring');
       const numEl = document.getElementById('s2-pop-number');
+      const unitEl = document.getElementById('s2-pop-unit');
       const gradeEl = document.getElementById('s2-pop-grade');
       const titleEl = document.getElementById('s2-pop-title');
       const subEl = document.getElementById('s2-pop-sub');
       const confetti = document.getElementById('s2-confetti-layer');
+      const nextBtn = document.getElementById('s2-pop-next-btn');
+      const retryBtn = document.getElementById('s2-pop-retry-btn');
+      const hintEl = document.getElementById('s2-pop-hint');
       if (!overlay) { if (typeof onDone === 'function') onDone(); return; }
 
       clearTimeout(s2ScoreOverlayTimer);
       clearTimeout(s2ScoreRingTimer);
       clearInterval(s2ScoreCountInterval);
+      s2ScoreOverlayTimer = null;
       s2ScorePendingOnDone = typeof onDone === 'function' ? onDone : null;
+
+      // Sync v9 4-axis graph & prescription inside popup
+      const flat = getFlatSentences();
+      const curSent = flat[s2ActiveIdx]?.en || '';
+      if (curSent) renderNativeContourPreview(curSent);
+      if (diag) {
+        renderProsodyDiagnosis(diag);
+      } else if (s2LastDiagnosis && s2LastDiagnosis.sentenceIdx === s2ActiveIdx) {
+        renderProsodyDiagnosis(s2LastDiagnosis);
+      } else if (curSent) {
+        resetProsodyDiagnosisIdle(curSent);
+      }
+
       overlay.classList.remove('hidden');
 
       const passed = score >= 65;
       const grade = score >= 90 ? 'S GRADE' : score >= 80 ? 'A GRADE' : score >= 65 ? 'B GRADE' : 'RETRY';
-      if (gradeEl) gradeEl.textContent = grade;
-      if (titleEl) titleEl.textContent = score >= 90 ? '완벽한 원어민 리듬! 🎉' : passed ? '통과! 암기 전이 양호 👍' : (diag?.weakest ? `${diag.weakest.label} 보완 필요` : '조금만 더 정확하게 다시 도전!');
+      if (box) {
+        box.className = passed
+          ? 'score-pop-card relative bg-[#131829] border-2 border-emerald-500/60 rounded-3xl px-4 py-4 max-w-[374px] w-full max-h-[90dvh] overflow-y-auto text-left shadow-[0_0_50px_rgba(16,185,129,0.28)] space-y-3'
+          : 'score-pop-card relative bg-[#131829] border-2 border-amber-500/60 rounded-3xl px-4 py-4 max-w-[374px] w-full max-h-[90dvh] overflow-y-auto text-left shadow-[0_0_50px_rgba(245,158,11,0.25)] space-y-3';
+      }
+      if (halo) {
+        halo.className = passed
+          ? 'score-halo absolute inset-0.5 rounded-full border-2 border-emerald-400/50'
+          : 'score-halo absolute inset-0.5 rounded-full border-2 border-amber-400/45';
+      }
+      if (gradeEl) {
+        gradeEl.textContent = grade;
+        gradeEl.className = passed
+          ? 'inline-block text-[10px] font-extrabold tracking-widest uppercase px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300'
+          : 'inline-block text-[10px] font-extrabold tracking-widest uppercase px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300';
+      }
+      if (titleEl) {
+        titleEl.textContent = score >= 90 ? '완벽한 원어민 리듬! 🎉' : passed ? '통과! 암기 전이 양호 👍' : (diag?.weakest ? `${diag.weakest.label} 보완 필요` : '조금만 더 정확하게 다시 도전!');
+        titleEl.className = passed
+          ? 'text-[15px] font-extrabold text-emerald-300 leading-snug'
+          : 'text-[15px] font-extrabold text-amber-300 leading-snug';
+      }
       const diagLine = diag ? ` · 약점: ${diag.weakest.label} (${diag.weakest.score}점)` : '';
       if (subEl) {
         subEl.textContent = passed
-          ? (missing.length ? `놓친 단어: ${missing.join(', ')}${diagLine}` : `다음 카드로 이동합니다...${diagLine}`)
-          : (missing.length ? `놓친 핵심 단어: ${missing.join(', ')}${diagLine}` : `다시 한번 듣고 따라 말해 보세요.${diagLine}`);
+          ? (missing.length ? `놓친 단어: ${missing.join(', ')}${diagLine}` : `아래 4축 그래프와 처방을 확인한 뒤 넘어가세요.${diagLine}`)
+          : (missing.length ? `놓친 핵심 단어: ${missing.join(', ')}${diagLine}` : `아래 처방을 확인하고 다시 도전해 보세요.${diagLine}`);
+      }
+      if (unitEl) unitEl.classList.remove('hidden');
+
+      if (nextBtn) {
+        if (passed) {
+          nextBtn.textContent = '▶ 다음 문장으로 넘어가기';
+          nextBtn.className = 'touch-cta w-full rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm cursor-pointer shadow-lg shadow-emerald-500/20';
+          nextBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(true); };
+        } else {
+          nextBtn.textContent = '🔄 다시 도전하기';
+          nextBtn.className = 'touch-cta w-full rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm cursor-pointer shadow-lg shadow-amber-500/20';
+          nextBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(false); };
+        }
+      }
+      if (retryBtn) {
+        retryBtn.classList.toggle('hidden', !passed);
+        retryBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(false); };
+      }
+      if (hintEl) {
+        hintEl.textContent = passed
+          ? '그래프 확인 후 화면을 탭하거나 버튼을 눌러 다음 문장으로 이동하세요'
+          : '그래프와 처방 확인 후 화면을 탭하면 닫힙니다';
       }
 
       if (ring) {
@@ -4738,10 +4824,95 @@
           }
         }
       }
+    }
 
-      s2ScoreOverlayTimer = setTimeout(() => {
-        hideBigScoreAnimation(true);
-      }, 2000);
+    function openS2DiagPopup() {
+      const overlay = document.getElementById('s2-score-overlay');
+      const box = document.getElementById('s2-score-pop-box');
+      const halo = document.getElementById('s2-pop-halo');
+      const ring = document.getElementById('s2-pop-ring');
+      const numEl = document.getElementById('s2-pop-number');
+      const unitEl = document.getElementById('s2-pop-unit');
+      const gradeEl = document.getElementById('s2-pop-grade');
+      const titleEl = document.getElementById('s2-pop-title');
+      const subEl = document.getElementById('s2-pop-sub');
+      const confetti = document.getElementById('s2-confetti-layer');
+      const nextBtn = document.getElementById('s2-pop-next-btn');
+      const retryBtn = document.getElementById('s2-pop-retry-btn');
+      const hintEl = document.getElementById('s2-pop-hint');
+      if (!overlay) return;
+
+      clearTimeout(s2ScoreOverlayTimer);
+      clearTimeout(s2ScoreRingTimer);
+      clearInterval(s2ScoreCountInterval);
+      s2ScoreOverlayTimer = null;
+      s2ScoreRingTimer = null;
+      s2ScoreCountInterval = null;
+      s2ScorePendingOnDone = null;
+
+      const flat = getFlatSentences();
+      const curSent = flat[s2ActiveIdx]?.en || '';
+      const prog = getDayProg();
+      const hasDiag = !!(s2LastDiagnosis && s2LastDiagnosis.sentenceIdx === s2ActiveIdx);
+      const savedScore = prog.s2Scores[s2ActiveIdx];
+      const displayScore = hasDiag
+        ? (s2LastDiagnosis.graded?.score ?? savedScore ?? null)
+        : (savedScore ?? null);
+
+      if (curSent) renderNativeContourPreview(curSent);
+      if (hasDiag) {
+        renderProsodyDiagnosis(s2LastDiagnosis);
+      } else if (curSent) {
+        resetProsodyDiagnosisIdle(curSent);
+      }
+
+      if (confetti) confetti.innerHTML = '';
+      if (box) {
+        box.className = 'score-pop-card relative bg-[#131829] border-2 border-indigo-500/60 rounded-3xl px-4 py-4 max-w-[374px] w-full max-h-[90dvh] overflow-y-auto text-left shadow-[0_0_50px_rgba(99,102,241,0.28)] space-y-3';
+      }
+      if (halo) {
+        halo.className = 'score-halo absolute inset-0.5 rounded-full border-2 border-indigo-400/45';
+      }
+
+      const hasScore = displayScore !== null && displayScore !== undefined && Number.isFinite(Number(displayScore));
+      const numericScore = hasScore ? Math.max(0, Math.min(100, Math.round(Number(displayScore)))) : 0;
+
+      if (gradeEl) {
+        gradeEl.textContent = hasScore
+          ? (numericScore >= 90 ? 'S GRADE' : numericScore >= 80 ? 'A GRADE' : numericScore >= 65 ? 'B GRADE' : 'RETRY')
+          : 'v9 COACH';
+        gradeEl.className = 'inline-block text-[10px] font-extrabold tracking-widest uppercase px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300';
+      }
+      if (numEl) numEl.textContent = hasScore ? String(numericScore) : '--';
+      if (unitEl) unitEl.classList.toggle('hidden', !hasScore);
+      if (ring) {
+        ring.style.stroke = hasScore ? (numericScore >= 85 ? '#10b981' : numericScore >= 65 ? '#38bdf8' : '#f59e0b') : '#6366f1';
+        ring.style.strokeDashoffset = hasScore
+          ? String((326.7 - (326.7 * numericScore) / 100).toFixed(1))
+          : '326.7';
+      }
+      if (titleEl) {
+        titleEl.textContent = hasDiag
+          ? '🧬 음역·발음·호흡·박자 분석'
+          : '🧬 원어민 억양·4축 분석';
+        titleEl.className = 'text-[15px] font-extrabold text-indigo-200 leading-snug';
+      }
+      if (subEl) {
+        subEl.textContent = hasDiag
+          ? `약점: ${s2LastDiagnosis.weakest.label} (${s2LastDiagnosis.weakest.score}점) · 전이 예측 ${s2LastDiagnosis.transferPct}%`
+          : (hasScore
+            ? '최근 기록된 점수입니다. 지금 🎤 말하기로 발화하면 4축 곡선이 갱신됩니다.'
+            : '하단 🎤 말하기로 발화하면 내 음역·호흡 곡선이 원어민과 겹쳐 표시됩니다.');
+      }
+      if (nextBtn) {
+        nextBtn.textContent = '✓ 그래프 닫기';
+        nextBtn.className = 'touch-cta w-full rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm cursor-pointer shadow-lg shadow-indigo-500/20';
+        nextBtn.onclick = (e) => { e.stopPropagation(); hideBigScoreAnimation(false); };
+      }
+      if (retryBtn) retryBtn.classList.add('hidden');
+      if (hintEl) hintEl.textContent = '화면을 탭하거나 하단 버튼을 눌러 닫을 수 있습니다';
+
+      overlay.classList.remove('hidden');
     }
 
     function hideBigScoreAnimation(runPending = false) {
