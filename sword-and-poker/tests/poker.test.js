@@ -194,18 +194,62 @@ async function run() {
     assert.strictEqual(w.applyLineBonus(Poker.POKER_HANDS.ONE_PAIR).damage, 5);
   });
 
-  test('페어 액스: 원페어(5->10), 투페어(10->15)', () => {
+  test('페어 액스: 원페어(5->11), 투페어(10->16)', () => {
     const w = Data.getWeaponById('PAIR_AXE');
-    assert.strictEqual(w.applyLineBonus(Poker.POKER_HANDS.ONE_PAIR).damage, 10);
-    assert.strictEqual(w.applyLineBonus(Poker.POKER_HANDS.TWO_PAIR).damage, 15);
+    assert.strictEqual(w.applyLineBonus(Poker.POKER_HANDS.ONE_PAIR).damage, 11);
+    assert.strictEqual(w.applyLineBonus(Poker.POKER_HANDS.TWO_PAIR).damage, 16);
     assert.strictEqual(w.applyLineBonus(Poker.POKER_HANDS.FLUSH).damage, 30);
   });
 
-  test('트윈 대거: 2줄 이상 콤보 시 +10 추가 데미지', () => {
+  test('트윈 대거: 2줄 이상 콤보 시 +12 추가 데미지', () => {
     const w = Data.getWeaponById('TWIN_DAGGER');
     assert.strictEqual(w.applyComboBonus(1).bonus, 0);
-    assert.strictEqual(w.applyComboBonus(2).bonus, 10);
-    assert.strictEqual(w.applyComboBonus(3).bonus, 10);
+    assert.strictEqual(w.applyComboBonus(2).bonus, 12);
+    assert.strictEqual(w.applyComboBonus(3).bonus, 12);
+  });
+
+  test('던전 상점(무기·방패 구매/장착, 여관 휴식) 및 화염구 마법 검증', () => {
+    const engine = new GameEngine({
+      timing: {
+        playerPreResolveMs: 0,
+        lineHighlightMs: 0,
+        comboPauseMs: 0,
+        noLinePauseMs: 0,
+        enemyThinkMs: 0,
+        enemyBetweenCardsMs: 0,
+        boardResetMs: 0,
+        statusTickMs: 0,
+      },
+    });
+    engine.startNewRun('PAIR_AXE');
+    // Fireball deals 18 + burn 2 turns
+    const hpBefore = engine.getSnapshot().monsterHp;
+    assert.strictEqual(engine.useSkill('FIREBALL'), true);
+    assert.strictEqual(engine.getSnapshot().monsterHp, hpBefore - 18);
+    assert.strictEqual(engine.getSnapshot().monsterStatus.burn, 2);
+
+    // Defeat 1F monster to enter STAGE_CLEAR shop
+    engine.state.monsterHp = 10;
+    engine.state.skillCooldowns.FIREBALL = 0;
+    assert.strictEqual(engine.useSkill('FIREBALL'), true);
+    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.STAGE_CLEAR);
+    assert.ok(engine.getSnapshot().gold >= 35, 'Gold reward should be awarded');
+
+    // Buy Iron Shield (55G) with enough gold
+    engine.state.gold = 200;
+    assert.strictEqual(engine.buyOrEquipShield('IRON_SHIELD'), true);
+    assert.strictEqual(engine.getSnapshot().shieldId, 'IRON_SHIELD');
+    assert.strictEqual(engine.getSnapshot().gold, 145);
+
+    // Buy Max HP up (45G)
+    assert.strictEqual(engine.buyMaxHpUp(), true);
+    assert.strictEqual(engine.getSnapshot().playerMaxHp, 140);
+    assert.strictEqual(engine.getSnapshot().gold, 100);
+
+    // Advance to 2F
+    engine.proceedToNextStage();
+    assert.strictEqual(engine.getSnapshot().stageIndex, 1);
+    assert.strictEqual(engine.getSnapshot().phase, Data.PHASES.PLAYER_TURN);
   });
 
   console.log('\n=== 3. Monster AI Tactical Search ===');

@@ -1,5 +1,5 @@
 /**
- * Sword & Poker — Synthesized Web Audio SFX Engine (Zero external assets)
+ * 소드 앤 포커 — Web Audio 합성 효과음 엔진
  */
 (function (root) {
   'use strict';
@@ -67,7 +67,7 @@
     }
 
     attack(rankLevel) {
-      const base = 260 + Math.min(rankLevel, 9) * 45;
+      const base = 260 + Math.min(rankLevel || 1, 9) * 45;
       this.tone(base, 0.14, 'sawtooth', 0.11, 0, base * 1.45);
       this.tone(base * 1.5, 0.18, 'triangle', 0.12, 0.06, base * 2);
     }
@@ -84,6 +84,11 @@
       this.tone(110, 0.22, 'square', 0.08, 0.04, 55);
     }
 
+    fireball() {
+      this.tone(460, 0.16, 'sawtooth', 0.12, 0, 150);
+      this.tone(220, 0.24, 'square', 0.1, 0.08, 90);
+    }
+
     heal() {
       this.tone(440, 0.12, 'sine', 0.1, 0);
       this.tone(554.37, 0.14, 'sine', 0.1, 0.08);
@@ -94,6 +99,11 @@
       this.tone(320, 0.06, 'triangle', 0.08, 0, 480);
       this.tone(380, 0.06, 'triangle', 0.08, 0.06, 560);
       this.tone(460, 0.08, 'triangle', 0.09, 0.12, 660);
+    }
+
+    coin() {
+      this.tone(987.77, 0.08, 'sine', 0.1, 0);
+      this.tone(1318.5, 0.16, 'sine', 0.11, 0.07);
     }
 
     boardReset() {
