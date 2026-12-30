@@ -8,17 +8,26 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=25" />
+  <link rel="manifest" href="./manifest.webmanifest?v=26" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=16" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=16" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=16" />
   <title>30-Day Hyper-Growth Challenge · 30DHGC</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Pretendard Variable"', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     /* =======================================================================
        TAILWIND BLUE & SLATE EDITORIAL DESIGN SYSTEM (20-40s Eye-Comfort UI)
@@ -69,18 +78,22 @@
       max-width: 100%;
       background-color: var(--bg-base);
       color: var(--text-primary);
-      font-family: 'Pretendard Variable', 'Pretendard', 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif !important;
       font-size: 16px;
       line-height: 1.65;
       letter-spacing: -0.015em;
       word-break: keep-all;
       overflow-wrap: anywhere;
       -webkit-text-size-adjust: 100%;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      font-feature-settings: "tnum" 0, "cv02", "cv03", "cv04", "cv11";
       overflow-x: clip;
       overscroll-behavior: none;
       -webkit-tap-highlight-color: transparent;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    button, input, select, textarea {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif !important;
     }
 
     /* Strict 8px ~ 12px Radius Discipline across all containers, cards, modals, buttons */
@@ -2153,6 +2166,9 @@
   <!-- APPLICATION SCRIPT (ALL SECTIONS COMPLETE & VERIFIED)                   -->
   <!-- ======================================================================= -->
   <script>
+    if (window.Chart && Chart.defaults && Chart.defaults.font) {
+      Chart.defaults.font.family = '"Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, sans-serif';
+    }
     // =========================================================================
     // 1. CURRICULUM DATA & DEFAULT STARTER ANKI CARDS
     // =========================================================================
