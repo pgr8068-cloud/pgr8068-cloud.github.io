@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="30DHGC" />
-  <link rel="manifest" href="./manifest.webmanifest?v=27" />
+  <link rel="manifest" href="./manifest.webmanifest?v=28" />
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg?v=16" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png?v=16" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png?v=16" />
@@ -1017,23 +1017,74 @@
 
       <!-- Compact Score Ring + Summary Header -->
       <div class="relative z-10 flex items-center gap-3.5">
-        <div class="relative w-[88px] h-[88px] shrink-0 flex items-center justify-center">
+        <div class="relative w-[84px] h-[84px] shrink-0 flex items-center justify-center">
           <div id="s2-pop-halo" class="score-halo absolute inset-0.5 rounded-full border-2 border-emerald-400/50"></div>
-          <svg class="w-[88px] h-[88px] -rotate-90" viewBox="0 0 120 120">
+          <svg class="w-[84px] h-[84px] -rotate-90" viewBox="0 0 120 120">
             <circle cx="60" cy="60" r="52" fill="none" stroke="#E2E8F0" stroke-width="9"></circle>
             <circle id="s2-pop-ring" cx="60" cy="60" r="52" fill="none" stroke="#2563EB" stroke-width="9" stroke-dasharray="326.7" stroke-dashoffset="326.7" stroke-linecap="round" style="transition: stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;"></circle>
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
             <div class="flex items-baseline justify-center">
-              <span id="s2-pop-number" class="text-[26px] font-black text-white tabular-nums leading-none">0</span>
-              <span id="s2-pop-unit" class="text-[11px] font-extrabold text-slate-400 ml-0.5">점</span>
+              <span id="s2-pop-number" class="text-[25px] font-black text-[#0F172A] tabular-nums leading-none">0</span>
+              <span id="s2-pop-unit" class="text-[11px] font-bold text-[#64748B] ml-0.5">점</span>
             </div>
           </div>
         </div>
         <div class="min-w-0 flex-1 space-y-1">
           <span id="s2-pop-grade" class="inline-block text-[10px] font-extrabold tracking-widest uppercase px-2 py-0.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]">S GRADE</span>
           <h3 id="s2-pop-title" class="text-[15px] font-extrabold text-[#059669] leading-snug">완벽한 원어민 리듬입니다</h3>
-          <p id="s2-pop-sub" class="text-xs text-[#475569] leading-snug">아래 4축 분석·처방을 확인한 뒤 다음 문장으로 넘어가세요.</p>
+          <p id="s2-pop-sub" class="text-xs text-[#475569] leading-snug">아래 음소 정렬과 4축 처방을 확인한 뒤 다음 문장으로 넘어가세요.</p>
+        </div>
+      </div>
+
+      <!-- Commercial 4-KPI Strip (Accuracy · Completeness · Fluency · Prosody) -->
+      <div id="s2-pron-kpis" onclick="event.stopPropagation()" class="relative z-10 grid grid-cols-4 gap-1.5">
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+          <div class="text-[10px] font-semibold text-[#64748B]">정확도</div>
+          <div id="pron-kpi-acc" class="text-[14px] font-extrabold text-[#0F172A] tabular-nums leading-tight mt-0.5">--</div>
+        </div>
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+          <div class="text-[10px] font-semibold text-[#64748B]">완성도</div>
+          <div id="pron-kpi-comp" class="text-[14px] font-extrabold text-[#0F172A] tabular-nums leading-tight mt-0.5">--</div>
+        </div>
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+          <div class="text-[10px] font-semibold text-[#64748B]">유창성</div>
+          <div id="pron-kpi-flu" class="text-[14px] font-extrabold text-[#0F172A] tabular-nums leading-tight mt-0.5">--</div>
+        </div>
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2 py-1.5 text-center">
+          <div class="text-[10px] font-semibold text-[#64748B]">억양</div>
+          <div id="pron-kpi-pros" class="text-[14px] font-extrabold text-[#0F172A] tabular-nums leading-tight mt-0.5">--</div>
+        </div>
+      </div>
+
+      <!-- Phonetic DP Alignment Chips + Korean L1 Articulation Prescription + Gemini 2.5 Deep Audit -->
+      <div id="s2-pron-panel" onclick="event.stopPropagation()" class="relative z-10 bg-[#F8FAFC] border border-[#E2E8F0] rounded-[10px] p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <span class="inline-flex items-center gap-1 text-[10.5px] font-bold text-[#1D4ED8]">
+            <svg class="ic" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span>단어별 음소 정렬 · 탭하면 0.75x 교정</span>
+          </span>
+          <div class="flex items-center gap-1 text-[9.5px] font-bold">
+            <span class="px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#059669]">정확</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#B45309]">주의</span>
+            <span class="px-1.5 py-0.5 rounded bg-[#FEF2F2] text-[#DC2626]">누락</span>
+          </div>
+        </div>
+
+        <div id="s2-pron-word-chips" class="flex flex-wrap gap-1.5 py-0.5"></div>
+
+        <!-- Korean L1 Articulation Prescription Box -->
+        <div id="s2-pron-tip-box" class="bg-white border border-[#BFDBFE] rounded-lg px-3 py-2 text-[11px] text-[#334155] leading-relaxed">
+          <strong class="text-[#1D4ED8]">조음 처방:</strong> 단어를 탭하면 0.75x 저속 발음과 한국인 맞춤 입모양·혀 위치 교정 팁이 표시됩니다.
+        </div>
+
+        <!-- Gemini 2.5 Flash Direct Audio Deep Phoneme Audit -->
+        <div class="space-y-1.5">
+          <button type="button" id="btn-s2-deep-audit" onclick="event.stopPropagation(); runGeminiDeepPhonemeAudit()" class="w-full py-2 px-3 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1D4ED8] text-[11.5px] font-bold cursor-pointer transition inline-flex items-center justify-center gap-1.5">
+            <svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/></svg>
+            <span>AI 원음 정밀 음소 진단 (모음 길이·강세·연음)</span>
+          </button>
+          <div id="s2-deep-audit-result" class="hidden bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 text-[11px] text-[#1E293B] leading-relaxed space-y-1"></div>
         </div>
       </div>
 
@@ -5458,9 +5509,16 @@
       const recallModeBonus = (s2SubMode === 'recall' || s2SubMode === 'initials') ? 16 : (s2SubMode === 'cloze' ? 9 : 0);
       const transferPct = Math.min(96, Math.max(38, Math.round(phonemeScore * 0.45 + tempoScore * 0.2 + (recalled ? 24 : 4) + recallModeBonus)));
 
-      // Agent 5: Recovery Coach (재시도 패스 확률 개선 + 암기 유도)
+      // Agent 5: Recovery Coach + Commercial Phoneme Alignment Mechanism (ELSA/Speechace style)
+      const pronAssessment = assessPronunciationMechanism(targetEn, spokenText, elapsedSec, {
+        pitchScore,
+        breathScore,
+        tempoScore
+      });
       const diagnosis = {
         sentenceIdx,
+        targetEn,
+        spokenText,
         pitchScore,
         phonemeScore,
         breathScore,
@@ -5468,17 +5526,448 @@
         weakest,
         transferPct,
         graded,
-        userCurveD
+        userCurveD,
+        pronAssessment
       };
       s2LastDiagnosis = diagnosis;
       renderProsodyDiagnosis(diagnosis);
       return diagnosis;
     }
 
+    // =========================================================================
+    // COMMERCIAL PRONUNCIATION MECHANISM (Phonetic DP · Korean L1 Tips · 0.75x)
+    // =========================================================================
+    let s2LastRecordedBlob = null;
+    let s2LastPronAssessment = null;
+
+    function toPhoneticKey(word) {
+      let s = String(word || '').toLowerCase().replace(/[^a-z]/g, '');
+      if (!s) return '';
+      s = s
+        .replace(/ph/g, 'f')
+        .replace(/ck/g, 'k')
+        .replace(/qu/g, 'kw')
+        .replace(/c(?=[eiy])/g, 's')
+        .replace(/c/g, 'k')
+        .replace(/x/g, 'ks')
+        .replace(/gh(?=$|t)/g, '')
+        .replace(/th/g, 'T')
+        .replace(/sh|ch/g, 's')
+        .replace(/f/g, 'p')
+        .replace(/v/g, 'b')
+        .replace(/l/g, 'r')
+        .replace(/[zj]/g, 's')
+        .replace(/([a-zT])\1+/g, '$1');
+      return s;
+    }
+
+    function computePhoneticPairSimilarity(targetWord, spokenWord) {
+      const tClean = normalizeWords(targetWord)[0] || String(targetWord || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const sClean = normalizeWords(spokenWord)[0] || String(spokenWord || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!tClean || !sClean) return 0;
+      if (tClean === sClean) return 1.0;
+
+      const charSim = 1 - levenshtein(tClean, sClean) / Math.max(tClean.length, sClean.length);
+      const tKey = toPhoneticKey(tClean);
+      const sKey = toPhoneticKey(sClean);
+      let phonSim = tKey && sKey
+        ? 1 - levenshtein(tKey, sKey) / Math.max(tKey.length, sKey.length)
+        : 0;
+
+      // Korean L1 TH -> s / d / t confusion boost (e.g., think<->sink, though<->dough, thanks<->tanks)
+      if (tKey.includes('T') || sKey.includes('T')) {
+        ['s', 'd', 't'].forEach((sub) => {
+          const tk = tKey.replace(/T/g, sub);
+          const sk = sKey.replace(/T/g, sub);
+          const altSim = 1 - levenshtein(tk, sk) / Math.max(1, Math.max(tk.length, sk.length));
+          if (altSim > phonSim) phonSim = altSim;
+        });
+      }
+
+      // Korean L1 epenthetic vowel / ending cluster shift (e.g., drift<->drifter, clamp<->clamper)
+      const prefixBoost = (tClean.length >= 4 && sClean.startsWith(tClean) && sClean.length - tClean.length <= 2)
+        || (sClean.length >= 4 && tClean.startsWith(sClean) && tClean.length - sClean.length <= 2)
+        ? 0.82
+        : 0;
+
+      return Math.max(charSim, phonSim * 0.94, prefixBoost);
+    }
+
+    function detectKoreanL1ArticulationTip(targetWord, heardWord = '') {
+      const raw = String(targetWord || '').replace(/[^a-zA-Z'-]/g, '');
+      const w = raw.toLowerCase();
+      const h = String(heardWord || '').toLowerCase().replace(/[^a-zA-Z'-]/g, '');
+      const header = h && h !== w ? `"${raw}" → "${h}"로 인식됨 · ` : `"${raw}" · `;
+
+      // 1) TH interdental fricative
+      if (/th/.test(w)) {
+        return `${header}TH 발음: 윗니와 아랫니 사이에 혀끝을 살짝 물고 공기를 밀어내세요. (한국어 ㅅ/ㄷ/ㄸ처럼 막히지 않게 주의)`;
+      }
+      // 2) F / V labiodental fricative (priority if F<->P or V<->B confusion occurred or present in word)
+      const hasF = /f|ph/.test(w);
+      const hasV = /v/.test(w);
+      if (hasV && (!hasF || /b/.test(h))) {
+        return `${header}V 발음: 윗니를 아랫입술 안쪽에 가볍게 대고 성대를 울리며 마찰시키세요. (두 입술을 닫는 ㅂ/B와 구분)`;
+      }
+      if (hasF) {
+        return `${header}F 발음: 윗니로 아랫입술을 살짝 스치며 바람만 새어 나가게 발음하세요. (두 입술을 붙이는 ㅍ/P와 구분)`;
+      }
+      // 3) R / L liquid contrast
+      const hasR = /r/.test(w);
+      const hasL = /l/.test(w);
+      if ((hasR && hasL) || (hasR && /l/.test(h)) || (hasL && /r/.test(h))) {
+        return `${header}R/L 구분: R은 혀끝이 입천장에 닿지 않게 뒤로 말아 올리고, L은 혀끝을 윗니 뒤 잇몸에 분명히 붙이세요.`;
+      }
+      if (hasR) {
+        return `${header}R 발음: 혀끝이 입천장에 닿지 않도록 살짝 뒤로 말고 입술을 둥글게 모아 소리 내세요.`;
+      }
+      if (hasL) {
+        return `${header}L 발음: 혀끝을 윗니 바로 뒤 잇몸에 확실히 댔다가 떼세요. (어말 L은 혀끝을 붙인 채 마무리)`;
+      }
+      // 4) Word-final stop / consonant cluster epenthetic '으' prevention
+      if (/(?:[ptkbdg]|st|ft|mp|nd|nt|kt|lk|rk|sk|sp|ch|sh)$/.test(w)) {
+        return `${header}끝자음 '으' 방지: 단어 끝 자음 뒤에 한국어 '으' 모음을 붙이지 말고, 공기를 짧게 끊어 닫아주세요.`;
+      }
+      // 5) S / Z / J / SH sibilants
+      if (/[zj]|sh|ch|ge/.test(w)) {
+        return `${header}치경 마찰음: Z/J는 성대 진동을 살리고, SH/CH는 입술을 살짝 앞으로 내밀어 또렷하게 발음하세요.`;
+      }
+      return `${header}강세·모음 명료도: 첫 강세 모음을 길고 또렷하게 열고, 나머지 음절은 힘을 빼고 가볍게 넘겨보세요.`;
+    }
+
+    function alignWordsForPronunciation(targetTokens, spokenTokens) {
+      const tList = Array.isArray(targetTokens) ? targetTokens : [];
+      const sList = Array.isArray(spokenTokens) ? spokenTokens : [];
+      const M = tList.length;
+      const N = sList.length;
+      const GAP = -0.65;
+
+      const dp = Array.from({ length: M + 1 }, () => new Array(N + 1).fill(0));
+      const bt = Array.from({ length: M + 1 }, () => new Array(N + 1).fill(0)); // 1=diag, 2=up(omit), 3=left(ins)
+
+      for (let i = 1; i <= M; i++) { dp[i][0] = i * GAP; bt[i][0] = 2; }
+      for (let j = 1; j <= N; j++) { dp[0][j] = j * GAP; bt[0][j] = 3; }
+
+      const pairScore = (tw, sw) => {
+        const tClean = normalizeWords(tw)[0] || String(tw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const sClean = normalizeWords(sw)[0] || String(sw || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        if (!tClean || !sClean) return -1.2;
+        if (tClean === sClean) return 2.2;
+        const sim = computePhoneticPairSimilarity(tClean, sClean);
+        if (sim >= 0.70) return 1.5 * sim;
+        if (sim >= 0.52) return 0.45 * sim;
+        return -1.2;
+      };
+
+      for (let i = 1; i <= M; i++) {
+        for (let j = 1; j <= N; j++) {
+          const diag = dp[i - 1][j - 1] + pairScore(tList[i - 1], sList[j - 1]);
+          const up = dp[i - 1][j] + GAP;
+          const left = dp[i][j - 1] + GAP;
+          if (diag >= up && diag >= left) {
+            dp[i][j] = diag; bt[i][j] = 1;
+          } else if (up >= left) {
+            dp[i][j] = up; bt[i][j] = 2;
+          } else {
+            dp[i][j] = left; bt[i][j] = 3;
+          }
+        }
+      }
+
+      const aligned = [];
+      let i = M;
+      let j = N;
+      while (i > 0 || j > 0) {
+        if (i > 0 && j > 0 && bt[i][j] === 1) {
+          const rawTarget = tList[i - 1];
+          const spoken = sList[j - 1];
+          const tClean = normalizeWords(rawTarget)[0] || String(rawTarget || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const sClean = normalizeWords(spoken)[0] || String(spoken || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const sim = computePhoneticPairSimilarity(tClean, sClean);
+          if (tClean && tClean === sClean) {
+            aligned.push({
+              target: rawTarget,
+              cleanTarget: tClean,
+              heard: spoken,
+              status: 'exact',
+              similarity: 1.0,
+              score: 100,
+              tip: detectKoreanL1ArticulationTip(rawTarget, '')
+            });
+          } else if (sim >= 0.55) {
+            aligned.push({
+              target: rawTarget,
+              cleanTarget: tClean,
+              heard: spoken,
+              status: 'fuzzy',
+              similarity: Number(sim.toFixed(2)),
+              score: Math.max(45, Math.min(89, Math.round(sim * 92))),
+              tip: detectKoreanL1ArticulationTip(rawTarget, spoken)
+            });
+          } else {
+            aligned.push({
+              target: rawTarget,
+              cleanTarget: tClean,
+              heard: '',
+              status: 'omitted',
+              similarity: 0,
+              score: 0,
+              tip: detectKoreanL1ArticulationTip(rawTarget, '')
+            });
+          }
+          i--; j--;
+        } else if (i > 0 && (j === 0 || bt[i][j] === 2)) {
+          const rawTarget = tList[i - 1];
+          const tClean = normalizeWords(rawTarget)[0] || String(rawTarget || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          aligned.push({
+            target: rawTarget,
+            cleanTarget: tClean,
+            heard: '',
+            status: 'omitted',
+            similarity: 0,
+            score: 0,
+            tip: detectKoreanL1ArticulationTip(rawTarget, '')
+          });
+          i--;
+        } else {
+          // Insertion in spoken text — ignore extra filler words
+          j--;
+        }
+      }
+      aligned.reverse();
+      return aligned;
+    }
+
+    function assessPronunciationMechanism(targetEn, spokenText = '', elapsedSec = 3, prosody = {}) {
+      const rawTokens = String(targetEn || '').trim().split(/\s+/).filter(Boolean);
+      const spokenWords = normalizeWords(spokenText);
+      const aligned = alignWordsForPronunciation(rawTokens, spokenWords);
+      const total = Math.max(1, aligned.length);
+
+      let exactCount = 0;
+      let fuzzyCount = 0;
+      let omittedCount = 0;
+      let accSum = 0;
+
+      aligned.forEach((item) => {
+        if (item.status === 'exact') exactCount++;
+        else if (item.status === 'fuzzy') fuzzyCount++;
+        else omittedCount++;
+        accSum += item.score;
+      });
+
+      const accuracy = Math.max(0, Math.min(100, Math.round(accSum / total)));
+      const completeness = Math.max(0, Math.min(100, Math.round(((exactCount + fuzzyCount * 0.75) / total) * 100)));
+      const tempoSc = Number.isFinite(prosody.tempoScore) ? prosody.tempoScore : 72;
+      const breathSc = Number.isFinite(prosody.breathScore) ? prosody.breathScore : 70;
+      const pitchSc = Number.isFinite(prosody.pitchScore) ? prosody.pitchScore : 68;
+      const fluency = Math.max(0, Math.min(100, Math.round(tempoSc * 0.55 + breathSc * 0.45)));
+      const prosodyScore = Math.max(0, Math.min(100, Math.round(pitchSc * 0.75 + breathSc * 0.25)));
+
+      const focusWord = aligned.find((w) => w.status === 'fuzzy')
+        || aligned.find((w) => w.status === 'omitted')
+        || aligned.find((w) => /th|f|v|r|l/i.test(w.target))
+        || aligned[0];
+      const defaultTip = focusWord
+        ? focusWord.tip
+        : '단어를 탭하면 0.75x 저속 발음과 한국인 맞춤 조음 처방을 확인할 수 있습니다.';
+
+      return {
+        targetEn,
+        spokenText,
+        aligned,
+        counts: { exact: exactCount, fuzzy: fuzzyCount, omitted: omittedCount, total: aligned.length },
+        kpis: {
+          accuracy,
+          completeness,
+          fluency,
+          prosody: prosodyScore
+        },
+        defaultTip
+      };
+    }
+
+    function playSingleWordSlow(word, chipIdx = -1) {
+      const cleanWord = String(word || '').replace(/[^a-zA-Z0-9'-]/g, '').trim();
+      if (!cleanWord) return;
+
+      // Update active visual ring & Korean L1 articulation prescription box immediately
+      const chipsWrap = document.getElementById('s2-pron-word-chips');
+      if (chipsWrap) {
+        chipsWrap.querySelectorAll('.pron-word-chip').forEach((el, idx) => {
+          el.classList.toggle('ring-2', idx === chipIdx);
+          el.classList.toggle('ring-[#2563EB]', idx === chipIdx);
+          el.classList.toggle('ring-offset-1', idx === chipIdx);
+        });
+      }
+      const tipBox = document.getElementById('s2-pron-tip-box');
+      const item = s2LastPronAssessment?.aligned?.[chipIdx];
+      const tipText = item ? item.tip : detectKoreanL1ArticulationTip(cleanWord, '');
+      if (tipBox) {
+        tipBox.innerHTML = `<strong class="text-[#1D4ED8]">0.75x 교정 · 조음 처방:</strong> ${escapeHtml(tipText)}`;
+      }
+
+      // Play ONLY this single word at 0.75x via US English Web Speech (instant, 0 API quota)
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleanWord);
+          utter.lang = 'en-US';
+          utter.rate = 0.75;
+          utter.volume = 1.0;
+          const usVoice = getStrictUsVoice();
+          if (usVoice) utter.voice = usVoice;
+          window.speechSynthesis.speak(utter);
+          return;
+        }
+      } catch (e) {}
+      playCustomTextNative(cleanWord, 0.75, 1.0);
+    }
+
+    function renderPronunciationAssessmentUI(assessment) {
+      s2LastPronAssessment = assessment || null;
+      const kpiIds = [
+        ['pron-kpi-acc', assessment?.kpis?.accuracy],
+        ['pron-kpi-comp', assessment?.kpis?.completeness],
+        ['pron-kpi-flu', assessment?.kpis?.fluency],
+        ['pron-kpi-pros', assessment?.kpis?.prosody]
+      ];
+      kpiIds.forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (val === undefined || val === null || !Number.isFinite(Number(val))) {
+          el.textContent = '--';
+          el.className = 'text-[14px] font-extrabold text-[#64748B] tabular-nums leading-tight mt-0.5';
+        } else {
+          const n = Math.round(Number(val));
+          el.textContent = `${n}%`;
+          const col = n >= 80 ? 'text-[#059669]' : n >= 62 ? 'text-[#2563EB]' : 'text-[#D97706]';
+          el.className = `text-[14px] font-extrabold ${col} tabular-nums leading-tight mt-0.5`;
+        }
+      });
+
+      const chipsEl = document.getElementById('s2-pron-word-chips');
+      const tipBox = document.getElementById('s2-pron-tip-box');
+      const auditBox = document.getElementById('s2-deep-audit-result');
+      if (auditBox) {
+        auditBox.classList.add('hidden');
+        auditBox.innerHTML = '';
+      }
+
+      if (chipsEl) {
+        if (!assessment || !assessment.aligned || !assessment.aligned.length) {
+          const flat = getFlatSentences();
+          const curSent = flat[s2ActiveIdx]?.en || '';
+          const toks = curSent.trim().split(/\s+/).filter(Boolean);
+          chipsEl.innerHTML = toks.map((tok, idx) => `
+            <button type="button" onclick="event.stopPropagation(); playSingleWordSlow(${escapeJsAttr(tok)}, ${idx})" class="pron-word-chip inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#93C5FD] text-[#334155] text-[12px] font-semibold cursor-pointer transition">${escapeHtml(tok)}</button>
+          `).join('');
+        } else {
+          chipsEl.innerHTML = assessment.aligned.map((item, idx) => {
+            let cls = 'bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]';
+            let sub = '';
+            if (item.status === 'fuzzy') {
+              cls = 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]';
+              sub = item.heard ? `<span class="text-[10px] font-medium text-[#D97706] opacity-90">→${escapeHtml(item.heard)}</span>` : '';
+            } else if (item.status === 'omitted') {
+              cls = 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626] line-through';
+            }
+            return `<button type="button" data-pron-status="${item.status}" onclick="event.stopPropagation(); playSingleWordSlow(${escapeJsAttr(item.target)}, ${idx})" class="pron-word-chip inline-flex items-center gap-1 px-2 py-1 rounded-lg border ${cls} text-[12px] font-bold cursor-pointer transition">${escapeHtml(item.target)}${sub}</button>`;
+          }).join('');
+        }
+      }
+
+      if (tipBox) {
+        const tip = assessment?.defaultTip || '단어를 탭하면 0.75x 저속 발음과 한국인 맞춤 입모양·혀 위치 교정 팁이 표시됩니다.';
+        tipBox.innerHTML = `<strong class="text-[#1D4ED8]">조음 처방:</strong> ${escapeHtml(tip)}`;
+      }
+    }
+
+    async function runGeminiDeepPhonemeAudit() {
+      const btn = document.getElementById('btn-s2-deep-audit');
+      const out = document.getElementById('s2-deep-audit-result');
+      if (!out) return;
+      out.classList.remove('hidden');
+
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        out.innerHTML = `
+          <div class="text-[#B45309] font-semibold">Gemini API 키가 아직 등록되지 않았습니다.</div>
+          <div class="text-[#475569]">설정에서 무료 API 키를 입력하면 녹음된 원음을 AI가 직접 듣고 모음 길이·강세·연음 오류를 2줄로 정밀 진단합니다. <button type="button" onclick="event.stopPropagation(); hideBigScoreAnimation(false); openModal('modal-settings');" class="text-[#2563EB] underline font-bold ml-1 cursor-pointer">설정 열기</button></div>
+        `;
+        return;
+      }
+
+      const blob = s2LastRecordedBlob || (s2AudioChunks.length ? new Blob(s2AudioChunks, { type: 'audio/webm' }) : null);
+      if (!blob || blob.size < 200) {
+        out.innerHTML = '<div class="text-[#475569]">먼저 말하기 버튼으로 문장을 녹음한 뒤 정밀 음소 진단을 실행해 주세요.</div>';
+        return;
+      }
+
+      const flat = getFlatSentences();
+      const targetEn = s2LastDiagnosis?.targetEn || flat[s2ActiveIdx]?.en || '';
+      const sttText = s2LastDiagnosis?.spokenText || s2LiveTranscript || '';
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add('opacity-65');
+      }
+      out.innerHTML = '<div class="text-[#1D4ED8] font-semibold">Gemini 2.5 Flash가 녹음 원음의 모음 길이·강세·연음을 정밀 분석 중입니다...</div>';
+
+      try {
+        const base64 = await new Promise((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(String(reader.result || '').split(',')[1] || '');
+          reader.readAsDataURL(blob);
+        });
+        const prompt = `You are an ELSA/Speechace-level US English pronunciation coach for a Korean semiconductor engineer.
+Listen directly to the user's raw audio and compare it against the target sentence.
+Target sentence: "${targetEn}"
+Browser STT transcript (may miss subtle vowel/stress/linking issues): "${sttText}"
+Write EXACTLY 2 short, concrete lines in Korean:
+Line 1: 모음 길이·자음 조음 오류 (구체적 단어 1~2개 짚기)
+Line 2: 강세·연음(Linking) 개선 포인트 1가지
+Do not use markdown bullets or emojis.`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: blob.type || 'audio/webm', data: base64 } }
+              ]
+            }]
+          })
+        });
+        if (!res.ok) {
+          throw new Error(`HTTP_${res.status}`);
+        }
+        const data = await res.json();
+        const rawText = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).slice(0, 2);
+        if (!lines.length) throw new Error('EMPTY_RESPONSE');
+        out.innerHTML = lines.map((line, i) => `
+          <div class="${i === 0 ? 'font-bold text-[#0F172A]' : 'text-[#334155]'}">${escapeHtml(line)}</div>
+        `).join('');
+      } catch (e) {
+        out.innerHTML = '<div class="text-[#DC2626] font-semibold">원음 정밀 진단에 실패했습니다. 네트워크 또는 API 키 한도를 확인한 뒤 다시 시도해 주세요.</div>';
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-65');
+        }
+      }
+    }
+
     function renderProsodyDiagnosis(diag) {
       const userEl = document.getElementById('s2-user-curve');
       if (userEl && typeof diag.userCurveD === 'string') {
         userEl.setAttribute('d', diag.userCurveD);
+      }
+      if (diag.pronAssessment) {
+        renderPronunciationAssessmentUI(diag.pronAssessment);
       }
       const map = {
         pitch: diag.pitchScore,
@@ -6297,6 +6786,7 @@
       updateS2ActionButtons();
 
       if (recordedBlob && recordedBlob.size > 0) {
+        s2LastRecordedBlob = recordedBlob;
         if (s2UserRecordingUrl) URL.revokeObjectURL(s2UserRecordingUrl);
         s2UserRecordingUrl = URL.createObjectURL(recordedBlob);
       }
@@ -6493,6 +6983,7 @@
         renderProsodyDiagnosis(s2LastDiagnosis);
       } else if (curSent) {
         resetProsodyDiagnosisIdle(curSent);
+        renderPronunciationAssessmentUI(null);
       }
 
       overlay.classList.remove('hidden');
@@ -6631,6 +7122,7 @@
         renderProsodyDiagnosis(s2LastDiagnosis);
       } else if (curSent) {
         resetProsodyDiagnosisIdle(curSent);
+        renderPronunciationAssessmentUI(null);
       }
 
       if (confetti) confetti.innerHTML = '';
@@ -8327,6 +8819,12 @@ Return ONLY JSON:
     }
 
     function openNagPopupModal(st, prefix, body) {
+      // Do not interrupt active Step 2 live speech recording or pronunciation score review
+      const liveOv = document.getElementById('s2-live-speech-overlay');
+      const scoreOv = document.getElementById('s2-score-overlay');
+      if (s2Listening || (liveOv && !liveOv.classList.contains('hidden')) || (scoreOv && !scoreOv.classList.contains('hidden'))) {
+        return;
+      }
       const modal = document.getElementById('modal-nag-popup');
       if (!modal) return;
       const badge = document.getElementById('nag-pop-badge');
