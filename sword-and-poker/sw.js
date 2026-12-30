@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sword-and-poker-v2';
+const CACHE_NAME = 'sword-and-poker-v3';
 const ASSETS = [
   './',
   './index.html',

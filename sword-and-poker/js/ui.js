@@ -1,5 +1,5 @@
 /**
- * 소드 앤 포커 (오리지널 확장판) — 100% 한국어 모바일 UI 렌더러
+ * 소드 앤 포커 (정통 메커니즘 에디션) — 모바일 한국어 UI 렌더러
  */
 (function (root) {
   'use strict';
@@ -9,11 +9,11 @@
     PHASES,
     WEAPONS,
     SHIELDS,
-    MONSTERS,
-    STAGE_CLEAR_HEAL,
+    MAGIC_SPELLS,
     SHOP_INN_COST,
     SHOP_HP_UP_COST,
     SHOP_HP_UP_AMOUNT,
+    getWeaponLineDamage,
   } = Data;
 
   const engine = new GameEngine();
@@ -21,8 +21,8 @@
   const els = {
     stagePill: document.getElementById('stage-pill'),
     goldPill: document.getElementById('gold-pill'),
+    mpPill: document.getElementById('mp-pill'),
     deckPill: document.getElementById('deck-pill'),
-    linesPill: document.getElementById('lines-pill'),
     btnHelp: document.getElementById('btn-help'),
     btnMute: document.getElementById('btn-mute'),
     btnRestart: document.getElementById('btn-restart'),
@@ -38,33 +38,35 @@
     statusBanner: document.getElementById('status-banner'),
 
     boardGrid: document.getElementById('board-grid'),
+    lineBeamSvg: document.getElementById('line-beam-svg'),
     fxLayer: document.getElementById('fx-layer'),
 
     playerDock: document.getElementById('player-dock'),
-    weaponChip: document.getElementById('weapon-chip'),
+    weaponSlots: document.getElementById('weapon-slots'),
     shieldChip: document.getElementById('shield-chip'),
     playerStatus: document.getElementById('player-status'),
     playerHpFill: document.getElementById('player-hp-fill'),
     playerHpText: document.getElementById('player-hp-text'),
-    btnUndo: document.getElementById('btn-undo'),
+    normalActionRow: document.getElementById('normal-action-row'),
+    confirmActionRow: document.getElementById('confirm-action-row'),
+    btnSwap: document.getElementById('btn-swap'),
     btnRedraw: document.getElementById('btn-redraw'),
     btnHeal: document.getElementById('btn-heal'),
-    btnFireball: document.getElementById('btn-fireball'),
-    cdRedraw: document.getElementById('cd-redraw'),
-    cdHeal: document.getElementById('cd-heal'),
-    cdFireball: document.getElementById('cd-fireball'),
+    btnLightning: document.getElementById('btn-lightning'),
+    btnUndo: document.getElementById('btn-undo'),
+    btnConfirmAttack: document.getElementById('btn-confirm-attack'),
     handTray: document.getElementById('hand-tray'),
 
     overlayModal: document.getElementById('overlay-modal'),
     modalCard: document.getElementById('modal-card'),
     paytableOverlay: document.getElementById('paytable-overlay'),
+    paytableTitle: document.getElementById('paytable-title'),
     paytableList: document.getElementById('paytable-list'),
     btnClosePaytable: document.getElementById('btn-close-paytable'),
   };
 
   let lastBoardKeys = Array.from({ length: 5 }, () => Array(5).fill(null));
-  let selectedStarterWeaponId = WEAPONS[0].id;
-  let activeShopTab = 'weapons'; // 'weapons' | 'shields' | 'inn'
+  let activeShopTab = 'weapons';
 
   const cellNodes = [];
   function initBoardDom() {
@@ -75,12 +77,8 @@
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'board-cell';
-        cell.dataset.r = String(r);
-        cell.dataset.c = String(c);
         cell.setAttribute('aria-label', `보드 ${r + 1}행 ${c + 1}열`);
-        if (r >= 1 && r <= 3 && c >= 1 && c <= 3) {
-          cell.classList.add('center-zone');
-        }
+        if (r >= 1 && r <= 3 && c >= 1 && c <= 3) cell.classList.add('center-zone');
         cell.addEventListener('click', () => engine.handleBoardCellTap(r, c));
         els.boardGrid.appendChild(cell);
         cellNodes[r][c] = cell;
@@ -92,9 +90,8 @@
     const meta = Poker.SUIT_META[card.suit];
     const rankStr = Poker.formatRank(card.rank);
     const colorClass = meta.color === 'red' ? 'suit-red' : 'suit-black';
-    const animClass = isJustPlaced ? ' just-placed' : '';
     return `
-      <div class="playing-card ${colorClass}${animClass}">
+      <div class="playing-card ${colorClass}${isJustPlaced ? ' just-placed' : ''}">
         <div class="card-corner">
           <span class="card-rank">${rankStr}</span>
           <span class="card-mini-suit">${meta.symbol}</span>
@@ -104,23 +101,36 @@
     `;
   }
 
-  function renderStatusHtml(statusObj) {
-    const parts = [];
-    if (statusObj.poison > 0) {
-      parts.push(`<span class="status-tag poison">☠️독${statusObj.poison}</span>`);
+  function renderStatusHtml(st) {
+    const out = [];
+    if (st.poison > 0) out.push(`<span class="status-tag poison">☠️독${st.poison}</span>`);
+    if (st.burn > 0) out.push(`<span class="status-tag burn">🔥화상${st.burn}</span>`);
+    if (st.stun > 0) out.push(`<span class="status-tag stun">⚡기절</span>`);
+    return out.join('');
+  }
+
+  function cellCenterPct(idx) {
+    return idx * 20 + 10;
+  }
+
+  function renderLineBeams(linesToDraw) {
+    if (!linesToDraw || linesToDraw.length === 0) {
+      els.lineBeamSvg.innerHTML = '';
+      return;
     }
-    if (statusObj.burn > 0) {
-      parts.push(`<span class="status-tag burn">🔥화상${statusObj.burn}</span>`);
-    }
-    return parts.join('');
+    els.lineBeamSvg.innerHTML = linesToDraw
+      .map((item) => {
+        const first = item.line.cells[0];
+        const last = item.line.cells[4];
+        return `<line class="beam-line ${item.variant}" x1="${cellCenterPct(first.c)}" y1="${cellCenterPct(first.r)}" x2="${cellCenterPct(last.c)}" y2="${cellCenterPct(last.r)}" />`;
+      })
+      .join('');
   }
 
   function spawnFloatingCallout(title, sub, variant) {
     const el = document.createElement('div');
     el.className = 'fx-callout ' + (variant || 'player');
-    el.innerHTML =
-      `<div class="fx-title">${title}</div>` +
-      (sub ? `<div class="fx-sub">${sub}</div>` : '');
+    el.innerHTML = `<div class="fx-title">${title}</div>${sub ? `<div class="fx-sub">${sub}</div>` : ''}`;
     els.fxLayer.appendChild(el);
     setTimeout(() => el.remove(), 1200);
   }
@@ -141,20 +151,75 @@
   }
 
   function renderPaytable(snap) {
-    const weapon = snap.weapon;
+    const weapon = snap.activeWeapon;
+    els.paytableTitle.textContent = `${weapon.icon} ${weapon.nameKo} 족보 피해표`;
     els.paytableList.innerHTML = Poker.POKER_HAND_LIST.map((hand) => {
-      const bonus = weapon.applyLineBonus(hand);
-      const dmgText =
-        bonus.bonus > 0
-          ? `${bonus.damage} 피해 <small style="color:#7dd3fc">(+${bonus.bonus})</small>`
-          : `${hand.baseDamage} 피해`;
+      const dmg = getWeaponLineDamage(weapon, hand);
       return `
         <div class="paytable-row">
           <span class="paytable-name">${hand.nameKo}</span>
-          <span class="paytable-dmg">${dmgText}</span>
+          <span class="paytable-dmg">${dmg} 피해</span>
         </div>
       `;
     }).join('');
+  }
+
+  function nodeIcon(node) {
+    if (node.type === 'boss') return '👑';
+    if (node.type === 'shop') return '🏪';
+    if (node.type === 'chest') return '🎁';
+    if (node.type === 'fountain') return '⛲';
+    return '⚔️';
+  }
+
+  function renderDungeonMapHtml(snap) {
+    const floor = snap.floor;
+    const maxRow = Math.max(...floor.nodes.map((n) => n.row));
+    let rowsHtml = '';
+
+    for (let r = 0; r <= maxRow; r++) {
+      const cols = [null, null, null];
+      floor.nodes.filter((n) => n.row === r).forEach((n) => {
+        cols[n.col] = n;
+      });
+      rowsHtml += `<div class="map-row">`;
+      for (let c = 0; c < 3; c++) {
+        const node = cols[c];
+        if (!node) {
+          rowsHtml += `<div></div>`;
+        } else {
+          const isCleared = snap.clearedNodeIds.has(node.id);
+          const isAvail = snap.availableNodeIds.has(node.id);
+          const cls =
+            'map-node-btn' +
+            (isAvail ? ' available' : '') +
+            (isCleared ? ' cleared' : '') +
+            (node.type === 'boss' ? ' boss-node' : '');
+          rowsHtml += `
+            <button type="button" class="${cls}" data-node-id="${node.id}" ${!isAvail ? 'disabled' : ''}>
+              <span class="map-node-icon">${isCleared ? '✅' : nodeIcon(node)}</span>
+              <span class="map-node-label">${node.label}</span>
+            </button>
+          `;
+        }
+      }
+      rowsHtml += `</div>`;
+      if (r < maxRow) rowsHtml += `<div class="map-arrow">▼</div>`;
+    }
+
+    return `
+      <div class="modal-title">🗺️ ${floor.nameKo}</div>
+      <div class="shop-header-bar">
+        <span>❤️ ${snap.playerHp}/${snap.playerMaxHp}</span>
+        <span style="color:#7dd3fc;">💧 ${snap.playerMp}MP</span>
+        <span style="color:#fcd34d;">🪙 ${snap.gold}G</span>
+      </div>
+      <div class="dungeon-map-box">${rowsHtml}</div>
+      <div class="modal-sub">
+        휴대 무기(${snap.equippedWeapons.length}/3): <strong>${snap.equippedWeapons.map((w) => w.icon + w.shortKo).join(' · ')}</strong><br/>
+        장착 방패: <strong>${snap.shield.icon} ${snap.shield.nameKo}</strong>
+      </div>
+    `;
   }
 
   function renderShopBodyHtml(snap) {
@@ -163,22 +228,21 @@
         <div class="weapon-list">
           ${WEAPONS.map((w) => {
             const owned = snap.ownedWeapons.has(w.id);
-            const equipped = snap.weaponId === w.id;
+            const equipped = snap.equippedWeapons.some((eq) => eq.id === w.id);
             const canAfford = owned || snap.gold >= w.price;
             const badge = equipped
-              ? `<span class="weapon-opt-tag equipped">장착 중</span>`
+              ? `<span class="weapon-opt-tag equipped">휴대 중</span>`
               : owned
-                ? `<span class="weapon-opt-tag">보유 · 교체</span>`
+                ? `<span class="weapon-opt-tag">보유 · 장착</span>`
                 : `<span class="weapon-opt-tag price">🪙 ${w.price}G</span>`;
+            const hd = w.handDamages;
             return `
               <button type="button" class="weapon-option${equipped ? ' active' : ''}" data-shop-weapon="${w.id}" ${!canAfford ? 'disabled' : ''}>
                 <div class="weapon-opt-icon">${w.icon}</div>
                 <div class="weapon-opt-body">
-                  <div class="weapon-opt-name">
-                    <span>${w.nameKo}</span>
-                    ${badge}
-                  </div>
+                  <div class="weapon-opt-name"><span>${w.nameKo}</span>${badge}</div>
                   <div class="weapon-opt-desc">${w.desc}</div>
+                  <div class="weapon-opt-desc" style="color:#fde68a;">원페어 ${hd.ONE_PAIR} · 투페어 ${hd.TWO_PAIR} · 트리플 ${hd.THREE_OF_A_KIND} · 플러시 ${hd.FLUSH}</div>
                 </div>
               </button>
             `;
@@ -203,10 +267,7 @@
               <button type="button" class="weapon-option${equipped ? ' active' : ''}" data-shop-shield="${s.id}" ${!canAfford ? 'disabled' : ''}>
                 <div class="weapon-opt-icon">${s.icon}</div>
                 <div class="weapon-opt-body">
-                  <div class="weapon-opt-name">
-                    <span>${s.nameKo}</span>
-                    ${badge}
-                  </div>
+                  <div class="weapon-opt-name"><span>${s.nameKo}</span>${badge}</div>
                   <div class="weapon-opt-desc">${s.desc}</div>
                 </div>
               </button>
@@ -216,28 +277,22 @@
       `;
     }
 
-    const canInn = snap.gold >= SHOP_INN_COST && snap.playerHp < snap.playerMaxHp;
+    const canInn = snap.gold >= SHOP_INN_COST && (snap.playerHp < snap.playerMaxHp || snap.playerMp < snap.playerMaxMp);
     const canHpUp = snap.gold >= SHOP_HP_UP_COST;
     return `
       <div class="weapon-list">
         <button type="button" class="weapon-option" id="btn-shop-inn" ${!canInn ? 'disabled' : ''}>
           <div class="weapon-opt-icon">⛺</div>
           <div class="weapon-opt-body">
-            <div class="weapon-opt-name">
-              <span>던전 여관 휴식</span>
-              <span class="weapon-opt-tag price">🪙 ${SHOP_INN_COST}G</span>
-            </div>
-            <div class="weapon-opt-desc">플레이어 체력을 최대치(${snap.playerMaxHp})까지 완전히 회복합니다.</div>
+            <div class="weapon-opt-name"><span>여관 완전 휴식 (체력·마나 100%)</span><span class="weapon-opt-tag price">🪙 ${SHOP_INN_COST}G</span></div>
+            <div class="weapon-opt-desc">체력과 마나를 최대치까지 완전히 회복합니다.</div>
           </div>
         </button>
         <button type="button" class="weapon-option" id="btn-shop-hpup" ${!canHpUp ? 'disabled' : ''}>
           <div class="weapon-opt-icon">❤️</div>
           <div class="weapon-opt-body">
-            <div class="weapon-opt-name">
-              <span>생명의 비약 (최대 체력 +${SHOP_HP_UP_AMOUNT})</span>
-              <span class="weapon-opt-tag price">🪙 ${SHOP_HP_UP_COST}G</span>
-            </div>
-            <div class="weapon-opt-desc">최대 체력을 영구적으로 ${SHOP_HP_UP_AMOUNT} 늘리고 즉시 ${SHOP_HP_UP_AMOUNT} 회복합니다.</div>
+            <div class="weapon-opt-name"><span>생명의 비약 (최대 체력 +${SHOP_HP_UP_AMOUNT})</span><span class="weapon-opt-tag price">🪙 ${SHOP_HP_UP_COST}G</span></div>
+            <div class="weapon-opt-desc">최대 체력을 영구적으로 ${SHOP_HP_UP_AMOUNT} 늘리고 즉시 회복합니다.</div>
           </div>
         </button>
       </div>
@@ -246,124 +301,102 @@
 
   function renderModal(snap) {
     if (snap.phase === PHASES.TITLE) {
-      const starters = WEAPONS.filter((w) => w.starter);
-      if (!starters.some((w) => w.id === selectedStarterWeaponId)) {
-        selectedStarterWeaponId = starters[0].id;
-      }
       els.overlayModal.classList.remove('hidden');
       els.modalCard.innerHTML = `
         <div class="modal-title">⚔️ 소드 앤 포커</div>
-        <div class="modal-sub">
-          5×5 보드에 매 턴 <strong>카드 2장</strong>을 놓아<br/>
-          포커 족보로 7층 던전의 보스를 격파하세요!
+        <div class="modal-sub">정통 5×5 포커 던전 RPG (완전 한글판)</div>
+        <div class="feature-list">
+          <div>• <strong>2장 배치 미리보기 &amp; 확정:</strong> 족보와 피해를 확인한 뒤 공격</div>
+          <div>• <strong>전투 중 무기 3종 스왑:</strong> 족보에 맞는 무기로 실시간 교체</div>
+          <div>• <strong>마나 보드 마법:</strong> 보드 카드 맞바꾸기(🔀)·손패교체·치유·번개</div>
+          <div>• <strong>4층 분기형 던전 지도:</strong> 전투·보물상자·샘·대장간·보스전</div>
         </div>
-        ${
-          snap.hasSavedRun
-            ? `<button type="button" class="resume-btn" id="btn-resume-run">📂 저장된 모험 이어하기</button>`
-            : ''
-        }
-        <div style="font-size:12px;font-weight:800;color:#fde68a;">초기 무기 선택 (무료 지급)</div>
-        <div class="weapon-list">
-          ${starters
-            .map(
-              (w) => `
-            <button type="button" class="weapon-option${w.id === selectedStarterWeaponId ? ' active' : ''}" data-starter-weapon="${w.id}">
-              <div class="weapon-opt-icon">${w.icon}</div>
-              <div class="weapon-opt-body">
-                <div class="weapon-opt-name">
-                  <span>${w.nameKo}</span>
-                  <span class="weapon-opt-tag">${w.shortTag}</span>
-                </div>
-                <div class="weapon-opt-desc">${w.desc}</div>
-              </div>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-        <button type="button" class="primary-btn" id="btn-start-run">1층 던전 입장</button>
+        ${snap.hasSavedRun ? `<button type="button" class="resume-btn" id="btn-resume-run">📂 저장된 던전 이어하기</button>` : ''}
+        <button type="button" class="primary-btn" id="btn-start-run">새 모험 시작 (철검·도끼 기본 지급)</button>
       `;
+      const rBtn = document.getElementById('btn-resume-run');
+      if (rBtn) rBtn.addEventListener('click', () => { Audio.select(); engine.resumeSavedRun(); });
+      document.getElementById('btn-start-run').addEventListener('click', () => { Audio.select(); engine.startNewRun(); });
+      return;
+    }
 
-      const resumeBtn = document.getElementById('btn-resume-run');
-      if (resumeBtn) {
-        resumeBtn.addEventListener('click', () => {
-          Audio.select();
-          engine.resumeSavedRun();
-        });
-      }
-
-      els.modalCard.querySelectorAll('[data-starter-weapon]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedStarterWeaponId = btn.dataset.starterWeapon;
-          Audio.select();
-          engine.setWeapon(selectedStarterWeaponId);
-        });
-      });
-
-      document.getElementById('btn-start-run').addEventListener('click', () => {
-        Audio.select();
-        engine.startNewRun(selectedStarterWeaponId);
+    if (snap.phase === PHASES.DUNGEON_MAP) {
+      els.overlayModal.classList.remove('hidden');
+      els.modalCard.innerHTML = renderDungeonMapHtml(snap);
+      els.modalCard.querySelectorAll('[data-node-id]').forEach((btn) => {
+        btn.addEventListener('click', () => engine.enterDungeonNode(btn.dataset.nodeId));
       });
       return;
     }
 
-    if (snap.phase === PHASES.STAGE_CLEAR) {
-      const nextMonster = MONSTERS[snap.stageIndex + 1];
+    if (snap.phase === PHASES.EVENT && snap.eventInfo) {
       els.overlayModal.classList.remove('hidden');
       els.modalCard.innerHTML = `
-        <div class="modal-title">🏆 ${snap.stageIndex + 1}층 클리어 · 던전 상점</div>
-        <div class="modal-sub">
-          <strong>${snap.monster.nameKo}</strong> 처치! 보상 <strong style="color:#fcd34d;">+${snap.lastGoldEarned}G</strong> · 휴식 <strong style="color:#34d399;">체력 +${STAGE_CLEAR_HEAL}</strong>
-        </div>
+        <div class="modal-title">${snap.eventInfo.icon} ${snap.eventInfo.title}</div>
+        <div class="modal-sub">${snap.eventInfo.desc}</div>
+        <button type="button" class="primary-btn" id="btn-close-event">던전 지도로 돌아가기</button>
+      `;
+      document.getElementById('btn-close-event').addEventListener('click', () => {
+        Audio.select();
+        engine.closeEventOrShop();
+      });
+      return;
+    }
+
+    if (snap.phase === PHASES.SHOP) {
+      els.overlayModal.classList.remove('hidden');
+      els.modalCard.innerHTML = `
+        <div class="modal-title">🏪 대장간 상점</div>
         <div class="shop-header-bar">
-          <span>❤️ 체력 ${snap.playerHp}/${snap.playerMaxHp}</span>
-          <span style="color:#fcd34d;">🪙 보유 골드 ${snap.gold}G</span>
+          <span>❤️ ${snap.playerHp}/${snap.playerMaxHp} · 💧${snap.playerMp}</span>
+          <span style="color:#fcd34d;">🪙 ${snap.gold}G</span>
         </div>
+        <div class="modal-sub" style="font-size:11px;">무기는 최대 3개까지 휴대하여 전투 중 자유롭게 교체할 수 있습니다.</div>
         <div class="shop-tabs">
           <button type="button" class="shop-tab-btn${activeShopTab === 'weapons' ? ' active' : ''}" data-shop-tab="weapons">⚔️ 무기</button>
           <button type="button" class="shop-tab-btn${activeShopTab === 'shields' ? ' active' : ''}" data-shop-tab="shields">🛡️ 방패</button>
           <button type="button" class="shop-tab-btn${activeShopTab === 'inn' ? ' active' : ''}" data-shop-tab="inn">⛺ 여관·강화</button>
         </div>
         ${renderShopBodyHtml(snap)}
-        ${
-          nextMonster
-            ? `<div class="next-boss-preview">
-                ${nextMonster.svg}
-                <div>
-                  <div style="font-size:10.5px;color:#fca5a5;font-weight:800;">다음 층 (${nextMonster.floor}F / ${MONSTERS.length}F)</div>
-                  <div style="font-size:13.5px;font-weight:900;">${nextMonster.nameKo}</div>
-                  <div style="font-size:10.5px;color:#cbd5e1;">체력 ${nextMonster.maxHp} · 공격 x${nextMonster.atkMultiplier} · ${nextMonster.trait}</div>
-                </div>
-              </div>`
-            : ''
-        }
-        <button type="button" class="primary-btn" id="btn-next-stage">${nextMonster ? `${nextMonster.floor}층 도전하기` : '다음으로'}</button>
+        <button type="button" class="primary-btn" id="btn-leave-shop">정비 완료 · 던전 지도로</button>
       `;
-
-      els.modalCard.querySelectorAll('[data-shop-tab]').forEach((tabBtn) => {
-        tabBtn.addEventListener('click', () => {
-          activeShopTab = tabBtn.dataset.shopTab;
-          Audio.select();
-          renderModal(engine.getSnapshot());
-        });
+      els.modalCard.querySelectorAll('[data-shop-tab]').forEach((b) => {
+        b.addEventListener('click', () => { activeShopTab = b.dataset.shopTab; Audio.select(); renderModal(engine.getSnapshot()); });
       });
-
-      els.modalCard.querySelectorAll('[data-shop-weapon]').forEach((btn) => {
-        btn.addEventListener('click', () => engine.buyOrEquipWeapon(btn.dataset.shopWeapon));
+      els.modalCard.querySelectorAll('[data-shop-weapon]').forEach((b) => {
+        b.addEventListener('click', () => engine.buyOrToggleWeapon(b.dataset.shopWeapon));
       });
-
-      els.modalCard.querySelectorAll('[data-shop-shield]').forEach((btn) => {
-        btn.addEventListener('click', () => engine.buyOrEquipShield(btn.dataset.shopShield));
+      els.modalCard.querySelectorAll('[data-shop-shield]').forEach((b) => {
+        b.addEventListener('click', () => engine.buyOrEquipShield(b.dataset.shopShield));
       });
-
       const innBtn = document.getElementById('btn-shop-inn');
       if (innBtn) innBtn.addEventListener('click', () => engine.buyInnRest());
       const hpBtn = document.getElementById('btn-shop-hpup');
       if (hpBtn) hpBtn.addEventListener('click', () => engine.buyMaxHpUp());
-
-      document.getElementById('btn-next-stage').addEventListener('click', () => {
+      document.getElementById('btn-leave-shop').addEventListener('click', () => {
         Audio.select();
-        engine.proceedToNextStage();
+        engine.closeEventOrShop();
+      });
+      return;
+    }
+
+    if (snap.phase === PHASES.BATTLE_VICTORY && snap.battleReward) {
+      const r = snap.battleReward;
+      els.overlayModal.classList.remove('hidden');
+      els.modalCard.innerHTML = `
+        <div class="modal-title">${r.isBoss ? '👑 층 보스 격파!' : '🏆 전투 승리!'}</div>
+        <div class="modal-sub">
+          <strong>${r.monsterName}</strong>을(를) 쓰러뜨렸습니다!<br/>
+          전리품: <strong style="color:#fcd34d;">🪙 +${r.goldEarned}G</strong>
+          ${r.isBoss && !r.isFinalBoss ? '<br/><strong style="color:#34d399;">다음 층 이동 보너스: 체력 +35 · 마나 +25</strong>' : ''}
+        </div>
+        <button type="button" class="primary-btn" id="btn-after-battle">
+          ${r.isFinalBoss ? '엔딩 보기' : r.isBoss ? '다음 층으로 내려가기' : '던전 지도로 돌아가기'}
+        </button>
+      `;
+      document.getElementById('btn-after-battle').addEventListener('click', () => {
+        Audio.select();
+        engine.proceedAfterBattleVictory();
       });
       return;
     }
@@ -373,33 +406,21 @@
       els.overlayModal.classList.remove('hidden');
       const bestHandText = snap.stats.bestHand ? snap.stats.bestHand.nameKo : '-';
       els.modalCard.innerHTML = `
-        <div class="modal-title">${isWin ? '👑 던전 완전 정복!' : '💀 모험 실패'}</div>
+        <div class="modal-title">${isWin ? '👑 심연의 던전 완전 정복!' : '💀 모험 실패'}</div>
         <div class="modal-sub">
           ${
             isWin
-              ? '7층 크림슨 드래곤까지 모두 격파하고 전설의 포커 기사가 되었습니다!'
-              : `${snap.stageIndex + 1}층 ${snap.monster.nameKo}에게 쓰러졌습니다. 장비를 전략적으로 조합해 다시 도전하세요!`
+              ? '크림슨 드래곤까지 격파하고 전설의 포커 기사가 되었습니다!'
+              : `${snap.floorIndex + 1}층 ${snap.monster.nameKo}에게 쓰러졌습니다. 무기 조합과 보드 교체 마법을 활용해 다시 도전하세요!`
           }
         </div>
         <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">도달 층수</div>
-            <div class="stat-value">${snap.stageIndex + 1}F / ${snap.totalStages}F</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">총 가한 피해</div>
-            <div class="stat-value">${snap.stats.totalDamageDealt}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">최고 포커 족보</div>
-            <div class="stat-value" style="font-size:13px;">${bestHandText}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">최대 동시 콤보</div>
-            <div class="stat-value">${snap.stats.maxCombo}연속</div>
-          </div>
+          <div class="stat-box"><div class="stat-label">승리한 전투</div><div class="stat-value">${snap.stats.battlesWon}회</div></div>
+          <div class="stat-box"><div class="stat-label">총 가한 피해</div><div class="stat-value">${snap.stats.totalDamageDealt}</div></div>
+          <div class="stat-box"><div class="stat-label">최고 포커 족보</div><div class="stat-value" style="font-size:13px;">${bestHandText}</div></div>
+          <div class="stat-box"><div class="stat-label">최대 동시 콤보</div><div class="stat-value">${snap.stats.maxCombo}연속</div></div>
         </div>
-        <button type="button" class="primary-btn" id="btn-play-again">새 모험 시작</button>
+        <button type="button" class="primary-btn" id="btn-play-again">타이틀로 돌아가기</button>
       `;
       document.getElementById('btn-play-again').addEventListener('click', () => {
         Audio.select();
@@ -413,16 +434,15 @@
 
   function render(snap) {
     // 1. 상단 바
-    els.stagePill.textContent = `${snap.stageIndex + 1}F/${snap.totalStages}F`;
+    els.stagePill.textContent = `${snap.floorIndex + 1}F/${snap.totalFloors}F`;
     els.goldPill.textContent = `🪙 ${snap.gold}G`;
+    els.mpPill.textContent = `💧 ${snap.playerMp}MP`;
     els.deckPill.textContent = `덱 ${snap.deckCount}`;
-    els.linesPill.textContent = `줄 ${snap.scoredLines.size}/12`;
 
     // 2. 몬스터 HUD
-    const isEnemyPhase =
-      snap.phase === PHASES.ENEMY_TURN || snap.phase === PHASES.RESOLVING_ENEMY;
-    const isResolvePhase =
-      snap.phase === PHASES.RESOLVING_PLAYER || snap.phase === PHASES.RESOLVING_ENEMY;
+    const isEnemyPhase = snap.phase === PHASES.ENEMY_TURN || snap.phase === PHASES.RESOLVING_ENEMY;
+    const isResolvePhase = snap.phase === PHASES.RESOLVING_PLAYER || snap.phase === PHASES.RESOLVING_ENEMY;
+    const isSwapPhase = snap.phase === PHASES.SWAP_SELECT;
 
     els.monsterPanel.classList.toggle('enemy-active', isEnemyPhase);
     if (els.monsterAvatar.dataset.monsterId !== snap.monster.id) {
@@ -446,13 +466,18 @@
     els.statusBanner.textContent = snap.statusMessage;
     els.statusBanner.className = 'status-banner';
     if (isEnemyPhase) els.statusBanner.classList.add('phase-enemy');
-    else if (isResolvePhase) els.statusBanner.classList.add('phase-resolve');
+    else if (isSwapPhase) els.statusBanner.classList.add('phase-swap');
+    else if (isResolvePhase || snap.preview) els.statusBanner.classList.add('phase-resolve');
 
-    // 3. 5x5 보드
+    // 3. 5x5 보드 & SVG 빔
     const isPlayerTurn = snap.phase === PHASES.PLAYER_TURN;
-    const hasSelection = isPlayerTurn && snap.selectedHandIndex !== null;
-    const stagedFirst = snap.stagedPlacements.length === 1 ? snap.stagedPlacements[0] : null;
+    const hasSelection = isPlayerTurn && snap.selectedHandIndex !== null && snap.stagedPlacements.length < 2;
+    const stagedSet = new Set(snap.stagedPlacements.map((p) => p.r + ',' + p.c));
     const enemyRecentSet = new Set(snap.recentEnemyCells.map((p) => p.r + ',' + p.c));
+    const previewCells = new Set();
+    if (snap.preview && snap.preview.lines.length > 0) {
+      snap.preview.lines.forEach((l) => l.line.cells.forEach((cell) => previewCells.add(cell.r + ',' + cell.c)));
+    }
 
     for (let r = 0; r < 5; r++) {
       for (let c = 0; c < 5; c++) {
@@ -465,11 +490,14 @@
         cellEl.classList.toggle('occupied', Boolean(card));
         cellEl.classList.toggle('placeable', !card && hasSelection);
         cellEl.classList.toggle('match-point', !card && snap.matchPointCells.has(coordKey));
-        cellEl.classList.toggle(
-          'staged-cell',
-          Boolean(stagedFirst && stagedFirst.r === r && stagedFirst.c === c)
-        );
+        cellEl.classList.toggle('staged-cell', isPlayerTurn && stagedSet.has(coordKey));
         cellEl.classList.toggle('enemy-recent', Boolean(card && enemyRecentSet.has(coordKey)));
+        cellEl.classList.toggle('swap-candidate', isSwapPhase && Boolean(card));
+        cellEl.classList.toggle(
+          'swap-selected',
+          Boolean(isSwapPhase && snap.swapFirstCell && snap.swapFirstCell.r === r && snap.swapFirstCell.c === c)
+        );
+        cellEl.classList.toggle('line-preview', previewCells.has(coordKey));
 
         const isHit = snap.highlightedLineCells.has(coordKey);
         cellEl.classList.toggle('line-hit-player', isHit && snap.highlightOwner === 'player');
@@ -482,32 +510,65 @@
       }
     }
 
-    // 4. 플레이어 장비, 상태이상, 체력, 마법
-    els.weaponChip.textContent = `${snap.weapon.icon} ${snap.weapon.nameKo}`;
-    els.shieldChip.textContent = `${snap.shield.icon} ${snap.shield.nameKo}(방${snap.shield.defense})`;
+    // Draw SVG beams (either resolving beams or live 2-card preview beams)
+    if (snap.activeLines.length > 0) {
+      renderLineBeams(snap.activeLines.map((al) => ({ line: al.line, variant: al.owner })));
+    } else if (snap.preview && snap.preview.lines.length > 0) {
+      renderLineBeams(snap.preview.lines.map((l) => ({ line: l.line, variant: 'preview' })));
+    } else {
+      renderLineBeams([]);
+    }
+
+    // 4. 무기 3슬롯 스왑 & 방패 & 상태이상
+    els.weaponSlots.innerHTML = snap.equippedWeapons
+      .map(
+        (w) => `
+      <button type="button" class="weapon-slot-btn${w.id === snap.activeWeaponId ? ' active' : ''}" data-switch-weapon="${w.id}" ${!(isPlayerTurn || isSwapPhase) ? 'disabled' : ''}>
+        <span>${w.icon}</span><span>${w.shortKo}</span>
+      </button>
+    `
+      )
+      .join('');
+    els.weaponSlots.querySelectorAll('[data-switch-weapon]').forEach((b) => {
+      b.addEventListener('click', () => engine.switchActiveWeapon(b.dataset.switchWeapon));
+    });
+
+    els.shieldChip.textContent = `${snap.shield.icon} 방${snap.shield.defense}`;
     els.playerStatus.innerHTML = renderStatusHtml(snap.playerStatus);
 
+    // 5. 체력 / 마법 버튼 OR 2장 배치 공격 확정 바
     const pPct = Math.max(0, Math.min(100, (snap.playerHp / snap.playerMaxHp) * 100));
     els.playerHpFill.style.width = pPct + '%';
     els.playerHpFill.classList.toggle('low-hp', pPct <= 30);
     els.playerHpText.textContent = `체력 ${snap.playerHp} / ${snap.playerMaxHp}`;
 
-    els.btnUndo.disabled = !(isPlayerTurn && snap.stagedPlacements.length === 1);
+    const showConfirm = isPlayerTurn && snap.stagedPlacements.length === 2;
+    els.normalActionRow.classList.toggle('hidden', showConfirm);
+    els.confirmActionRow.classList.toggle('hidden', !showConfirm);
 
-    const cdR = snap.skillCooldowns.REDRAW;
-    els.btnRedraw.disabled = !isPlayerTurn || cdR > 0;
-    els.cdRedraw.textContent = cdR > 0 ? `${cdR}턴` : '준비';
+    if (showConfirm && snap.preview) {
+      const p = snap.preview;
+      if (p.lines.length > 0) {
+        const handLabel = p.lines.length >= 2 ? `${p.lines.length}연속 콤보` : p.lines[0].evaluation.nameKo;
+        els.btnConfirmAttack.className = 'attack-confirm-btn';
+        els.btnConfirmAttack.textContent = `⚔️ ${handLabel} · ${p.finalDamage} 피해 공격!`;
+      } else {
+        els.btnConfirmAttack.className = 'attack-confirm-btn no-line';
+        els.btnConfirmAttack.textContent = '완성 줄 없음 · 턴 종료';
+      }
+    } else {
+      els.btnSwap.classList.toggle('active-mode', isSwapPhase);
+      els.btnSwap.disabled = !(isSwapPhase || (isPlayerTurn && snap.playerMp >= MAGIC_SPELLS.SWAP_BOARD.mpCost));
+      els.btnRedraw.disabled = !isPlayerTurn || snap.playerMp < MAGIC_SPELLS.REDRAW.mpCost;
+      const hasDebuff = snap.playerStatus.poison > 0 || snap.playerStatus.burn > 0;
+      els.btnHeal.disabled =
+        !isPlayerTurn ||
+        snap.playerMp < MAGIC_SPELLS.HEAL.mpCost ||
+        (snap.playerHp >= snap.playerMaxHp && !hasDebuff);
+      els.btnLightning.disabled = !isPlayerTurn || snap.playerMp < MAGIC_SPELLS.LIGHTNING.mpCost;
+    }
 
-    const cdH = snap.skillCooldowns.HEAL;
-    const hasDebuff = snap.playerStatus.poison > 0 || snap.playerStatus.burn > 0;
-    els.btnHeal.disabled = !isPlayerTurn || cdH > 0 || (snap.playerHp >= snap.playerMaxHp && !hasDebuff);
-    els.cdHeal.textContent = cdH > 0 ? `${cdH}턴` : '준비';
-
-    const cdF = snap.skillCooldowns.FIREBALL;
-    els.btnFireball.disabled = !isPlayerTurn || cdF > 0;
-    els.cdFireball.textContent = cdF > 0 ? `${cdF}턴` : '준비';
-
-    // 5. 손패 4장
+    // 6. 손패 4장
     els.handTray.innerHTML = '';
     for (let i = 0; i < 4; i++) {
       const slot = document.createElement('div');
@@ -519,7 +580,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'hand-card-btn' + (snap.selectedHandIndex === i ? ' selected' : '');
-        btn.disabled = !isPlayerTurn;
+        btn.disabled = !isPlayerTurn || snap.stagedPlacements.length >= 2;
         btn.setAttribute('aria-label', `손패 ${Poker.formatRank(card.rank)} ${Poker.SUIT_META[card.suit].symbol}`);
         btn.innerHTML = renderCardHtml(card, false);
         btn.addEventListener('click', () => engine.selectHandCard(i));
@@ -528,13 +589,11 @@
       els.handTray.appendChild(slot);
     }
 
-    // 6. 모달
+    // 7. 모달
     renderModal(snap);
   }
 
-  // =========================================================================
-  // 이벤트 구독 (한국어 연출 & SFX)
-  // =========================================================================
+  // 이벤트 구독
   engine.on('stateChange', (_, snap) => render(snap));
 
   engine.on('sfx', (payload) => {
@@ -554,18 +613,12 @@
   });
 
   engine.on('lineScored', (info) => {
-    const title = `${info.evaluation.nameKo}! ${info.damage} 피해`;
-    const sub = info.bonusLabel || '';
-    spawnFloatingCallout(title, sub, info.owner);
-    if (info.owner === 'enemy') {
-      pulseClass(els.monsterAvatar, 'attack-lunge', 360);
-    }
+    spawnFloatingCallout(`${info.evaluation.nameKo}! ${info.damage} 피해`, info.bonusLabel || '', info.owner);
+    if (info.owner === 'enemy') pulseClass(els.monsterAvatar, 'attack-lunge', 360);
   });
 
   engine.on('comboTriggered', (info) => {
-    const sub = info.bonusLabel
-      ? `총 ${info.totalDamage} 피해 (${info.bonusLabel})`
-      : `총 ${info.totalDamage} 피해`;
+    const sub = info.bonusLabel ? `총 ${info.totalDamage} 피해 (${info.bonusLabel})` : `총 ${info.totalDamage} 피해`;
     spawnFloatingCallout(`🔥 ${info.count}연속 콤보!`, sub, info.owner === 'player' ? 'combo' : 'enemy');
   });
 
@@ -575,20 +628,25 @@
       spawnPopNumber(els.monsterAvatar, `-${info.amount}`, 'damage');
     } else if (info.target === 'player') {
       pulseClass(els.playerDock, 'player-hurt', 440);
-      const text = info.amount === 0 && info.blocked > 0 ? '방어!' : `-${info.amount}`;
-      spawnPopNumber(els.playerDock, text, info.amount === 0 ? 'heal' : 'hurt');
+      const txt = info.amount === 0 && info.blocked > 0 ? '완벽 방어!' : `-${info.amount}`;
+      spawnPopNumber(els.playerDock, txt, info.amount === 0 ? 'heal' : 'hurt');
     }
   });
 
   engine.on('skillUsed', (info) => {
-    if (info.skillId === 'HEAL' || info.skillId === 'REGEN') {
-      if (info.amount > 0) spawnPopNumber(els.playerDock, `+${info.amount} 체력`, 'heal');
-      if (info.cleansed) spawnFloatingCallout('💚 상태이상 해제', '독·화상 정화 완료', 'system');
+    if (info.skillId === 'HEAL' || info.skillId === 'REGEN' || info.skillId === 'LIFESTEAL') {
+      if (info.amount > 0) spawnPopNumber(els.playerDock, `+${info.amount}`, 'heal');
+    } else if (info.skillId === 'SWAP_BOARD') {
+      spawnFloatingCallout('🔀 보드 카드 교체!', '카드 위치가 바뀌었습니다', 'system');
     } else if (info.skillId === 'REDRAW') {
-      spawnFloatingCallout('🔄 다시 뽑기', '새 손패 4장을 받았습니다', 'system');
-    } else if (info.skillId === 'FIREBALL') {
-      spawnFloatingCallout('🔥 화염구!', `${info.amount} 마법 피해 + 화상`, 'player');
+      spawnFloatingCallout('🔄 손패 교체', '새 카드 4장을 받았습니다', 'system');
+    } else if (info.skillId === 'LIGHTNING') {
+      spawnFloatingCallout('⚡ 번개 낙하!', info.stunned ? `${info.amount} 피해 + 적 기절!` : `${info.amount} 고정 피해`, 'player');
     }
+  });
+
+  engine.on('stunSkipped', (info) => {
+    spawnFloatingCallout('⚡ 기절!', `${info.monsterName} 턴 스킵`, 'system');
   });
 
   engine.on('boardReset', () => {
@@ -596,21 +654,20 @@
     spawnFloatingCallout('🃏 보드 리셋', '새 덱으로 중앙 3×3 재배치', 'system');
   });
 
+  // 버튼 바인딩
+  els.btnSwap.addEventListener('click', () => engine.castMagic('SWAP_BOARD'));
+  els.btnRedraw.addEventListener('click', () => engine.castMagic('REDRAW'));
+  els.btnHeal.addEventListener('click', () => engine.castMagic('HEAL'));
+  els.btnLightning.addEventListener('click', () => engine.castMagic('LIGHTNING'));
   els.btnUndo.addEventListener('click', () => engine.undoStagedCard());
-  els.btnRedraw.addEventListener('click', () => engine.useSkill('REDRAW'));
-  els.btnHeal.addEventListener('click', () => engine.useSkill('HEAL'));
-  els.btnFireball.addEventListener('click', () => engine.useSkill('FIREBALL'));
+  els.btnConfirmAttack.addEventListener('click', () => engine.confirmPlayerAttack());
 
   els.btnHelp.addEventListener('click', () => {
     Audio.select();
     renderPaytable(engine.getSnapshot());
     els.paytableOverlay.classList.remove('hidden');
   });
-
-  els.btnClosePaytable.addEventListener('click', () => {
-    els.paytableOverlay.classList.add('hidden');
-  });
-
+  els.btnClosePaytable.addEventListener('click', () => els.paytableOverlay.classList.add('hidden'));
   els.paytableOverlay.addEventListener('click', (e) => {
     if (e.target === els.paytableOverlay) els.paytableOverlay.classList.add('hidden');
   });
@@ -619,7 +676,6 @@
     const muted = Audio.toggleMute();
     els.btnMute.textContent = muted ? '🔇' : '🔊';
   });
-
   els.btnRestart.addEventListener('click', () => {
     Audio.select();
     engine.resetToTitle();
