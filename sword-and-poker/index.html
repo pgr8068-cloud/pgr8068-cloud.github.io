@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0F172A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sword&amp;Poker" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+  <title>Sword &amp; Poker — 5×5 Puzzle RPG</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Top Utility Bar -->
+    <header class="top-bar">
+      <div class="stage-cluster">
+        <span class="pill pill-stage" id="stage-pill">ST 1/3</span>
+        <span class="pill" id="turn-pill">T1</span>
+        <span class="pill" id="deck-pill">🃏 35</span>
+        <span class="pill" id="lines-pill">줄 0/12</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="btn-help" aria-label="포커 족보 표">?</button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-label="사운드 토글">🔊</button>
+        <button type="button" class="icon-btn" id="btn-restart" aria-label="타이틀로 돌아가기">↺</button>
+      </div>
+    </header>
+
+    <!-- Monster HUD Panel -->
+    <section class="monster-panel" id="monster-panel" aria-label="몬스터 상태">
+      <div class="monster-avatar" id="monster-avatar"></div>
+      <div class="monster-info">
+        <div class="monster-header">
+          <div class="monster-name" id="monster-name">에메랄드 슬라임</div>
+          <span class="atk-badge" id="monster-atk">ATK x0.7</span>
+        </div>
+        <div class="hp-bar-wrap">
+          <div class="hp-bar-fill monster-hp" id="monster-hp-fill" style="width: 100%"></div>
+          <div class="hp-bar-text" id="monster-hp-text">HP 85 / 85</div>
+        </div>
+        <div class="status-banner" id="status-banner">무기를 선택하고 던전에 입장하세요!</div>
+      </div>
+    </section>
+
+    <!-- Center 5x5 Poker Grid -->
+    <section class="board-stage" aria-label="5x5 포커 보드">
+      <div class="board-frame">
+        <div class="board-grid" id="board-grid"></div>
+        <div class="fx-layer" id="fx-layer" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Player HUD, Skills & 4-Card Hand -->
+    <section class="player-dock" id="player-dock" aria-label="플레이어 상태 및 손패">
+      <div class="player-top-row">
+        <div class="player-hp-block">
+          <div class="player-meta">
+            <div class="weapon-chip" id="weapon-chip">⚔️ 플러시 소드</div>
+          </div>
+          <div class="hp-bar-wrap">
+            <div class="hp-bar-fill player-hp" id="player-hp-fill" style="width: 100%"></div>
+            <div class="hp-bar-text" id="player-hp-text">HP 120 / 120</div>
+          </div>
+        </div>
+        <div class="skills-row">
+          <button type="button" class="skill-btn skill-undo" id="btn-undo" disabled aria-label="첫 번째 카드 배치 취소">
+            <span class="skill-label">↩ 취소</span>
+            <span class="skill-cd">1장</span>
+          </button>
+          <button type="button" class="skill-btn" id="btn-redraw" aria-label="손패 다시 뽑기">
+            <span class="skill-label">🔄 뽑기</span>
+            <span class="skill-cd" id="cd-redraw">READY</span>
+          </button>
+          <button type="button" class="skill-btn skill-heal" id="btn-heal" aria-label="HP 20 회복">
+            <span class="skill-label">💚 회복</span>
+            <span class="skill-cd" id="cd-heal">READY</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hand-tray" id="hand-tray" aria-label="내 손패 4장"></div>
+    </section>
+
+    <!-- Game Phase Overlay (Title / Stage Clear / Victory / Game Over) -->
+    <div class="overlay" id="overlay-modal" role="dialog" aria-modal="true">
+      <div class="modal-card" id="modal-card"></div>
+    </div>
+
+    <!-- Poker Paytable Reference Modal -->
+    <div class="overlay hidden" id="paytable-overlay" role="dialog" aria-modal="true" aria-label="포커 족보 데미지 표">
+      <div class="modal-card">
+        <div class="modal-title">🃏 포커 족보 &amp; 규칙</div>
+        <div class="modal-sub">
+          매 턴 손패에서 <strong>2장</strong> 배치 · 5장 줄 완성 시 공격<br/>
+          2줄 이상 동시 완성 시 <strong>콤보 합산</strong> · ★ 표시는 1장 남은 줄
+        </div>
+        <div class="paytable-list" id="paytable-list"></div>
+        <button type="button" class="secondary-btn" id="btn-close-paytable">닫기</button>
+      </div>
+    </div>
+  </main>
+
+  <script defer src="./js/poker.js"></script>
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/ai.js"></script>
+  <script defer src="./js/audio.js"></script>
+  <script defer src="./js/engine.js"></script>
+  <script defer src="./js/ui.js"></script>
+</body>
+</html>
