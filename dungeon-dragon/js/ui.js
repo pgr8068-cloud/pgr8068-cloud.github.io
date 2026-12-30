@@ -286,9 +286,9 @@
     if (snap.phase === PHASES.TITLE) {
       els.overlayModal.classList.remove('hidden');
       els.modalCard.innerHTML = `
-        <div class="modal-title">⚔️ 소드 앤 포커</div>
+        <div class="modal-title">🐉 던전 드래곤</div>
         <div class="modal-sub">
-          5×5 포커 보드 던전 RPG<br/>
+          Dungeon Dragon · 5×5 포커 던전 RPG<br/>
           마을에서 무기·방패·마법을 정비하고 지하 던전을 돌파하세요!
         </div>
         ${snap.hasSavedRun ? `<button type="button" class="resume-btn" id="btn-resume-run">📂 저장된 모험 이어하기</button>` : ''}

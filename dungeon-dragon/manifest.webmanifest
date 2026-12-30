@@ -1,15 +1,15 @@
 {
   "id": "./",
-  "name": "소드 앤 포커 — 5×5 포커 퍼즐 RPG",
-  "short_name": "소드앤포커",
-  "description": "5×5 포커 그리드 퍼즐 RPG — 7층 던전, 무기·방패 상점, 마법, 보스전",
+  "name": "던전 드래곤 — 5×5 포커 던전 RPG",
+  "short_name": "던전드래곤",
+  "description": "5×5 포커 보드 클래식 던전 RPG — 던전 드래곤 (Dungeon Dragon)",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#090D16",
-  "theme_color": "#0F172A",
+  "background_color": "#120D0A",
+  "theme_color": "#1C1410",
   "categories": ["games", "entertainment"],
   "icons": [
     {

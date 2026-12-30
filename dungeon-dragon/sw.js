@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sword-and-poker-v4';
+const CACHE_NAME = 'dungeon-dragon-v1';
 const ASSETS = [
   './',
   './index.html',
@@ -24,7 +24,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k.startsWith('sword-and-poker-') && k !== CACHE_NAME)
+          .filter((k) => (k.startsWith('dungeon-dragon-') || k.startsWith('sword-and-poker-')) && k !== CACHE_NAME)
           .map((k) => caches.delete(k))
       )
     ).then(() => self.clients.claim())
